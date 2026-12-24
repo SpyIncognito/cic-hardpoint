@@ -12,8 +12,10 @@ list="$root/tools/shipped-files.txt"
 
 # Every (repo path, shipped path) pair, one per line, with each folder entry expanded from HEAD.
 pairs() {
-  local repo rel dir name
-  while read -r repo rel; do
+  local line repo rel dir name
+  while IFS= read -r line; do
+    # A Windows checkout may end each line with CR.
+    read -r repo rel <<< "${line%$'\r'}"
     case "$repo" in ''|'#'*) continue ;; esac
     if [[ "$repo" == */\*.json ]]; then
       dir="${repo%/\*.json}"
