@@ -588,3 +588,80 @@ async fn a_shared_ship_letters_its_contracts_across_all_owners() {
         p.service.close().await;
     }
 }
+
+/// Boxes a crew member adds back to back on a shared ship all stay, on both sides: a crew
+/// change that arrives between two adds must not put an older plan back.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn boxes_added_back_to_back_on_a_shared_ship_all_stay() {
+    let (owner, mate) = (Player::start().await, Player::start().await);
+    let invite = owner.host("Owner").await;
+    mate.join(&invite, "Mate").await;
+    owner.ready_with(&[&mate]).await;
+    mate.ready_with(&[&owner]).await;
+    let cargo = |p: &Player, msg: Value| {
+        p.service
+            .cargo()
+            .page_message(msg["type"].as_str().unwrap(), &msg, 1)
+            .unwrap()
+    };
+    cargo(
+        &mate,
+        json!({ "type": "cargo.add", "title": "Bulk run", "source": "hand", "items": [{ "commodity": "Copper", "scu": 64, "pickup": "stanton.port-tressler", "destination": "nyx.levski" }] }),
+    );
+    let id = cargo(
+        &owner,
+        json!({ "type": "cargo.crew.open", "name": "Hauler" }),
+    )["ship"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    cargo(
+        &owner,
+        json!({ "type": "cargo.crew.add", "ship": id, "member": mate.me() }),
+    );
+    mate.until("the ship", |v| ship(v, &id).is_some()).await;
+    cargo(&mate, json!({ "type": "cargo.crew.use", "ship": id }));
+    owner
+        .until("the mate's contract", |v| {
+            ship(v, &id).is_some_and(|s| s.entries.iter().any(|e| e.owner == mate.me()))
+        })
+        .await;
+    let entry = cargo(&mate, json!({ "type": "cargo.get" }))["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["title"] == "Bulk run")
+        .unwrap()["id"]
+        .clone();
+    cargo(
+        &mate,
+        json!({ "type": "cargo.ship", "className": "DRAK_Golem_OX" }),
+    );
+    let mut added = 0;
+    for _ in 0..16 {
+        let r = cargo(
+            &mate,
+            json!({ "type": "cargo.box.add", "entry": entry, "item": 0, "size": 2 }),
+        );
+        assert!(r["box"].is_number(), "{r}");
+        added += 1;
+    }
+    let queued = |plan: &Value| plan["queue"].as_array().map_or(0, Vec::len);
+    let mut seen = (0, 0);
+    for _ in 0..200 {
+        let mine = queued(&cargo(&mate, json!({ "type": "cargo.get" }))["plan"]);
+        let theirs = ship(&owner.crew().view(), &id)
+            .and_then(|s| s.plan.clone())
+            .map_or(0, |p| queued(&p));
+        seen = (mine, theirs);
+        if seen == (added, added) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    assert_eq!(seen, (added, added), "(the mate's queue, the owner's copy)");
+
+    for p in [mate, owner] {
+        p.service.close().await;
+    }
+}

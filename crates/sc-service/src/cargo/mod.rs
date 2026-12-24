@@ -493,8 +493,10 @@ impl CargoStore {
 
     /// The crew view changed: another owner's plan may have arrived.
     pub fn on_crew(&self) {
-        let view = self.crew_view();
+        // The view is read under `inner`: after_plan updates `received` and the crew's copy
+        // under the same lock, so an older view can never put an older plan back.
         let mut inner = lock(&self.inner);
+        let view = self.crew_view();
         if let Some(using) = &mut inner.using {
             match view
                 .as_ref()
