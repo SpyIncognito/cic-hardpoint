@@ -1122,7 +1122,11 @@ fn old_files_left_in_format2_old_unconverted_are_named_and_converted() {
     let run = convert_player(p);
     let said = String::from_utf8_lossy(&run.stderr).into_owned();
     assert!(run.status.success(), "{said}");
-    assert!(said.contains("format2-old/widgets/my-pulse"), "{said}");
+    // The converter names the folder with the system's separator.
+    let moved = std::path::Path::new("format2-old")
+        .join("widgets")
+        .join("my-pulse");
+    assert!(said.contains(&*moved.to_string_lossy()), "{said}");
     let l = load_folder(&embedded(), Some(p));
     assert_eq!(lines(&l, Level::Refused), Vec::<String>::new());
     for id in ["my-pulse", "my-xray", "my-atc"] {
