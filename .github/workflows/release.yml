@@ -30,11 +30,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Rust toolchain
+      - name: Rust toolchain (pinned in rust-toolchain.toml)
         run: |
-          rustup toolchain install stable --profile minimal --component clippy,rustfmt
-          rustup default stable
-          rustup target add x86_64-pc-windows-msvc
+          version=1.100.0
+          grep -q "^channel = \"$version\"" rust-toolchain.toml
+          rustup toolchain install "$version" --profile minimal --component clippy,rustfmt --target x86_64-pc-windows-msvc
+          rustc --version | grep -q "^rustc $version "
 
       - name: Identity check (public patterns only)
         run: bash tools/check-identity.sh

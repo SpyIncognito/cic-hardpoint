@@ -38,6 +38,10 @@ This is the first public release since 0.1.1, built for Star Citizen 5.0 LIVE.
 - **Export** opens a Save as window.
 - The fleet protocol moves to 2.3. New features are offered only to apps that support them, so older versions stay connected.
 
+### Known issues
+
+- A widget's own `theme` key is read but not drawn yet; widgets draw in their tab's theme. Planned for the next release.
+
 ### Removed
 
 - The theme editor. Themes are JSON files, and each tab still picks its theme. Themes you made in the editor still load.

@@ -1,0 +1,6 @@
+# The release workflow builds with this toolchain; the lab gate runs on the same one.
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]
+targets = ["x86_64-pc-windows-msvc"]
+profile = "minimal"

@@ -394,7 +394,7 @@ impl Sim {
             let recording = Arc::clone(&options.recordings[n % options.recordings.len()]);
             let offset = rng.fraction() * recording.duration_ms();
             let rank = order.iter().position(|&m| m == n).unwrap_or(0);
-            let script = (rank < scripted).then(|| Script {
+            let script = (rank < scripted).then_some(Script {
                 cycle_ms,
                 offset_ms: cycle_ms * rank as f64 / scripted as f64,
             });
