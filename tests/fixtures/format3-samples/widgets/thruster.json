@@ -1,0 +1,39 @@
+{
+ "format": 3,
+ "widgets": {
+  "power.thrusters": {
+   "name": "Thrusters",
+   "category": "Power",
+   "data": "power.thrusters",
+   "theme": "default",
+   "tip": "Thruster power as the game reports it.",
+   "default": "push-button-latching",
+   "types": {
+    "push-button": {
+     "states": {
+      "pressed": {
+       "action": "v_power_toggle_thrusters"
+      }
+     },
+     "text": {
+      "1": "THRUSTERS"
+     }
+    },
+    "push-button-latching": {
+     "states": {
+      "on": {
+       "action": "v_power_set_thrusters_on"
+      },
+      "off": {
+       "action": "v_power_set_thrusters_off"
+      }
+     },
+     "text": {
+      "1": "THR"
+     }
+    },
+    "*": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.doors": {
+   "name": "Door status panel",
+   "category": "Panels",
+   "tip": "The ship's doors, OPEN or SHUT, and their locks, LOCKED or UNLOCKED, as the game reports them. Door locks is the lock switch on its own. Was Doors and locks.",
+   "data": {
+    "doors": "ship.doors",
+    "locks": "door_locks"
+   },
+   "theme": "default",
+   "types": {
+    "selector": {
+     "type": "doors-selector"
+    },
+    "*": {}
+   },
+   "default": "selector"
+  }
+ }
+}

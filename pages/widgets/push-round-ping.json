@@ -1,0 +1,209 @@
+{
+  "format": 1,
+  "id": "push-round-ping",
+  "version": "1.0.0",
+  "name": "Push, round cap: PING",
+  "tip": "Sends a radar ping. Push button, round cap, PING under. The widget's name on the board replaces the words. The edge lights when pressed; red when the game refuses.",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "binds": {
+    "link": {
+      "value": "app.link",
+      "as": "on"
+    }
+  },
+  "state": "nd ? 'nd' : ''",
+  "let": {
+    "sm": "textStep == 48",
+    "p": "sm ? 4 : 6",
+    "e7": "sm ? 5 : 7",
+    "fsLeg": "sm ? 10.5 : 13",
+    "edgeW": "sm ? 1.6 : 2",
+    "gap": "sm ? 3 : 4",
+    "plW": "W - 2 * p",
+    "plH": "H - 2 * p",
+    "top": "p + e7",
+    "ax": "p + (sm ? 6 : 8)",
+    "aw": "plW - 2 * (sm ? 6 : 8)",
+    "ah": "p + plH - e7 - (fsLeg + e7) - top",
+    "R": "min(aw, ah) / 2",
+    "cx": "ax + aw / 2",
+    "cy": "top + ah / 2",
+    "wellTop": "cy - R",
+    "er": "R - gap",
+    "crr": "er - edgeW - 1",
+    "capW": "2 * crr",
+    "capH": "capW",
+    "nd": "not (known(link) and link)",
+    "legendNd": "fsLabel * 1.1 + 9 + fsLeg * 0.75 <= p + 2 * e7 + fsLeg",
+    "st": "nd ? 'nd' : step == 'pressed' or step == 'sent' or step == 'refused' ? step : ''",
+    "down": "st == 'pressed'",
+    "lit": "down or st == 'sent'",
+    "flood": "smooth(down ? 1 : st == 'sent' ? 0.28 : 0, 0.15)",
+    "run": "smooth(lit ? 1 : 0, 0.08)",
+    "glow": "smooth(down ? 1 : st == 'sent' ? 0.7 : 0, 0.2)",
+    "sink": "smooth(down ? 0.96 : 1, 0.04)",
+    "fsCap": "sm ? 13 : 19"
+  },
+  "layers": [
+    {
+      "type": "rect",
+      "x": "p",
+      "y": "p",
+      "w": "plW",
+      "h": "plH",
+      "rx": "radius * 0.8",
+      "fill": "'metal'",
+      "stroke": "'bg'",
+      "strokeWidth": 1,
+      "opacity": "nd ? 0.55 : 1"
+    },
+    {
+      "type": "circle",
+      "show": "not sm",
+      "repeat": {
+        "as": "i",
+        "from": 0,
+        "to": 3,
+        "step": 1
+      },
+      "cx": "mod(i, 2) == 0 ? p + 4 : p + plW - 4",
+      "cy": "i < 2 ? p + 4 : p + plH - 4",
+      "r": 1.6,
+      "fill": "'proud'",
+      "stroke": "'bg'",
+      "strokeWidth": 0.8
+    },
+    {
+      "type": "circle",
+      "cx": "cx",
+      "cy": "cy",
+      "r": "R",
+      "fill": "'well'"
+    },
+    {
+      "type": "circle",
+      "cx": "cx",
+      "cy": "cy",
+      "r": "er",
+      "fill": "'none'",
+      "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+      "strokeWidth": "edgeW",
+      "opacity": "lit or st == 'refused' or nd ? 1 : 0.55",
+      "dashes": "nd ? 'dashed' : ''"
+    },
+    {
+      "type": "arc",
+      "cx": "cx",
+      "cy": "cy",
+      "r": "er",
+      "from": -90,
+      "to": "-90 + 359.9 * run",
+      "show": "glow > 0.01 and run > 0.01",
+      "fill": "'none'",
+      "stroke": "'lamp-on'",
+      "strokeWidth": "edgeW + 1",
+      "opacity": "glow"
+    },
+    {
+      "type": "group",
+      "x": "cx * (1 - sink)",
+      "y": "cy * (1 - sink) + (down ? 1.5 : 0)",
+      "scale": "sink",
+      "opacity": "nd ? 0.55 : 1",
+      "layers": [
+        {
+          "type": "circle",
+          "cx": "cx",
+          "cy": "cy",
+          "r": "crr",
+          "fill": "'panel-2'"
+        },
+        {
+          "type": "circle",
+          "cx": "cx",
+          "cy": "cy",
+          "r": "crr",
+          "fill": "'proud'",
+          "opacity": 0.3
+        },
+        {
+          "type": "circle",
+          "cx": "cx",
+          "cy": "cy",
+          "r": "crr",
+          "fill": "'lamp-on'",
+          "show": "flood > 0.01",
+          "opacity": "flood * 0.75"
+        },
+        {
+          "type": "circle",
+          "cx": "cx",
+          "cy": "cy",
+          "r": "crr",
+          "fill": "'flood'",
+          "show": "flood > 0.01",
+          "opacity": "flood"
+        },
+        {
+          "type": "circle",
+          "cx": "cx",
+          "cy": "cy",
+          "r": "crr - 1",
+          "fill": "'none'",
+          "stroke": "'fg'",
+          "strokeWidth": 1,
+          "opacity": 0.14,
+          "dash": 0.25,
+          "dashOffset": 0.56
+        },
+        {
+          "type": "icon",
+          "name": "radar",
+          "let": {
+            "is": "min(capW, capH) * 0.42"
+          },
+          "x": "cx - is / 2",
+          "y": "cy - is / 2",
+          "size": "is",
+          "tone": "nd ? 'unknown' : down ? 'bg' : ''"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "show": "not nd or legendNd",
+      "text": "label != '' ? label : 'PING'",
+      "x": "p + plW / 2",
+      "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+      "size": "fsLeg",
+      "anchor": "'middle'",
+      "fill": "lit ? 'lamp-on' : nd ? 'faint' : 'fg'",
+      "fit": {
+        "width": "plW - 8"
+      }
+    }
+  ],
+  "press": [
+    {
+      "id": "push",
+      "x": 0,
+      "y": 0,
+      "w": "W",
+      "h": "H",
+      "show": "not nd",
+      "send": {
+        "action": "v_invoke_ping"
+      },
+      "steps": {
+        "pressed": 520,
+        "sent": 1000,
+        "refused": 2200
+      },
+      "tip": "Sends a radar ping"
+    }
+  ]
+}

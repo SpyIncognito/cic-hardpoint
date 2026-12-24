@@ -1,0 +1,63 @@
+{
+ "format": 3,
+ "widgets": {
+  "proximity": {
+   "name": "Proximity assist",
+   "category": "Ship",
+   "tip": "Proximity assist as the game reports it. On, off and toggle are its presses.",
+   "data": "proximity",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "push": {
+     "type": "push-round-latching",
+     "text": {
+      "1": "PROX"
+     }
+    },
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "on-button": {
+     "type": "proximity-on-button"
+    },
+    "off-button": {
+     "type": "proximity-off-button"
+    },
+    "rocker": {
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "name": "Rocker, two way, vertical"
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_proximity_assist_toggle"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_proximity_assist_toggle"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {}
+   },
+   "default": "button"
+  }
+ }
+}

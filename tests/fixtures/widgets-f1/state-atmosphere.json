@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "state-atmosphere",
+  "version": "1.0.0",
+  "name": "Atmosphere",
+  "tip": "Whether the air is breathable: AIR OK, THIN AIR when the pressure or the outside temperature warns, NO AIR with HELMET ON.",
+  "size": { "w": 3, "h": 2 },
+  "binds": {
+    "air": { "value": "actor.breathable", "as": "on" },
+    "atm": { "value": "actor.pressure", "as": "number" },
+    "atmTone": { "value": "actor.pressure", "as": "tone" },
+    "tempTone": { "value": "actor.external_temperature", "as": "tone" }
+  },
+  "let": {
+    "thin": "(known(atmTone) and (atmTone == 'warn' or atmTone == 'bad')) or (known(tempTone) and (tempTone == 'warn' or tempTone == 'bad'))",
+    "atmText": "known(atm) ? fmt(atm, 2) + ' ATM' : ''"
+  },
+  "layers": [
+    {
+      "type": "key", "x": 0, "y": 0, "w": "W", "h": "H",
+      "label": "label != '' ? label : 'Atmosphere'",
+      "words": ["not known(air) ? '--' : not air ? 'NO AIR' : thin ? 'THIN AIR' : 'AIR OK'"],
+      "sub": "not known(air) ? '' : not air ? 'HELMET ON' : atmText",
+      "meaning": "not known(air) ? missing : not air ? 'bad' : thin ? 'warn' : 'on'",
+      "icon": "atmosphere"
+    }
+  ]
+}

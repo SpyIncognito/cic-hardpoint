@@ -31,7 +31,7 @@ pub struct Reading<'a> {
 }
 
 impl Reading<'_> {
-    const ABSENT: Self = Reading {
+    pub const ABSENT: Self = Reading {
         freshness: Freshness::Absent,
         value: None,
         age_ms: None,
@@ -74,6 +74,33 @@ pub struct ListenerId(u64);
 
 type Listener = Box<dyn Fn() + Send + Sync>;
 
+/// Where the tracked contract is in the frame.
+const CONTRACT: [&str; 3] = ["actor", "state", "tracked_contract"];
+
+/// A change of the tracked contract, judged on every frame that carries the actor section. The
+/// details are the game's `ContractDetails` object as decoded (title, giver_name, ...).
+#[derive(Debug, Clone, PartialEq)]
+pub enum ContractEvent {
+    /// A contract is tracked that was not before (its details may follow a frame or two later).
+    Tracked {
+        revision: u64,
+        details: Option<Value>,
+    },
+    /// The tracked contract's details changed (a new revision's details arrived).
+    Changed { revision: u64, details: Value },
+    /// The contract is no longer tracked: untracked, abandoned or ended (the game does not say
+    /// which). `last` is the details from the last frame that had it.
+    Ended { revision: u64, last: Option<Value> },
+}
+
+/// The tracked contract as the frames have built it up: the game sends details once per
+/// revision, so the last ones received are kept.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct ContractTrack {
+    revision: u64,
+    details: Option<Value>,
+}
+
 struct Section {
     value: Value,
     at: i64,
@@ -92,6 +119,8 @@ pub struct StateModel {
     now: Clock,
     // The user's own ship names live here so every reader of `ship.name` shows the same one.
     ship_names: HashMap<String, String>,
+    contract: Option<ContractTrack>,
+    contract_events: Vec<ContractEvent>,
 }
 
 impl Default for StateModel {
@@ -126,6 +155,8 @@ impl StateModel {
             stale_ms: opts.stale_ms,
             now: opts.now,
             ship_names: HashMap::new(),
+            contract: None,
+            contract_events: Vec::new(),
         }
     }
 
@@ -147,11 +178,77 @@ impl StateModel {
         if let Value::Object(fields) = frame {
             for (name, value) in fields {
                 if matches!(value, Value::Object(_) | Value::Array(_)) {
-                    self.set_section(name, value.clone(), at);
+                    let mut value = value.clone();
+                    if name == CONTRACT[0] {
+                        self.judge_contract(&mut value);
+                    }
+                    self.set_section(name, value, at);
                 }
             }
         }
         self.notify();
+    }
+
+    /// Every frame's actor section: keeps the last details per revision, puts them back into
+    /// the section when the frame carries only the revision (so readers see them), and records
+    /// what changed.
+    fn judge_contract(&mut self, actor: &mut Value) {
+        let present = actor
+            .pointer_mut("/state/tracked_contract")
+            .filter(|c| c.is_object());
+        let Some(contract) = present else {
+            if let Some(gone) = self.contract.take() {
+                self.contract_events.push(ContractEvent::Ended {
+                    revision: gone.revision,
+                    last: gone.details,
+                });
+            }
+            return;
+        };
+        let revision = contract.get("revision").map_or(0, |r| {
+            r.as_u64()
+                .or_else(|| r.as_str().and_then(|s| s.parse().ok()))
+                .unwrap_or(0)
+        });
+        let details = contract.get("details").filter(|d| d.is_object()).cloned();
+        let event = match (&mut self.contract, details) {
+            (None, details) => {
+                self.contract = Some(ContractTrack {
+                    revision,
+                    details: details.clone(),
+                });
+                Some(ContractEvent::Tracked { revision, details })
+            }
+            (Some(track), Some(details)) => {
+                let changed = track.details.as_ref() != Some(&details);
+                track.revision = revision;
+                track.details = Some(details.clone());
+                changed.then_some(ContractEvent::Changed { revision, details })
+            }
+            (Some(track), None) => {
+                track.revision = revision;
+                if let (Some(kept), Value::Object(fields)) = (&track.details, contract) {
+                    fields.insert("details".to_owned(), kept.clone());
+                }
+                None
+            }
+        };
+        self.contract_events.extend(event);
+    }
+
+    /// The contract changes since the last call, in order.
+    pub fn take_contract_events(&mut self) -> Vec<ContractEvent> {
+        std::mem::take(&mut self.contract_events)
+    }
+
+    /// The tracked contract's details as last received, while one is tracked.
+    pub fn tracked_contract(&self) -> Option<&Value> {
+        self.contract.as_ref()?.details.as_ref()
+    }
+
+    /// The model's clock, in milliseconds since the Unix epoch.
+    pub fn now_ms(&self) -> i64 {
+        (self.now)()
     }
 
     /// Every section with its age, e.g. to start a bus client with the current state.
@@ -177,6 +274,7 @@ impl StateModel {
     /// Forget everything, e.g. when the game connection is lost for good.
     pub fn clear(&mut self) {
         self.sections.clear();
+        self.contract = None;
         self.notify();
     }
 
@@ -231,6 +329,12 @@ impl StateModel {
     pub fn in_vehicle(&self) -> bool {
         let v = self.read("vehicle.state", None);
         v.freshness == Freshness::Fresh && v.value.is_some()
+    }
+
+    /// True when the game reports the player, fresh, and not in a vehicle: what an `"inSeat"`
+    /// press is refused by. With no fresh report of the player (telemetry off), false.
+    pub fn out_of_seat(&self) -> bool {
+        !self.in_vehicle() && self.read("actor", None).freshness == Freshness::Fresh
     }
 
     fn set_section(&mut self, name: &str, value: Value, at: i64) {
@@ -356,6 +460,53 @@ mod tests {
             s.read("vehicle", None).value,
             Some(&json!({ "state": { "name": "C2", "health": null } }))
         );
+    }
+
+    #[test]
+    fn keeps_contract_details_per_revision_and_sees_the_last_frame_before_it_ends() {
+        let (mut s, _) = clocked(3000);
+        let frame =
+            |contract: Value| json!({ "actor": { "state": { "tracked_contract": contract } } });
+        let details = json!({ "title": "Delivery", "objectives_total": 1 });
+        s.ingest(&frame(json!({ "revision": 3 })));
+        s.ingest(&frame(json!({ "revision": 3, "details": details })));
+        s.ingest(&frame(json!({ "revision": 3 })));
+        assert_eq!(
+            s.read("actor.state.tracked_contract.details.title", None)
+                .value,
+            Some(&json!("Delivery"))
+        );
+        assert_eq!(s.tracked_contract(), Some(&details));
+        let done = json!({ "title": "Delivery", "objectives_completed": 1, "objectives_total": 1 });
+        s.ingest(&frame(json!({ "revision": 4, "details": done })));
+        s.ingest(&frame(json!({ "revision": 4 })));
+        // A frame without the actor section judges nothing.
+        s.ingest(&json!({ "vehicle": { "state": {} } }));
+        assert!(s.tracked_contract().is_some());
+        s.ingest(&json!({ "actor": { "state": {} } }));
+        assert_eq!(s.tracked_contract(), None);
+        assert_eq!(
+            s.take_contract_events(),
+            [
+                ContractEvent::Tracked {
+                    revision: 3,
+                    details: None
+                },
+                ContractEvent::Changed {
+                    revision: 3,
+                    details: details.clone()
+                },
+                ContractEvent::Changed {
+                    revision: 4,
+                    details: done.clone()
+                },
+                ContractEvent::Ended {
+                    revision: 4,
+                    last: Some(done)
+                },
+            ]
+        );
+        assert!(s.take_contract_events().is_empty());
     }
 
     #[test]

@@ -1,0 +1,163 @@
+{
+  "format": 1,
+  "id": "pulse-sweep",
+  "version": "1.0.0",
+  "name": "Pulse sweep",
+  "tip": "Heart rate as a monitor sweep: the line writes left to right and starts again, one cell a second. The waveform is drawn; only the rate is game data.",
+  "size": {
+    "w": 4,
+    "h": 3
+  },
+  "binds": {
+    "bpm": {
+      "value": "actor.heart_rate"
+    },
+    "tone": {
+      "value": "actor.heart_rate",
+      "as": "tone"
+    },
+    "scaled": {
+      "value": "actor.heart_rate",
+      "as": "scaled"
+    }
+  },
+  "tables": {
+    "beat": [
+      [
+        0,
+        0
+      ],
+      [
+        0.03,
+        0.07
+      ],
+      [
+        0.06,
+        0.1
+      ],
+      [
+        0.09,
+        0.07
+      ],
+      [
+        0.12,
+        0
+      ],
+      [
+        0.16,
+        0
+      ],
+      [
+        0.18,
+        -0.1
+      ],
+      [
+        0.21,
+        1
+      ],
+      [
+        0.24,
+        -0.28
+      ],
+      [
+        0.27,
+        0
+      ],
+      [
+        0.36,
+        0
+      ],
+      [
+        0.4,
+        0.09
+      ],
+      [
+        0.46,
+        0.18
+      ],
+      [
+        0.52,
+        0.1
+      ],
+      [
+        0.58,
+        0
+      ]
+    ]
+  },
+  "state": "known(bpm) ? (tone == 'warn' or tone == 'bad' ? tone : '') : 'nd'",
+  "let": {
+    "gap": "known(bpm) and bpm > 0 ? 60 / clamp(bpm, 30, 200) : missing",
+    "rate": "1 / gap",
+    "squeeze": "clamp((gap * 0.95 - 0.27) / 0.31, 0, 1)",
+    "top": "pad + fsLabel + 6 + 4",
+    "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+    "x0": "pad",
+    "x1": "W - pad",
+    "y0": "top + (bottom - top) * 0.72",
+    "amp": "(bottom - top) * 0.62",
+    "secs": "(x1 - x0) / textStep",
+    "headTone": "tone == 'ok' ? 'info' : tone"
+  },
+  "layers": [
+    {
+      "type": "line",
+      "role": "'rule'",
+      "x1": "x0",
+      "x2": "x1",
+      "y1": "y0",
+      "y2": "y0"
+    },
+    {
+      "type": "trace",
+      "tone": "tone",
+      "x0": "x0",
+      "x1": "x1",
+      "seconds": "secs",
+      "y": "y0",
+      "amp": "amp",
+      "head": 3.5,
+      "let": {
+        "since": "phase(rate) / rate"
+      },
+      "sample": "curve(beat, since <= 0.27 ? since : 0.27 + (since - 0.27) / max(squeeze, 0.001))",
+      "sweep": true
+    },
+    {
+      "type": "text",
+      "role": "'title'",
+      "size": "fsLabel",
+      "x": "pad",
+      "y": "pad + fsLabel",
+      "text": "titlePre + (label != '' ? label : 'Pulse')",
+      "fit": {
+        "width": "W - 2 * pad"
+      }
+    },
+    {
+      "type": "row",
+      "x": "pad",
+      "y": "pad - 2 + fsLabel",
+      "width": "W - 2 * pad - 2",
+      "gap": "mono ? fsLabel * 0.6 : fsLabel / 6",
+      "line": 1.15,
+      "items": [
+        {
+          "type": "text",
+          "role": "'value'",
+          "align": "end",
+          "tone": "headTone",
+          "text": "known(scaled) ? scaled : '--'",
+          "size": "fsLabel"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "align": "end",
+          "text": "'BPM'",
+          "size": "fsLabel"
+        }
+      ]
+    }
+  ]
+}

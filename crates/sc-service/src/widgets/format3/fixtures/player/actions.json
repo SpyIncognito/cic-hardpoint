@@ -1,0 +1,9 @@
+{
+ "format": 3,
+ "actions": {
+  "v_weapon_gimbals_state_toggle": {
+   "label": "Gimbals",
+   "short": "GIMBAL"
+  }
+ }
+}

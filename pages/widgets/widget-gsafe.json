@@ -1,0 +1,150 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "gsafe",
+    "name": "G-safe",
+    "group": "Ship",
+    "tip": "G-safe as the game reports it. G-safe on, off and toggle are its presses.",
+    "type": "switch",
+    "data": {
+      "state": "gsafe"
+    },
+    "default": "button",
+    "looks": {
+      "lamp": {
+        "use": "lamp"
+      },
+      "button": {
+        "use": "button"
+      },
+      "light-switch": {
+        "use": "light-switch"
+      },
+      "push": {
+        "use": "push-round",
+        "type": "action",
+        "press": "latch",
+        "textBoxes": {
+          "word": {"text": "G-SAFE"}
+        }
+      },
+      "action-button": {
+        "use": "action-button",
+        "name": "Toggle key"
+      },
+      "on-button": {
+        "name": "G-safe on key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends G-Force safety on.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "G-safe on", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns G-safe on"
+          }
+        ]
+      },
+      "off-button": {
+        "name": "G-safe off key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends G-Force safety off.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "G-safe off", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns G-safe off"
+          }
+        ]
+      },
+      "rocker": {"use": "rocker", "name": "Rocker, two way"},
+      "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+      "push-square": {
+        "use": "push-square",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_ifcs_toggle_gforce_safety"
+        }
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_ifcs_toggle_gforce_safety"
+        }
+      },
+      "readout": {
+        "use": "readout"
+      }
+    }
+  }
+}

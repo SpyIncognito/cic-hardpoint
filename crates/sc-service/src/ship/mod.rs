@@ -19,10 +19,9 @@ use sc_core::ControlCore;
 use sc_core::engine::ProgressStatus;
 use sc_core::state::StateModel;
 use sc_core::state::values::{ship_manufacturer, ship_model, ship_name};
-use sc_game::LinkStatus;
 
 use crate::dashboard::{DashboardStore, GENERIC_ID, ShipRef};
-use support::{Build, Learned, Observation, SupportEntry, SupportFile, Tracker, build_of_actions};
+use support::{Learned, Observation, SupportEntry, SupportFile, Tracker};
 use switcher::{Step, Switcher};
 
 const LOOK_EVERY: Duration = Duration::from_millis(500);
@@ -110,7 +109,6 @@ impl Snapshot {
 struct Inner {
     tracker: Tracker,
     switcher: Switcher,
-    build: Build,
     snapshot: Snapshot,
     /// The ship the switcher recognised last, for a switch that waited.
     recognised: Option<ShipRef>,
@@ -131,7 +129,6 @@ impl Ships {
             inner: Mutex::new(Inner {
                 tracker: Tracker::new(learned),
                 switcher: Switcher::default(),
-                build: Build::Pending,
                 snapshot: Snapshot::default(),
                 recognised: None,
             }),
@@ -150,10 +147,6 @@ impl Ships {
 
     pub fn learned(&self) -> Vec<Learned> {
         self.lock().tracker.learned().to_vec()
-    }
-
-    pub fn build(&self) -> Build {
-        self.lock().build.clone()
     }
 
     /// Changes whenever the snapshot does.
@@ -178,11 +171,6 @@ impl Ships {
         Ok(removed)
     }
 
-    /// Learn the build key from the game's action list, once per stream.
-    pub fn set_build(&self, build: Build) {
-        self.lock().build = build;
-    }
-
     /// One look, at `now_ms`: learn, grey, and switch dashboards when the ship changed.
     pub fn look(
         &self,
@@ -194,8 +182,7 @@ impl Ships {
         let obs = Observation::of(state);
         let mut ship = ship_of(state);
         let mut inner = self.lock();
-        let build = inner.build.clone();
-        inner.tracker.observe(now_ms, &obs, &build);
+        inner.tracker.observe(now_ms, &obs);
         if inner.tracker.take_dirty()
             && let Err(e) = self.file.save(inner.tracker.learned())
         {
@@ -230,7 +217,7 @@ impl Ships {
         }
         let snapshot = Snapshot {
             ship,
-            support: inner.tracker.support(&build),
+            support: inner.tracker.support(),
         };
         let changed = snapshot != inner.snapshot;
         inner.snapshot = snapshot;
@@ -259,25 +246,6 @@ pub async fn watch(
             r = boards.changed() => if r.is_err() { return },
             () = tokio::time::sleep(LOOK_EVERY) => {}
             _ = closing.changed() => return,
-        }
-        let live = core.link_status() == LinkStatus::Live;
-        match (ships.build(), live) {
-            (Build::Pending, true) => {
-                let actions = core.actions().await;
-                let build = build_of_actions(actions.iter().map(|a| a.name.as_str()));
-                tracing::info!(
-                    "[ship-support] game build key: {}",
-                    build
-                        .as_deref()
-                        .unwrap_or("none (the game listed no actions)")
-                );
-                ships.set_build(Build::Known(build));
-            }
-            // The stream stopped: the game may come back as another build.
-            (Build::Known(_), false) => {
-                ships.set_build(Build::Pending);
-            }
-            _ => {}
         }
         let running = core
             .running()

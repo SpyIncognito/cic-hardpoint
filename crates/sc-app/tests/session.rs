@@ -16,6 +16,7 @@ async fn reads_the_dashboard_and_sends_actions() {
     let service = Service::start(ServiceOptions {
         port: 0,
         settings_dir: None,
+        shipped_dir: None,
         bus_file: dir.path().join("bus.json"),
         ..ServiceOptions::standard()
     })
@@ -109,6 +110,7 @@ async fn a_wrong_token_gets_nothing() {
     let service = Service::start(ServiceOptions {
         port: 0,
         settings_dir: None,
+        shipped_dir: None,
         bus_file: dir.path().join("bus.json"),
         ..ServiceOptions::standard()
     })

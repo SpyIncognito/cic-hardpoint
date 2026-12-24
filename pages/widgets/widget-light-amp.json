@@ -1,0 +1,150 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "light_amp",
+    "name": "Light amplification",
+    "group": "Ship",
+    "tip": "Light amplification as the game reports it. On, off and toggle are its presses.",
+    "type": "switch",
+    "data": {
+      "state": "light_amp"
+    },
+    "default": "button",
+    "looks": {
+      "lamp": {
+        "use": "lamp"
+      },
+      "button": {
+        "use": "button"
+      },
+      "light-switch": {
+        "use": "light-switch"
+      },
+      "push": {
+        "use": "push-round",
+        "type": "action",
+        "press": "latch",
+        "textBoxes": {
+          "word": {"text": "NV"}
+        }
+      },
+      "action-button": {
+        "use": "action-button",
+        "name": "Toggle key"
+      },
+      "on-button": {
+        "name": "Light amp on key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends Light Amplification On.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Light amp on", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns light amplification on"
+          }
+        ]
+      },
+      "off-button": {
+        "name": "Light amp off key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends Light Amplification Off.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Light amp off", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns light amplification off"
+          }
+        ]
+      },
+      "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+      "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+      "push-square": {
+        "use": "push-square",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_light_amplification_toggle"
+        }
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_light_amplification_toggle"
+        }
+      },
+      "readout": {
+        "use": "readout"
+      }
+    }
+  }
+}

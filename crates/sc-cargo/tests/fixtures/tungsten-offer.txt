@@ -1,0 +1,9 @@
+PRIMARY OBJECTIVES
+Deliver Tungsten to NB Int. Spaceport on microTech: O/S SCU
+Collect Tungsten from Port Tressler above microTech.
+Deliver Tungsten to Sakura Sun Goldenrod Workcenter on microTech: 0/6 SCU
+Collect Tungsten from Port Tressler above microTech.
+Deliver Tungsten to Greycat Stanton IV Production Complex-A on microTech: 0/9 SCU
+Collect Tungsten from Port Tressler above microTech.
+DETAILS
+Shipments travel in containers 4 SCU or smaller.

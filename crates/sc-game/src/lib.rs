@@ -2,14 +2,16 @@
 //! actions, a trigger call) behind one trait, so the state model never touches gRPC and tests
 //! can swap in a fake or a recording. Ported from packages/sc-control-core/src/game.
 
+pub mod additions;
 mod client;
 mod link;
+pub mod passphrase;
 mod replay;
 pub mod schema;
 mod scrub;
 mod types;
 
-pub use client::{GameClient, GameClientOptions, InvalidAddress};
+pub use client::{ConnectionProblem, GameClient, GameClientOptions, InvalidAddress, LOCKOUT_WAIT};
 pub use link::{LinkOptions, ListenerError, Subscription, TelemetryLink};
 pub use replay::{
     RecordedFrame, RecordingError, ReplayError, ReplayGame, ReplayOptions, TriggerCall,

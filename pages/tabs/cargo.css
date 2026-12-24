@@ -1,0 +1,356 @@
+/* The Cargo and Map tabs (@cargo, @map). The rules after the tokens are the approved mockup's
+   ("B teal": cargo-tab.html and star-map-mockup.html), scoped to the two tabs. Surfaces and text
+   come from the dashboard theme; the contract and star map hues are the mockup's own. */
+:is(#cargo-full, #map-full) {
+  --cg-accent: var(--lamp-on-fg); --cg-on-bg: var(--lamp-on-bg); --cg-on-ink: var(--bg);
+  --cg-arm: var(--lamp-minor-fg); --cg-arm-bg: var(--lamp-minor-bg); --cg-arm-bg2: color-mix(in srgb, var(--lamp-minor-bg) 60%, var(--bg));
+  --cg-cell: var(--dim);
+  --cg-c0: #4fa8ff; --cg-c1: #b48cff; --cg-c2: #2fd1c0; --cg-c3: #d6c65a; --cg-c4: #ff8fb1; --cg-c5: #8fd16a; --cg-c6: #ffa65c; --cg-c7: #9fb6ff;
+  --mp-planet: #7fd0ff; --mp-moon: #a9c2cf; --mp-unclear: #ffb020; --mp-station: #1f6fe0; --mp-station-edge: #cfe0ea;
+  --mp-outlaw: #ff4d40; --mp-outlaw-label: #ff8f86; --mp-lagrange: #0e8f8f; --mp-lagrange-edge: #bfeaea; --mp-gateway: #b06bff;
+  --mp-gate-text: #c9a6ff; --mp-gate-line: #6d4a99; --mp-landing: #f5c518; --mp-star: #ffd27a; --mp-ring: #3d6b80;
+  --mp-label: #cfd9de; --mp-label-dim: #b9c7cf; --mp-label-minor: #7f939d;
+  --mp-route: var(--cg-accent); --mp-on-ink: var(--cg-on-ink); --mp-arm: var(--cg-arm); --mp-arm-bg: var(--cg-arm-bg);
+  --mp-panel: var(--panel); --mp-line: var(--line);
+  flex: 1 1 auto; min-width: 0; min-height: 0; display: none; position: relative;
+  background: var(--bg); color: var(--fg);
+  font: 600 13px/1.4 "Barlow Semi Condensed", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+body.cargo-tab:not(.editing) #cargo-full, body.map-tab:not(.editing) #map-full { display: flex; }
+body.cargo-tab:not(.editing) #stage, body.map-tab:not(.editing) #stage { display: none; }
+:is(#cargo-full, #map-full) button { font: inherit; color: inherit; }
+:is(#cargo-full, #map-full) .cg-view, :is(#cargo-full, #map-full) .mp-view { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+:is(#cargo-full, #map-full) .cg-view { grid-template-columns: minmax(0, 1fr) auto; }
+:is(#cargo-full, #map-full) .stage { position: relative; min-width: 0; min-height: 0; }
+:is(#cargo-full, #map-full) canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+:is(#cargo-full, #map-full) .gridbar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; pointer-events: none; }
+:is(#cargo-full, #map-full) .gridbar > * { pointer-events: auto; }
+:is(#cargo-full, #map-full) .gridtitle { display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--bg) 90%, transparent); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px 4px 10px; }
+:is(#cargo-full, #map-full) .gridtitle .k { white-space: nowrap; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+:is(#cargo-full, #map-full) select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; font: inherit; }
+:is(#cargo-full, #map-full) .auto { font-size: 11px; color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .auto.manual { color: var(--dim); }
+:is(#cargo-full, #map-full) .mods { display: contents; }
+:is(#cargo-full, #map-full) .modsel { display: inline-flex; align-items: center; gap: 4px; }
+:is(#cargo-full, #map-full) .modsel .bay { font-size: 11px; color: var(--dim); }
+:is(#cargo-full, #map-full) .unconf { font-size: 10px; letter-spacing: .08em; font-weight: 700; color: var(--warn); border: 1px solid var(--warn); border-radius: 3px; padding: 0 4px; }
+:is(#cargo-full, #map-full) .shipnote { background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--warn); border-radius: 4px; padding: 4px 10px; font-size: 13px; color: var(--warn); max-width: 100%; }
+:is(#cargo-full, #map-full) .shipnote[hidden] { display: none; }
+:is(#cargo-full, #map-full) .queuebar .qnote { flex-basis: 100%; font-size: 11px; color: var(--warn); }
+:is(#cargo-full, #map-full) .gridrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+:is(#cargo-full, #map-full) .gridrow .gname { flex: 1 1 100%; }
+:is(#cargo-full, #map-full) .gridrow .rank, :is(#cargo-full, #map-full) .gridrow .use { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); }
+:is(#cargo-full, #map-full) .gridrow .use input { accent-color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .popover .note.rule { color: var(--fg); }
+#cargo-full .gridpick { flex-basis: 100%; display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+#cargo-full .gridpick[hidden] { display: none; }
+#cargo-full .gridpick .gpname { flex: 1; min-width: 0; text-align: center; font-size: 13px; }
+#cargo-full .gridpick .gpname .dim { display: block; font-size: 12px; color: var(--dim); font-weight: 400; }
+#cargo-full .gridpick .iconbtn { min-width: 36px; height: 32px; font-size: 18px; }
+:is(#cargo-full, #map-full) .banner { display: none; align-items: center; gap: 8px; max-width: 100%; background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--fg); border-radius: 4px; padding: 4px 10px; font-size: 13px; }
+:is(#cargo-full, #map-full) .banner.on { display: flex; }
+:is(#cargo-full, #map-full) .gridbar .break { flex-basis: 100%; height: 0; }
+:is(#cargo-full, #map-full) .statusline { position: absolute; left: 12px; bottom: 48px; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+:is(#cargo-full, #map-full) .statusline .icon { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; flex: none; font-weight: 700; font-size: 11px; color: var(--bg); background: var(--dim); }
+:is(#cargo-full, #map-full) .statusline.ok .icon { background: var(--cg-accent); }
+:is(#cargo-full, #map-full) .statusline.bad { border-color: var(--bad); }
+:is(#cargo-full, #map-full) .statusline.bad .icon { background: var(--bad); }
+:is(#cargo-full, #map-full) .statusline .msg { overflow: hidden; text-overflow: ellipsis; }
+:is(#cargo-full, #map-full) .stagefoot { position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--faint); pointer-events: none; white-space: nowrap; overflow: hidden; }
+:is(#cargo-full, #map-full) .stagefoot .help { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+:is(#cargo-full, #map-full) .cpanel { background: var(--panel); border-left: 1px solid var(--line); min-height: 0; display: flex; flex-direction: column; width: 340px; transition: width .18s ease; }
+:is(#cargo-full, #map-full) .cpanel.collapsed { width: 92px; }
+:is(#cargo-full, #map-full) .cpanel.expanded { width: 660px; }
+:is(#cargo-full, #map-full) .cpanel.expanded .pbody { padding-bottom: 80px; }
+:is(#cargo-full, #map-full) .phead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); min-height: 46px; }
+:is(#cargo-full, #map-full) .phead h2 { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; flex: 1; }
+:is(#cargo-full, #map-full) .iconbtn { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); background: var(--bg); border-radius: 4px; cursor: pointer; font-size: 15px; line-height: 1; flex: none; }
+:is(#cargo-full, #map-full) .iconbtn:hover { border-color: var(--dim); }
+:is(#cargo-full, #map-full) .pbody { flex: 1; overflow-y: auto; padding: 10px 12px; min-height: 0; }
+:is(#cargo-full, #map-full) .pfoot { padding: 10px 12px; border-top: 1px solid var(--line); }
+:is(#cargo-full, #map-full) .route-btn { width: 100%; background: var(--cg-accent); color: var(--cg-on-ink); border: 0; border-radius: 4px; padding: 8px; font-weight: 700; letter-spacing: .14em; cursor: pointer; }
+:is(#cargo-full, #map-full) .strip { display: none; flex-direction: column; align-items: center; gap: 12px; padding-top: 10px; height: 100%; }
+:is(#cargo-full, #map-full) .cpanel.collapsed .strip { display: flex; }
+:is(#cargo-full, #map-full) .cpanel.collapsed .full { display: none; }
+:is(#cargo-full, #map-full) .strip .vert { writing-mode: vertical-rl; transform: rotate(180deg); color: var(--dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+:is(#cargo-full, #map-full) .srow { width: 76px; display: flex; align-items: baseline; gap: 6px; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--dim); border-radius: 4px; padding: 4px 6px; cursor: pointer; font-size: 13px; }
+:is(#cargo-full, #map-full) .srow { border-left-color: var(--c); }
+:is(#cargo-full, #map-full) .srow .fill { font-variant-numeric: tabular-nums; margin-left: auto; }
+:is(#cargo-full, #map-full) .mark { display: inline-block; min-width: 10px; font-weight: 700; text-align: center; }
+:is(#cargo-full, #map-full) .mark.ok { color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .mark.short { color: var(--warn); }
+:is(#cargo-full, #map-full) .mark.over { color: var(--bad); }
+:is(#cargo-full, #map-full) .crow .mark { margin-left: 4px; }
+:is(#cargo-full, #map-full) .ordernote { border: 1px solid var(--cg-accent); color: var(--cg-accent); border-radius: 4px; padding: 5px 10px; margin-bottom: 8px; font-size: 13px; }
+:is(#cargo-full, #map-full) .strip .foot-note { color: var(--dim); font-size: 11px; cursor: help; padding: 0 6px; text-align: center; line-height: 1.3; }
+:is(#cargo-full, #map-full) .ord { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 3px; padding: 0 3px; border: 1px solid var(--dim); font-size: 11px; font-weight: 700; align-self: center; }
+:is(#cargo-full, #map-full) .chk.ok { color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .chk.short { color: var(--warn); }
+:is(#cargo-full, #map-full) .chk.over { color: var(--bad); }
+:is(#cargo-full, #map-full) .chk.ok::before { content: "\2713\00a0"; }
+:is(#cargo-full, #map-full) .chk.short::before, :is(#cargo-full, #map-full) .chk.over::before { content: "!\00a0"; }
+:is(#cargo-full, #map-full) .ctitle { color: var(--dim); font-size: 13px; margin: 2px 0 4px; }
+:is(#cargo-full, #map-full) .objectives .game { font-family: Consolas, "Segoe UI Mono", monospace; font-size: 13px; }
+:is(#cargo-full, #map-full) .nodest { color: var(--warn); font-weight: 700; margin-left: 2px; cursor: help; }
+:is(#cargo-full, #map-full) .objectives li { display: flex; gap: 8px; align-items: baseline; padding: 3px 10px; margin-bottom: 3px; }
+:is(#cargo-full, #map-full) .objectives .rec { margin-left: auto; font-size: 11px; color: var(--dim); white-space: nowrap; }
+:is(#cargo-full, #map-full) .objectives .body { color: var(--faint); font-size: 11px; }
+:is(#cargo-full, #map-full) .nodest-note { font-size: 11px; color: var(--dim); margin: 2px 0 0; }
+:is(#cargo-full, #map-full) .places { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 6px; align-items: center; margin-top: 6px; font-size: 11px; color: var(--dim); }
+:is(#cargo-full, #map-full) .places select { font-size: 11px; padding: 1px 0; width: 128px; }
+:is(#cargo-full, #map-full) .mhead { display: flex; gap: 8px; align-items: flex-start; }
+:is(#cargo-full, #map-full) .mhead .mt { flex: 1; }
+:is(#cargo-full, #map-full) .mhead .same { white-space: nowrap; padding-top: 2px; }
+:is(#cargo-full, #map-full) .mcard td { padding: 0 !important; }
+:is(#cargo-full, #map-full) .mcard .pm { height: 18px; width: 22px; margin: 1px 0; }
+:is(#cargo-full, #map-full) .pstate { font-size: 11px; color: var(--dim); }
+:is(#cargo-full, #map-full) .pstate.sug { color: var(--warn); border: 1px dashed var(--warn); border-radius: 3px; padding: 0 4px; justify-self: start; white-space: nowrap; }
+:is(#cargo-full, #map-full) .pstate.corr { color: var(--select); }
+:is(#cargo-full, #map-full) .pstate.conf { color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .linkbtn { background: none; border: 0; padding: 0; color: var(--cg-accent); text-decoration: underline; cursor: pointer; font-size: 11px; }
+:is(#cargo-full, #map-full) .free { font-size: 11px; color: var(--dim); white-space: nowrap; padding-top: 2px; }
+:is(#cargo-full, #map-full) .free.over { color: var(--bad); font-weight: 600; }
+:is(#cargo-full, #map-full) .planetname { font-size: 13px; color: var(--fg); margin: 4px 0 2px 4px; font-weight: 600; }
+:is(#cargo-full, #map-full) .step .dim { color: var(--dim); font-weight: 400; }
+:is(#cargo-full, #map-full) .addbtn { background: var(--bg); border: 1px solid var(--cg-accent); color: var(--cg-accent); border-radius: 4px; padding: 3px 8px; cursor: pointer; font-size: 13px; }
+:is(#cargo-full, #map-full) .addtabs { display: flex; gap: 6px; margin-bottom: 6px; }
+:is(#cargo-full, #map-full) .addtabs button { background: var(--bg); border: 1px solid var(--line); color: var(--dim); border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+:is(#cargo-full, #map-full) .addtabs button.on { color: var(--fg); border-color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .snipzone { border: 2px dashed var(--line); border-radius: 6px; padding: 28px 20px; text-align: center; color: var(--dim); line-height: 1.6; margin-top: 6px; }
+:is(#cargo-full, #map-full) .snipzone:focus { outline: none; border-color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .snipzone div { margin-top: 10px; }
+:is(#cargo-full, #map-full) .snipzone b { color: var(--fg); }
+:is(#cargo-full, #map-full) .sniphint { font-size: 13px; color: var(--faint); }
+:is(#cargo-full, #map-full) .warnnote { color: var(--warn); }
+:is(#cargo-full, #map-full) .reading-now { padding: 40px; text-align: center; color: var(--cg-accent); font-size: 15px; letter-spacing: .08em; }
+:is(#cargo-full, #map-full) .found { color: var(--cg-accent); font-size: 13px; margin: 6px 0 8px; }
+:is(#cargo-full, #map-full) .found .dim, :is(#cargo-full, #map-full) .snipzone .dim { color: var(--faint); }
+:is(#cargo-full, #map-full) .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-bottom: 8px; }
+:is(#cargo-full, #map-full) .fgrid .wide { grid-column: 1 / -1; }
+:is(#cargo-full, #map-full) .fgrid.one { grid-template-columns: 1fr; }
+:is(#cargo-full, #map-full) .fgrid label, :is(#cargo-full, #map-full) .frow label, :is(#cargo-full, #map-full) .fsearch label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--dim); }
+:is(#cargo-full, #map-full) .cpanel input { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; font: inherit; font-size: 13px; }
+:is(#cargo-full, #map-full) .fitems { display: grid; grid-template-columns: 1fr; gap: 8px; }
+:is(#cargo-full, #map-full) .fitem { gap: 2px; padding: 4px 8px 6px; }
+:is(#cargo-full, #map-full) .fitem { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+:is(#cargo-full, #map-full) .fitem input { background: var(--panel); }
+:is(#cargo-full, #map-full) .frow { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
+:is(#cargo-full, #map-full) .frow .grow, :is(#cargo-full, #map-full) .fsearch .grow { flex: 1; }
+:is(#cargo-full, #map-full) .frow .scu { width: 56px; }
+:is(#cargo-full, #map-full) .checktag { color: var(--warn); border: 1px dashed var(--warn); border-radius: 3px; padding: 0 5px; font-size: 11px; flex-basis: 100%; width: max-content; flex-grow: 0; }
+:is(#cargo-full, #map-full) .fsearch { position: relative; }
+:is(#cargo-full, #map-full) .results { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--cg-accent); border-radius: 3px; }
+:is(#cargo-full, #map-full) .results:empty { display: none; }
+:is(#cargo-full, #map-full) .results button { background: none; border: 0; border-bottom: 1px solid var(--panel-2); text-align: left; padding: 4px 8px; cursor: pointer; font-size: 13px; }
+:is(#cargo-full, #map-full) .results button:hover { background: var(--panel-2); }
+:is(#cargo-full, #map-full) .results .nohit { padding: 4px 8px; color: var(--dim); font-size: 13px; }
+:is(#cargo-full, #map-full) .plusitem { margin-top: 6px; font-size: 13px; }
+:is(#cargo-full, #map-full) .factions { display: flex; gap: 8px; margin-top: 10px; }
+:is(#cargo-full, #map-full) .factions .route-btn { width: auto; padding: 7px 18px; }
+:is(#cargo-full, #map-full) .btn2 { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 7px 14px; cursor: pointer; }
+:is(#cargo-full, #map-full) .crewbox { position: relative; }
+:is(#cargo-full, #map-full) .crewbtn { background: color-mix(in srgb, var(--bg) 90%, transparent); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+:is(#cargo-full, #map-full) .gear { width: 32px; height: 32px; font-size: 15px; background: color-mix(in srgb, var(--bg) 90%, transparent); }
+:is(#cargo-full, #map-full) .popover { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 10; width: 340px; background: var(--panel); border: 1px solid var(--cg-accent); border-radius: 4px; padding: 10px 12px; box-shadow: 0 6px 20px transparent; }
+:is(#cargo-full, #map-full) .popover.on { display: block; }
+:is(#cargo-full, #map-full) .popover .ptitle { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; margin-bottom: 6px; }
+:is(#cargo-full, #map-full) .crewrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+:is(#cargo-full, #map-full) .who { display: inline-grid; place-items: center; min-width: 24px; height: 18px; border: 1px solid var(--dim); border-radius: 3px; font-size: 11px; font-weight: 700; }
+:is(#cargo-full, #map-full) .toggle { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; }
+:is(#cargo-full, #map-full) .toggle input { margin-top: 3px; accent-color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .popover .dim, :is(#cargo-full, #map-full) .crow .dim, :is(#cargo-full, #map-full) .state .dim { color: var(--dim); }
+:is(#cargo-full, #map-full) .ssteps { flex-basis: 100%; font-size: 11px; color: var(--dim); text-align: left; }
+:is(#cargo-full, #map-full) .srow { flex-wrap: wrap; }
+:is(#cargo-full, #map-full) .steps { font-weight: 400; color: var(--dim); font-size: 13px; }
+:is(#cargo-full, #map-full) .letters { color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .owner { font-weight: 400; color: var(--dim); font-size: 13px; }
+:is(#cargo-full, #map-full) .cname { flex: 1; }
+:is(#cargo-full, #map-full) .orphans { color: var(--warn); font-size: 13px; margin-top: 6px; }
+:is(#cargo-full, #map-full) .shipowner { font-size: 13px; color: var(--fg); margin-bottom: 4px; }
+:is(#cargo-full, #map-full) .evt { display: flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--bg) 90%, transparent); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+:is(#cargo-full, #map-full) .evt input { accent-color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .sharehint { margin-top: 6px; border: 1px solid var(--cg-accent); border-radius: 4px; padding: 5px 24px 5px 8px; position: relative; font-size: 13px; color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .sharehint .x { position: absolute; right: 6px; top: 3px; font-size: 15px; color: var(--dim); text-decoration: none; }
+:is(#cargo-full, #map-full) .hintnote { font-size: 11px; color: var(--faint); margin-top: 2px; }
+:is(#cargo-full, #map-full) .sharehint.late { border-color: var(--warn); color: var(--warn); }
+:is(#cargo-full, #map-full) .sharequiet { margin-top: 4px; font-size: 11px; color: var(--dim); }
+:is(#cargo-full, #map-full) .done { color: var(--cg-accent); font-weight: 700; }
+:is(#cargo-full, #map-full) .btn2.small { padding: 1px 8px; font-size: 11px; margin-left: 6px; }
+:is(#cargo-full, #map-full) .xhead .btn2.small { margin-left: auto; }
+:is(#cargo-full, #map-full) .capture { text-align: left; margin: 8px 0; }
+:is(#cargo-full, #map-full) .capbtn { width: auto; padding: 8px 20px; }
+:is(#cargo-full, #map-full) .capbtn:disabled { opacity: .4; cursor: not-allowed; }
+:is(#cargo-full, #map-full) .fallback { font-size: 11px; color: var(--dim); margin-top: 10px; }
+:is(#cargo-full, #map-full) .reading-tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); border: 1px dashed var(--faint); border-radius: 3px; padding: 0 4px; margin-right: 2px; }
+:is(#cargo-full, #map-full) h3 .hint, :is(#cargo-full, #map-full) .queuebar .hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--faint); margin-left: 6px; font-size: 11px; }
+:is(#cargo-full, #map-full) .queuebar { display: flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--bg) 92%, transparent); flex-wrap: wrap; border: 1px solid var(--warn); border-radius: 4px; padding: 4px 6px 4px 10px; }
+:is(#cargo-full, #map-full) .queuebar.empty { border-color: var(--line); padding: 6px 10px; }
+:is(#cargo-full, #map-full) .queuebar .k { font-size: 13px; color: var(--warn); }
+:is(#cargo-full, #map-full) .queuebar.empty .k { color: var(--dim); }
+:is(#cargo-full, #map-full) .qchip { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 3px; padding: 1px 7px; cursor: pointer; font-size: 13px; }
+:is(#cargo-full, #map-full) .qchip.on { border-color: var(--cg-accent); border-left-color: var(--c); box-shadow: inset 0 0 0 1px var(--cg-accent); }
+:is(#cargo-full, #map-full) .queuebar .orient { color: var(--dim); font-size: 11px; }
+:is(#cargo-full, #map-full) .autoplace { background: var(--cg-accent); color: var(--cg-on-ink); border: 0; border-radius: 3px; padding: 3px 12px; font-weight: 700; cursor: pointer; }
+:is(#cargo-full, #map-full) .mcard.on { border-color: var(--fg); }
+:is(#cargo-full, #map-full) .mcard .mt { background: none; border: 0; padding: 0; font-weight: 600; cursor: pointer; text-align: left; }
+:is(#cargo-full, #map-full) .mcard td.q { color: var(--warn); font-size: 11px; }
+:is(#cargo-full, #map-full) .full { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+:is(#cargo-full, #map-full) .crow { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 9px 10px 9px 13px; margin-bottom: 8px; cursor: pointer; position: relative; }
+:is(#cargo-full, #map-full) .crow::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); border-radius: 4px 0 0 4px; }
+:is(#cargo-full, #map-full) .crow:hover { border-color: var(--dim); }
+:is(#cargo-full, #map-full) .crow.on { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+:is(#cargo-full, #map-full) .crow .top { display: flex; align-items: baseline; gap: 8px; }
+:is(#cargo-full, #map-full) .crow .name { font-weight: 600; flex: 1; }
+:is(#cargo-full, #map-full) .crow .prog { font-variant-numeric: tabular-nums; font-weight: 600; }
+:is(#cargo-full, #map-full) .crow .sub { color: var(--dim); font-size: 13px; }
+:is(#cargo-full, #map-full) .crow .state { font-size: 11px; margin-top: 3px; color: var(--dim); }
+:is(#cargo-full, #map-full) .crow .state.unconf { color: var(--warn); }
+:is(#cargo-full, #map-full) .pbar { height: 4px; background: var(--panel-2); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+:is(#cargo-full, #map-full) .pbar i { display: block; height: 100%; background: var(--dim); }
+:is(#cargo-full, #map-full) .xhead { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+:is(#cargo-full, #map-full) .xhead .title { font-size: 15px; font-weight: 700; flex: 1; }
+:is(#cargo-full, #map-full) .meta { color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+:is(#cargo-full, #map-full) .meta .unconf { color: var(--warn); }
+:is(#cargo-full, #map-full) h3 { margin: 12px 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+:is(#cargo-full, #map-full) .objectives { list-style: none; margin: 0; padding: 0; }
+:is(#cargo-full, #map-full) .objectives li { border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; background: var(--bg); margin-bottom: 6px; }
+:is(#cargo-full, #map-full) .objectives .assigned { color: var(--dim); font-size: 13px; margin-top: 2px; }
+:is(#cargo-full, #map-full) .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+:is(#cargo-full, #map-full) .mcard { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 8px 10px; }
+:is(#cargo-full, #map-full) .mcard .mt { font-weight: 600; display: flex; align-items: baseline; gap: 6px; }
+:is(#cargo-full, #map-full) .mcard .mt span { color: var(--dim); font-weight: 400; font-size: 13px; }
+:is(#cargo-full, #map-full) .mcard table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+:is(#cargo-full, #map-full) .mcard th { color: var(--dim); font-weight: 400; text-align: left; font-size: 11px; padding: 2px 0; }
+:is(#cargo-full, #map-full) .mcard td { padding: 3px 0; border-top: 1px solid var(--panel-2); }
+:is(#cargo-full, #map-full) .mcard td.n { font-variant-numeric: tabular-nums; text-align: center; width: 44px; font-weight: 600; }
+:is(#cargo-full, #map-full) .mcard td.b { width: 64px; text-align: right; white-space: nowrap; }
+:is(#cargo-full, #map-full) .mcard tr.over td:first-child { color: var(--faint); text-decoration: line-through dashed; }
+:is(#cargo-full, #map-full) .pm { width: 24px; height: 22px; border: 1px solid var(--line); background: var(--panel); border-radius: 3px; cursor: pointer; font-weight: 700; line-height: 1; }
+:is(#cargo-full, #map-full) .pm:hover { border-color: var(--dim); }
+:is(#cargo-full, #map-full) .mcard .tot { color: var(--dim); font-size: 13px; margin-top: 4px; }
+:is(#cargo-full, #map-full) .reading { color: var(--faint); font-size: 11px; margin: 8px 0 0; }
+:is(#cargo-full, #map-full) .mp-view { grid-template-columns: minmax(0, 1fr) auto; }
+:is(#cargo-full, #map-full) .mapcard { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+:is(#cargo-full, #map-full) #mp-map { position: absolute; inset: 48px 12px 40px; width: calc(100% - 24px); height: calc(100% - 88px); }
+:is(#cargo-full, #map-full) .systabs { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; align-items: center; }
+:is(#cargo-full, #map-full) .systabs button { background: color-mix(in srgb, var(--bg) 90%, transparent); color: var(--dim); border: 1px solid var(--line); padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+:is(#cargo-full, #map-full) .systabs button.on { color: var(--fg); border-color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .systabs button .dot { color: var(--cg-accent); margin-left: 4px; }
+:is(#cargo-full, #map-full) .mp-you { position: absolute; right: 12px; top: 12px; font-size: 13px; color: var(--dim); text-align: right; }
+:is(#cargo-full, #map-full) .legend { position: absolute; left: 12px; bottom: 30px; display: flex; gap: 12px; font-size: 11px; color: var(--dim); flex-wrap: wrap; }
+:is(#cargo-full, #map-full) .legend svg { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px; }
+:is(#cargo-full, #map-full) .mapfoot { position: absolute; right: 12px; bottom: 8px; font-size: 11px; color: var(--faint); }
+:is(#cargo-full, #map-full) .reopen { position: absolute; right: 12px; top: 12px; display: none; }
+:is(#cargo-full, #map-full) .reopen.on { display: block; }
+:is(#cargo-full, #map-full) .rpanel { width: 440px; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+:is(#cargo-full, #map-full) .rpanel.closed { display: none; }
+:is(#cargo-full, #map-full) .sysgroup { margin-bottom: 8px; }
+:is(#cargo-full, #map-full) .sysname { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; margin: 6px 0; cursor: pointer; }
+:is(#cargo-full, #map-full) .step { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 6px 0; border-top: 1px solid var(--panel-2); }
+:is(#cargo-full, #map-full) .rship { font-size: 11px; color: var(--dim); margin-bottom: 2px; }
+:is(#cargo-full, #map-full) .howto { color: var(--cg-accent); cursor: help; margin-left: 4px; }
+:is(#cargo-full, #map-full) .rpanel .step .t { font-size: 13px; }
+:is(#cargo-full, #map-full) .rpanel .step .s { font-size: 11px; }
+:is(#cargo-full, #map-full) .rpanel .sysname { margin: 4px 0 2px; }
+:is(#cargo-full, #map-full) .rpanel .planetname { margin: 2px 0 0 4px; }
+:is(#cargo-full, #map-full) .rpanel .gatebar { margin: 2px 0 4px; }
+:is(#cargo-full, #map-full) .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cg-accent); color: var(--cg-on-ink); font-weight: 700; font-size: 13px; }
+:is(#cargo-full, #map-full) .step.elsewhere .num { background: var(--bg); color: var(--warn); border: 2px dashed var(--warn); }
+:is(#cargo-full, #map-full) .step.gate .num { background: var(--mp-gateway); color: var(--bg); }
+:is(#cargo-full, #map-full) .step .t { font-weight: 600; }
+:is(#cargo-full, #map-full) .step.elsewhere .t { color: var(--warn); }
+:is(#cargo-full, #map-full) .step .s { color: var(--dim); font-size: 13px; }
+:is(#cargo-full, #map-full) .gatebar { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; color: var(--mp-gate-text); font-size: 13px; }
+:is(#cargo-full, #map-full) .gatebar::before, :is(#cargo-full, #map-full) .gatebar::after { content: ""; flex: 1; border-top: 1px dashed var(--mp-gate-line); }
+:is(#cargo-full, #map-full) .rnote { color: var(--dim); font-size: 11px; margin-top: 8px; }
+:is(#cargo-full, #map-full) .route-btn, :is(#cargo-full, #map-full) .autoplace { color: var(--cg-on-ink); }
+:is(#cargo-full, #map-full) .num { color: var(--cg-on-ink); }
+:is(#cargo-full, #map-full) .crow.on { border-color: var(--cg-accent); box-shadow: inset 0 0 0 1px var(--cg-accent); background: color-mix(in srgb, var(--cg-on-bg) 40%, var(--bg)); }
+:is(#cargo-full, #map-full) .pbar i { background: var(--cg-accent); }
+:is(#cargo-full, #map-full) .state .unconf, :is(#cargo-full, #map-full) .state.unconf, :is(#cargo-full, #map-full) .meta .unconf { color: var(--cg-arm); }
+:is(#cargo-full, #map-full) #mp-map > text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+:is(#cargo-full, #map-full) .state .unconf::before, :is(#cargo-full, #map-full) .state.unconf::before, :is(#cargo-full, #map-full) .meta .unconf::before { content: ""; display: inline-block; width: 14px; height: 8px; margin-right: 6px; background: repeating-linear-gradient(-45deg, var(--cg-arm) 0 2px, transparent 2px 5px); }
+:is(#cargo-full, #map-full) .step.elsewhere .num { background: repeating-linear-gradient(-45deg, var(--cg-arm-bg) 0 3px, var(--cg-arm-bg2) 3px 6px); color: var(--cg-arm); border: 2px solid var(--cg-arm); }
+:is(#cargo-full, #map-full) .step.elsewhere .t { color: var(--cg-arm); }
+:is(#cargo-full, #map-full) .pstate.sug { color: var(--cg-arm); border-color: var(--cg-arm); }
+:is(#cargo-full, #map-full) .queuebar { border-color: var(--cg-arm); }
+:is(#cargo-full, #map-full) .queuebar .k { color: var(--cg-arm); }
+:is(#cargo-full, #map-full) .popover { box-shadow: none; }
+/* Beyond the mockup: the app's own pieces around it. */
+#cargo-full .where { margin-left: auto; color: var(--dim); font-size: 13px; text-align: right; background: color-mix(in srgb, var(--bg) 90%, transparent); border-radius: 4px; padding: 2px 6px; }
+#cargo-full .where b { color: var(--fg); font-weight: 600; }
+:is(#cargo-full, #map-full) .live { color: var(--cg-accent); }
+:is(#cargo-full, #map-full) .dim { color: var(--dim); }
+:is(#cargo-full, #map-full) .note { font-size: 13px; color: var(--dim); margin: 6px 0 0; }
+:is(#cargo-full, #map-full) .armtext { color: var(--cg-arm); }
+#cargo-full .askrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#cargo-full .askrow .btn2.small { margin-left: 0; }
+#cargo-full .cardsearch { grid-column: 2 / span 2; }
+#cargo-full .cardsearch input { width: 100%; font-size: 11px; }
+#cargo-full .firstrun { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 80%, transparent); }
+#cargo-full .firstrun[hidden] { display: none; }
+#cargo-full .frbox { width: min(640px, calc(100% - 40px)); max-height: calc(100% - 40px); overflow-y: auto; background: var(--panel); border: 1px solid var(--cg-accent); border-radius: 6px; padding: 16px 20px; }
+#cargo-full .frbox h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+#cargo-full .frbox p, #cargo-full .frbox li { margin: 4px 0; font-weight: 500; }
+#cargo-full .frbox ul { margin: 2px 0 6px 26px; padding: 0; }
+#map-full .aboard { font-size: 11px; color: var(--dim); margin: 4px 0; }
+#map-full .step.next { background: color-mix(in srgb, var(--cg-on-bg) 40%, transparent); box-shadow: inset 3px 0 0 var(--cg-accent); }
+#map-full .nexttag, #map-full .heretag, #map-full .headtag { font-size: 11px; font-weight: 700; border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+#map-full .nexttag { color: var(--cg-on-ink); background: var(--cg-accent); text-transform: uppercase; letter-spacing: .08em; }
+#map-full .heretag { color: var(--dim); border: 1px dashed var(--dim); font-weight: 600; }
+#map-full .headtag { color: var(--cg-accent); border: 1px solid var(--cg-accent); }
+:is(#cargo-full, #map-full) .warnnote { color: var(--warn); }
+/* The dashboard's own .strip and .mark rules (the status strip, the dial marks) do not apply here. */
+#cargo-full .strip { border-bottom: 0; padding: 10px 0 0; justify-content: flex-start; }
+#cargo-full .mark { font-size: inherit; }
+#cargo-full .objectives .body { white-space: nowrap; }
+#cargo-full .bodypick { font-size: 11px; max-width: 100%; }
+#cargo-full .fsearch .bodypick { margin-top: 4px; width: 100%; }
+#cargo-full .pstate.unknown { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+#cargo-full .pstate.unknown .bodypick { width: 120px; }
+#map-full .gatebar.next { font-weight: 700; }
+/* With the steps closed, their open button takes the top right corner and the status block moves left of it. */
+#map-full .mp-you.shifted { right: 48px; }
+/* The place search lists its results in the flow, so they never cover the field below. */
+#cargo-full .fsearch .results { position: static; margin-top: 2px; }
+#cargo-full .stripbtns { display: flex; gap: 4px; }
+#cargo-full .wintitle { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--dim); margin-top: 6px; }
+#cargo-full .wintitle input { background: var(--input-bg); color: var(--input-fg); border: 1px solid var(--input-border); border-radius: 3px; padding: 3px 6px; font: inherit; font-size: 13px; }
+#cargo-full .additem { margin-top: 8px; }
+#cargo-full .itemform .frow { align-items: flex-start; }
+#cargo-full .itemform input { width: 100%; }
+#cargo-full .itemform .scu input { width: 56px; }
+#cargo-full .mhead .linkbtn { margin-left: 6px; white-space: nowrap; }
+#cargo-full .state.partial { margin: 4px 0; }
+/* A card's places: the picker takes the card's width, its state wraps below when it must. */
+#cargo-full .places { grid-template-columns: auto minmax(0, 1fr); }
+#cargo-full .places .pv { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
+#cargo-full .places select { width: auto; flex: 1 1 100%; min-width: 0; max-width: 100%; }
+/* The "Showing" banner stays one line: a long contract name shortens, the counts stay whole. */
+#cargo-full .banner.on { white-space: nowrap; display: flex; gap: 0; }
+#cargo-full .banner .bt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#cargo-full .banner .bc { flex: none; }
+/* A long status message takes a second line rather than being cut. */
+#cargo-full .statusline { white-space: normal; }
+#cargo-full .statusline .msg { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* The add panel's buttons stay in view while its fields scroll. */
+#cargo-full .cpanel .pbody > .factions { position: sticky; bottom: -10px; background: var(--panel); padding: 8px 0 10px; margin-bottom: -10px; z-index: 2; }
+#cargo-full .cpanel.expanded .pbody { padding-bottom: 10px; }
+
+/* Phone width: the grid above the contract panel, the tab scrolling as one page. */
+@media (max-width: 720px) {
+  /* One column that scrolls as a page: the ship, then the contracts at full height. */
+  #cargo-full { overflow-y: auto; flex-direction: column; }
+  #cargo-full .cg-view { flex: none; width: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  #cargo-full .full { height: auto; }
+  #cargo-full .pbody { overflow: visible; flex: none; }
+  #cargo-full .stage { height: 720px; }
+  #cargo-full .cpanel, #cargo-full .cpanel.collapsed, #cargo-full .cpanel.expanded { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+  #cargo-full .gridbar { gap: 6px; }
+  #cargo-full .gridtitle { flex-wrap: wrap; max-width: 100%; }
+  #cargo-full .gridtitle select { max-width: 100%; }
+  #cargo-full .crewbox { position: static; }
+  #cargo-full .popover { left: 0; right: 0; width: auto; }
+  #cargo-full .statusline { white-space: normal; }
+  #cargo-full .stagefoot .help { white-space: normal; }
+}

@@ -6,8 +6,8 @@ use serde_json::{Value, json};
 use sc_core::state::{StateModel, StateModelOptions};
 
 use super::support::{
-    ABSENT_REASON, Build, FIELDS, Learned, Observation, Rule, Seen, SupportFile, SupportState,
-    Tracker, UNAVAILABLE_REASON, build_of_actions, read_support, seen,
+    ABSENT_REASON, FIELDS, Learned, Observation, Rule, Seen, SupportFile, SupportState, Tracker,
+    UNAVAILABLE_REASON, read_support, seen,
 };
 use super::switcher::{STABLE_MS, Step, Switcher};
 use super::{Ships, ship_of};
@@ -45,10 +45,6 @@ fn arrow() -> Value {
         "class_name": "ANVL_Arrow",
         "flight": { "state": { "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED", "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED" } },
     } } })
-}
-
-fn build() -> Build {
-    Build::Known(Some("actions-1".into()))
 }
 
 fn state_of(
@@ -176,12 +172,14 @@ fn the_rule_table_greys_only_optional_fields_and_sub_messages() {
     // Every value, toggle and row a field greys exists.
     for f in FIELDS {
         for id in f.greys {
-            let known = sc_core::state::value_def(id).is_some()
-                || sc_core::engine::toggle_by_id(id).is_some()
-                || ["mode", "coupled"].contains(id);
+            let cat = sc_core::catalog::current();
+            let known = cat.value_def(id).is_some()
+                || cat.toggle_by_id(id).is_some()
+                || cat.mode_by_id(id).is_some()
+                || ["mode", "shields", "power", "coupled"].contains(id);
             assert!(
                 known,
-                "{id} is a value, toggle, the mode widget or a config row"
+                "{id} is a value, toggle, mode, a whole-section widget or a config row"
             );
         }
     }
@@ -192,15 +190,15 @@ fn not_available_greys_at_once_and_absence_only_after_ten_seconds_of_fresh_frame
     let (mut s, now) = clocked();
     let mut t = Tracker::default();
     s.ingest(&corsair());
-    t.observe(0, &Observation::of(&s), &build());
-    let sup = t.support(&build());
+    t.observe(0, &Observation::of(&s));
+    let sup = t.support();
     assert_eq!(state_of(&sup, "esp"), Some(SupportState::Unavailable));
     assert_eq!(
         sup.iter().find(|(i, _)| *i == "esp").unwrap().1.reason,
         UNAVAILABLE_REASON
     );
     assert_eq!(state_of(&sup, "vtol"), None, "still learning");
-    // Plain values are never in the list.
+    // Plain values grey only with their whole section, and the Corsair sends its power section.
     assert!(
         sup.iter()
             .all(|(i, _)| !i.starts_with("power.") && *i != "lights")
@@ -209,17 +207,13 @@ fn not_available_greys_at_once_and_absence_only_after_ten_seconds_of_fresh_frame
     for ms in (500..=9_500).step_by(500) {
         now.store(ms, Ordering::SeqCst);
         s.ingest(&corsair());
-        t.observe(ms, &Observation::of(&s), &build());
+        t.observe(ms, &Observation::of(&s));
     }
-    assert_eq!(
-        state_of(&t.support(&build()), "vtol"),
-        None,
-        "9.5 s is not enough"
-    );
+    assert_eq!(state_of(&t.support(), "vtol"), None, "9.5 s is not enough");
     now.store(10_000, Ordering::SeqCst);
     s.ingest(&corsair());
-    t.observe(10_000, &Observation::of(&s), &build());
-    let sup = t.support(&build());
+    t.observe(10_000, &Observation::of(&s));
+    let sup = t.support();
     assert_eq!(state_of(&sup, "vtol"), Some(SupportState::Absent));
     assert_eq!(
         sup.iter().find(|(i, _)| *i == "vtol").unwrap().1.reason,
@@ -228,7 +222,11 @@ fn not_available_greys_at_once_and_absence_only_after_ten_seconds_of_fresh_frame
     assert_eq!(state_of(&sup, "ship.g_force"), Some(SupportState::Absent));
     assert_eq!(state_of(&sup, "door_locks"), Some(SupportState::Absent));
     assert_eq!(state_of(&sup, "caution.wpn"), Some(SupportState::Absent));
+    assert_eq!(state_of(&sup, "shields"), Some(SupportState::Absent));
+    assert_eq!(state_of(&sup, "ship.shields"), Some(SupportState::Absent));
     for id in [
+        "power",
+        "power.thrusters",
         "gear",
         "transform",
         "decoupled",
@@ -249,16 +247,13 @@ fn stale_frames_do_not_count_toward_the_ten_seconds() {
     let (mut s, now) = clocked();
     let mut t = Tracker::default();
     s.ingest(&corsair());
-    t.observe(0, &Observation::of(&s), &build());
+    t.observe(0, &Observation::of(&s));
     // 20 s with no new frame: the report goes stale after 3 s; the clock stops.
     for ms in (500..=20_000).step_by(500) {
         now.store(ms, Ordering::SeqCst);
-        t.observe(ms, &Observation::of(&s), &build());
+        t.observe(ms, &Observation::of(&s));
     }
-    assert!(
-        t.support(&build()).is_empty(),
-        "nothing greyed on stale data"
-    );
+    assert!(t.support().is_empty(), "nothing greyed on stale data");
     assert_eq!(t.ship(), None);
 }
 
@@ -266,58 +261,42 @@ fn stale_frames_do_not_count_toward_the_ten_seconds() {
 fn a_learned_absence_greys_from_the_first_second_and_an_arrival_upgrades_at_once() {
     let learned = vec![Learned {
         class_name: "ANVL_Arrow".into(),
-        build: Some("actions-1".into()),
         present: ["gear".to_owned()].into(),
         absent: ["vtol".to_owned(), "g_meter".to_owned()].into(),
     }];
     let (mut s, _) = clocked();
     let mut t = Tracker::new(learned);
     s.ingest(&json!({ "vehicle": { "state": { "class_name": "ANVL_Arrow" } } }));
-    t.observe(0, &Observation::of(&s), &build());
-    let sup = t.support(&build());
+    t.observe(0, &Observation::of(&s));
+    let sup = t.support();
     assert_eq!(state_of(&sup, "vtol"), Some(SupportState::Absent));
     assert_eq!(state_of(&sup, "ship.g_force"), Some(SupportState::Absent));
     // VTOL arrives: supported at once, and learned so.
     s.ingest(&arrow());
-    t.observe(100, &Observation::of(&s), &build());
-    assert_eq!(state_of(&t.support(&build()), "vtol"), None);
+    t.observe(100, &Observation::of(&s));
+    assert_eq!(state_of(&t.support(), "vtol"), None);
     assert!(t.learned()[0].present.contains("vtol"));
     assert!(!t.learned()[0].absent.contains("vtol"));
     assert!(t.take_dirty());
 }
 
 #[test]
-fn a_learned_absence_expires_when_the_build_changes() {
-    let learned = vec![Learned {
-        class_name: "ANVL_Arrow".into(),
-        build: Some("actions-old".into()),
-        present: ["gear".to_owned()].into(),
-        absent: ["vtol".to_owned()].into(),
-    }];
+fn a_learned_list_from_a_file_with_build_keys_is_used_as_it_is() {
+    let (learned, skipped) = read_support(Some(&json!({ "schemaVersion": 1, "ships": [
+        { "className": "ANVL_Arrow", "build": "actions-old", "present": ["gear"], "absent": ["vtol"] },
+    ] })));
+    assert!(skipped.is_empty(), "{skipped:?}");
     let (mut s, _) = clocked();
     let mut t = Tracker::new(learned);
     s.ingest(&json!({ "vehicle": { "state": { "class_name": "ANVL_Arrow" } } }));
-    t.observe(0, &Observation::of(&s), &build());
-    assert_eq!(
-        state_of(&t.support(&build()), "vtol"),
-        None,
-        "learned under another build"
-    );
-    let l = &t.learned()[0];
-    assert_eq!(l.build.as_deref(), Some("actions-1"));
-    assert!(l.absent.is_empty(), "absences expired");
-    assert!(l.present.contains("gear"), "what arrived stays known");
-    // While the build is not known yet, nothing learned is used or written.
-    let mut t2 = Tracker::new(t.learned().to_vec());
-    t2.observe(0, &Observation::of(&s), &Build::Pending);
-    assert!(!t2.take_dirty());
+    t.observe(0, &Observation::of(&s));
+    assert_eq!(state_of(&t.support(), "vtol"), Some(SupportState::Absent));
 }
 
 #[test]
 fn reset_forgets_one_ship_or_all() {
     let l = |c: &str| Learned {
         class_name: c.into(),
-        build: None,
         present: Default::default(),
         absent: ["vtol".to_owned()].into(),
     };
@@ -329,25 +308,11 @@ fn reset_forgets_one_ship_or_all() {
 }
 
 #[test]
-fn the_build_key_is_a_fingerprint_of_the_action_list() {
-    assert_eq!(build_of_actions([]), None);
-    let a = build_of_actions(["v_b", "v_a", "v_a"]).unwrap();
-    assert_eq!(
-        a,
-        build_of_actions(["v_a", "v_b"]).unwrap(),
-        "order and repeats do not matter"
-    );
-    assert!(a.starts_with("actions-") && a.len() == 24);
-    assert_ne!(a, build_of_actions(["v_a", "v_b", "v_c"]).unwrap());
-}
-
-#[test]
 fn the_support_file_is_validated_capped_and_round_trips() {
     let dir = tempfile::tempdir().unwrap();
     let file = SupportFile::new(Some(dir.path().join("ship-support.json")));
     let learned = vec![Learned {
         class_name: "DRAK_Corsair".into(),
-        build: Some("actions-1".into()),
         present: ["gear".to_owned()].into(),
         absent: ["vtol".to_owned()].into(),
     }];
@@ -358,12 +323,12 @@ fn the_support_file_is_validated_capped_and_round_trips() {
         { "className": "OK", "build": 7 },
         { "className": "OK2", "present": ["gear"], "absent": ["gear", "nope", "power.engines"] },
     ] })));
-    assert_eq!(read.len(), 1);
+    assert_eq!(read.len(), 2, "a build key is passed over");
     assert!(
-        read[0].absent.is_empty(),
+        read[1].absent.is_empty(),
         "present wins; unknown fields left out"
     );
-    assert_eq!(skipped.len(), 4, "{skipped:?}");
+    assert_eq!(skipped.len(), 3, "{skipped:?}");
     let many: Vec<Value> = (0..600)
         .map(|i| json!({ "className": format!("S{i}") }))
         .collect();
@@ -475,7 +440,6 @@ fn ships_switch_the_dashboard_and_leave_it_on_getting_out() {
     let (mut s, now) = clocked();
     let store = DashboardStore::default();
     let ships = Ships::new(SupportFile::new(None));
-    ships.set_build(build());
     let known = crate::dashboard::Known::default();
     let corsair_board = store
         .create_for_ship(
@@ -525,7 +489,6 @@ fn with_the_checkbox_off_the_dashboard_never_changes() {
     let (mut s, now) = clocked();
     let store = DashboardStore::default();
     let ships = Ships::new(SupportFile::new(None));
-    ships.set_build(build());
     let known = crate::dashboard::Known::default();
     store
         .create_for_ship(

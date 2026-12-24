@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "body-figure",
+  "version": "1.0.0",
+  "name": "Body figure",
+  "tip": "A standing figure in the health colour with a heartbeat point, and health, heart rate and body temperature beside it.",
+  "size": { "w": 6, "h": 8 },
+  "binds": {
+    "hp": { "value": "actor.health", "as": "fraction" },
+    "bpm": { "value": "actor.heart_rate" },
+    "hrTone": { "value": "actor.heart_rate", "as": "tone" },
+    "hrText": { "value": "actor.heart_rate", "as": "scaled" },
+    "bt": { "value": "actor.body_temperature" },
+    "btTone": { "value": "actor.body_temperature", "as": "tone" },
+    "btText": { "value": "actor.body_temperature", "as": "scaled" }
+  },
+  "state": "known(hp) or known(bpm) or known(bt) ? '' : 'nd'",
+  "let": {
+    "pct": "known(hp) ? clamp(hp, 0, 1) * 100 : missing",
+    "t0": "known(pct) ? (pct < 25 ? 'bad' : pct < 50 ? 'warn' : 'ok') : 'unknown'",
+    "t1": "known(bpm) ? hrTone : 'unknown'",
+    "t2": "known(bt) ? btTone : 'unknown'",
+    "v0": "known(pct) ? round(pct) + ' %' : '--'",
+    "v1": "known(bpm) ? hrText + ' BPM' : '--'",
+    "v2": "known(bt) ? btText + ' °C' : '--'",
+    "top": "pad + fsLabel + 12",
+    "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+    "rowsW": "max(textw(v0, fsValue), textw(v1, fsValue), textw(v2, fsValue)) * (mono ? 0.64 / 0.6 : 1) + 12",
+    "fh": "max(40, min(bottom - top, (W - 2 * pad - rowsW) / 0.62))",
+    "s": "fh / 100",
+    "x0": "pad + fh * 0.62 + 10",
+    "rh": "(bottom - top) / 3",
+    "figStroke": "t0 == 'warn' or t0 == 'bad' ? t0 : t0 == 'unknown' ? 'faint' : 'dim'",
+    "figDash": "t0 == 'unknown' ? 'dashed' : ''",
+    "beat": "known(bpm) and bpm > 0 and phase(clamp(bpm, 30, 200) / 60) < 0.25"
+  },
+  "layers": [
+    { "type": "text", "role": "'title'", "size": "fsLabel", "x": "pad", "y": "pad + fsLabel", "text": "titlePre + (label != '' ? label : 'Body')", "fit": { "width": "W - 2 * pad" } },
+    { "type": "group", "x": "pad - 20 * s", "y": "top", "scale": "s", "layers": [
+      { "type": "path", "d": "M50 2a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", "fill": "'panel-2'", "stroke": "figStroke", "strokeWidth": "1.5 / s", "dashes": "figDash" },
+      { "type": "path", "d": "M38 22h24l4 30h-6l-2 10h-16l-2-10h-6z", "fill": "'panel-2'", "stroke": "figStroke", "strokeWidth": "1.5 / s", "dashes": "figDash" },
+      { "type": "path", "d": "M36 23l-9 4-5 24 4 1 7-20 3-1z", "fill": "'panel-2'", "stroke": "figStroke", "strokeWidth": "1.5 / s", "dashes": "figDash" },
+      { "type": "path", "d": "M64 23l9 4 5 24-4 1-7-20-3-1z", "fill": "'panel-2'", "stroke": "figStroke", "strokeWidth": "1.5 / s", "dashes": "figDash" },
+      { "type": "path", "d": "M42 63h7l-1 35h-6l-2-17z", "fill": "'panel-2'", "stroke": "figStroke", "strokeWidth": "1.5 / s", "dashes": "figDash" },
+      { "type": "path", "d": "M51 63h7l2 18-2 17h-6z", "fill": "'panel-2'", "stroke": "figStroke", "strokeWidth": "1.5 / s", "dashes": "figDash" }
+    ] },
+    { "type": "circle", "cx": "pad + fh * 0.33", "cy": "top + fh * 0.32", "r": "max(2, fh * 0.025)", "fill": "beat ? 'bad' : 'faint'" },
+    { "type": "group", "repeat": { "as": "i", "from": 0, "to": 2, "step": 1 },
+      "let": { "y": "top + i * rh" },
+      "layers": [
+        { "type": "text", "role": "'label'", "size": "fsLabel", "x": "x0", "y": "y + fsLabel", "text": "i == 0 ? 'HP' : i == 1 ? 'HR' : 'BODY T'" },
+        { "type": "text", "role": "'value'", "tone": "i == 0 ? t0 : i == 1 ? t1 : t2", "size": "fsValue", "x": "x0", "y": "y + fsLabel + fsValue + 4", "text": "i == 0 ? v0 : i == 1 ? v1 : v2" }
+      ] }
+  ]
+}

@@ -175,7 +175,6 @@ impl ShipNames {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sc_core::state::read_value;
 
     fn store(file: Option<PathBuf>) -> (ShipNames, Arc<Mutex<StateModel>>) {
         let state = Arc::new(Mutex::new(StateModel::default()));
@@ -183,7 +182,8 @@ mod tests {
     }
 
     fn shown(state: &Mutex<StateModel>) -> String {
-        read_value(&state.lock().unwrap(), "ship.name")
+        sc_core::catalog::current()
+            .read_value(&state.lock().unwrap(), "ship.name")
             .unwrap()
             .text
     }

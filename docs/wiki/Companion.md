@@ -7,6 +7,19 @@ so it spends nothing on drawing dashboards.
 
 Both machines run Hardpoint, and both must run **the same version**.
 
+Companion mode is one of two ways to use Hardpoint on another PC. The other is a **direct**
+connection: Hardpoint on the other PC connects to the game at the game PC's `ip:port` with the
+passphrase, after you add `grpc.client.server.external = 1` to `user.cfg` on the game PC and
+start the game. The game warns that a direct
+connection is not encrypted, so use it only on a network you trust. Companion mode works
+regardless of the game's External option. See [Two ways to
+connect](Install-and-setup.md#two-ways-to-connect).
+
+If a direct connection is refused, Hardpoint says the game may only be accepting connections
+from its own PC, and offers companion mode: "Or use companion mode: run Hardpoint on the game
+PC in Relay mode and pair this one as its companion." In companion mode the game PC
+reads the game on its own `127.0.0.1`, so the game's External option is not needed.
+
 ## Pair a laptop
 
 Do this once. After that the two find each other by themselves.
@@ -47,7 +60,7 @@ once a companion is paired below" and starts as soon as pairing succeeds.
 In relay mode the game PC shows only a small bar, with the link's status, such as "relaying to
 laptop" or "connecting to laptop (retry in 4 s)", and three buttons:
 
-![The relay bar on the game PC while relaying](../screenshots/relay-bar.png)
+![The relay bar on the game PC while it connects to a companion: Stop relay, Settings and Exit relay mode](../screenshots/relay-bar.png)
 
 | Button | Key | What it does |
 |---|---|---|
@@ -68,7 +81,11 @@ Almost everything, as if you sat at the game PC:
 
 - Status, values, dashboards, themes and time settings.
 - Buttons and toggles: they run on the game PC, with the same hold-to-confirm it times itself.
-- Editing dashboards, export and import, sequences.
+- The [Cargo](Cargo.md) and [Map](Map.md) tabs, with the same data as the game PC at once.
+  **Capture contract page** takes the picture on the game PC, and only the read text reaches the
+  companion. The two contract switches are set on the game PC, and a companion cannot send a
+  picture of its own.
+- Editing dashboards, and export and import.
 - The fleet panel as the game PC sees it: join, connect, leave and what you send. The fleet
   connection, the fleet key and the Fleet tab layouts are the game PC's; the companion keeps none
   of its own. A change to the fleet or to what you share shows for 10 s on the game PC's bar.
@@ -80,6 +97,10 @@ Not from the companion:
   screens and controllers).
 - The other machine's relay settings: pairing is set on each machine itself.
 - Hosting a peer-to-peer fleet: "Hosting is set on the game PC itself".
+- Editing widget files: the edit pane says "Edit widgets on the game PC." in place of **Duplicate
+  and edit**, **Reload files** and **Load report**. Widgets still show and work, and the built-in
+  ones show their pictures ([Making widgets](Making-widgets.md#duplicate-and-edit)). A companion
+  gets the game PC's widget list, capped at 1 MiB; a file past the cap works on the game PC only.
 
 To protect against lag, the game PC refuses an action from the companion that is more than 1 s
 old, and takes at most 5 actions a second over the link.
@@ -99,7 +120,10 @@ old, and takes at most 5 actions a second over the link.
   must be reachable from the game PC: the same home network is easiest, or a VPN between them.
 - Only the laptop needs a firewall rule (the prompt in step 3). The game PC only dials out.
 - The link is TLS 1.3, and both sides prove the keys they paired with, so a third machine cannot
-  stand in for either.
+  stand in for either. The link is encrypted, so companion mode avoids the game's
+  unencrypted direct connection.
+- The game's passphrase stays on the game PC; the companion does not need it. A companion's
+  Settings says "The game connection is set on the game PC itself".
 
 ## Unpair, rename or move
 

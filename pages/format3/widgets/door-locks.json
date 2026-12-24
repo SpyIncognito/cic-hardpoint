@@ -1,0 +1,84 @@
+{
+ "format": 3,
+ "widgets": {
+  "door_locks": {
+   "name": "Door locks",
+   "category": "Ship",
+   "tip": "The door locks as the game reports them. Lock all, unlock all and toggle are its presses.",
+   "data": "door_locks",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "push": {
+     "type": "push-round-latching",
+     "text": {
+      "1": "LOCKS"
+     }
+    },
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "on-button": {
+     "type": "door-locks-on-button"
+    },
+    "off-button": {
+     "type": "door-locks-off-button"
+    },
+    "push-round-lock": {
+     "states": {
+      "pressed": {
+       "action": "v_lock_all_doors"
+      }
+     }
+    },
+    "push-square-lock": {
+     "states": {
+      "pressed": {
+       "action": "v_lock_all_doors"
+      }
+     }
+    },
+    "push-wide-lock": {
+     "states": {
+      "pressed": {
+       "action": "v_lock_all_doors"
+      }
+     }
+    },
+    "rocker": {
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "name": "Rocker, two way, vertical"
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_toggle_all_doorlocks"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_toggle_all_doorlocks"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {}
+   },
+   "default": "button"
+  }
+ }
+}

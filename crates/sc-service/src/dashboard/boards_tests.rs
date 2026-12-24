@@ -44,7 +44,8 @@ fn a_version_1_file_migrates_on_load_and_is_kept_as_bak_by_the_first_save() {
     store.add_tab(None).unwrap();
     assert_eq!(std::fs::read_to_string(bak_path(&file)).unwrap(), v1_text);
     let v2 = read(&file);
-    assert_eq!(v2["schemaVersion"], 2);
+    // The starter holds widgets stored as widget and look (0.4.2).
+    assert_eq!(v2["schemaVersion"], WIDGET_FILE_SCHEMA_VERSION);
     assert_eq!(v2["switchOnShipChange"], false);
     assert_eq!(v2["dashboards"][0]["tabs"][0]["name"], "Mine");
     assert_eq!(v2["dashboards"][0]["theme"], "drake");
@@ -60,7 +61,7 @@ fn a_version_1_file_migrates_on_load_and_is_kept_as_bak_by_the_first_save() {
 fn a_newer_file_is_never_read_or_written_over() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("dashboards.json");
-    let text = r#"{ "schemaVersion": 3, "dashboards": [] }"#;
+    let text = r#"{ "schemaVersion": 6, "dashboards": [] }"#;
     std::fs::write(&file, text).unwrap();
     let store = DashboardStore::new(Some(file.clone()));
     assert!(store.file_problem().unwrap().contains("newer version"));
@@ -117,7 +118,7 @@ fn reads_version_2_leniently() {
 
 #[test]
 fn a_ship_dashboard_copies_tab_names_with_ids_of_its_own_and_the_makers_theme() {
-    let store = DashboardStore::default();
+    let store = super::tests::one_tab_store(None);
     store.add_tab(Some(&json!("MIP"))).unwrap();
     store
         .set_placement(
@@ -316,11 +317,11 @@ fn an_import_replaces_the_dashboard_on_screen_and_keeps_tab_ids_unique() {
         "main is the generic dashboard's"
     );
     assert_eq!(store.generic().tabs[0].id, "main");
-    // Reset starter on a ship's dashboard replaces its Main by name, keeping its id.
-    let (_, ship_main) = (0, store.active_board().tabs[0].id.clone());
+    // Reset starter on a ship's dashboard replaces its starter tab by name, keeping its id.
+    let ship_main = store.active_board().tabs[0].id.clone();
     store
         .save_tab(
-            &json!({ "id": ship_main, "name": "Main", "rows": 14, "widgets": [] }),
+            &json!({ "id": ship_main, "name": starter_tab().name, "rows": 14, "widgets": [] }),
             &Known::default(),
         )
         .unwrap();
@@ -370,7 +371,7 @@ fn ids_and_slugs() {
 
 #[test]
 fn a_tab_is_deleted_but_never_a_dashboards_last_one_or_the_fleet_tab() {
-    let store = DashboardStore::new(None);
+    let store = super::tests::one_tab_store(None);
     let extra = store.add_tab(None).unwrap().tab.unwrap();
     let ship = store
         .create_for_ship(corsair(), None, None, &Known::default())
@@ -455,4 +456,147 @@ fn the_cell_size_is_per_dashboard_and_kept_in_the_file_copies_and_exports() {
         summary.skipped,
         ["Cell size left out, the cell size is 48, 64, 72, 80 or 96 px"]
     );
+}
+
+const SHIPPED: &str = include_str!("default-layout.json");
+
+#[test]
+fn the_shipped_layout_passes_strict_checks_with_the_game_actions_and_built_in_themes() {
+    let raw: Value = serde_json::from_str(SHIPPED).unwrap();
+    let known = super::tests::game_known();
+    let FileRead::Read { file, skipped, .. } = read_file(&raw, &known) else {
+        panic!("the shipped layout reads as a dashboards file");
+    };
+    assert!(skipped.is_empty(), "{skipped:#?}");
+    assert_eq!(
+        file.dashboards[0].id, GENERIC_ID,
+        "it has its own generic dashboard"
+    );
+    assert_eq!(
+        crate::json::to_js_value(&file),
+        raw,
+        "nothing in it is dropped"
+    );
+    for (shipped, read) in boards::default_layout()
+        .dashboards
+        .iter()
+        .zip(&file.dashboards)
+    {
+        for (tab, as_read) in shipped.tabs.iter().zip(&read.tabs) {
+            let theme = as_read
+                .theme
+                .clone()
+                .filter(|t| Some(t) != read.theme.as_ref());
+            assert_eq!(
+                *tab,
+                Tab {
+                    theme,
+                    ..as_read.clone()
+                },
+                "only a restated theme goes"
+            );
+        }
+    }
+    for board in &raw["dashboards"].as_array().unwrap()[..] {
+        if let Some(theme) = board.get("theme") {
+            assert_eq!(check_theme_ref(theme, &known), Vec::<String>::new());
+        }
+        for tab in board["tabs"].as_array().unwrap() {
+            let check = check_tab(tab, &known, true);
+            assert_eq!(check.problems, Vec::<String>::new(), "{}", tab["name"]);
+            assert!(check.skipped.is_empty(), "{:?}", check.skipped);
+        }
+    }
+}
+
+#[test]
+fn a_new_install_starts_with_the_shipped_layout() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("dashboards.json");
+    let store = DashboardStore::new(Some(file.clone()));
+    assert_eq!(&store.file(), boards::default_layout());
+    assert_eq!(store.get(), starter());
+    assert_eq!(store.get().tabs[0], starter_tab());
+    assert!(
+        store.list().first_run,
+        "the page may fit its cell size once"
+    );
+    store.add_tab(Some(&json!("Mine"))).unwrap();
+    assert!(!store.list().first_run);
+    let shipped = crate::json::to_js_value(&boards::default_layout().dashboards[0].tabs);
+    let shipped_tabs = shipped.as_array().unwrap();
+    let written = read(&file);
+    let written_tabs = written["dashboards"][0]["tabs"].as_array().unwrap();
+    assert_eq!(written_tabs[..shipped_tabs.len()], shipped_tabs[..]);
+}
+
+#[test]
+fn an_existing_dashboards_file_is_never_changed_by_the_shipped_layout() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("dashboards.json");
+    let saved = json!({ "schemaVersion": 2, "active": "generic", "switchOnShipChange": false, "dashboards": [
+        { "id": "generic", "name": "Generic", "tabs": [{ "id": "mine", "name": "Mine", "rows": MIN_ROWS, "widgets": [] }] },
+    ] });
+    let text = crate::json::to_pretty_text(&saved);
+    std::fs::write(&file, &text).unwrap();
+    let store = DashboardStore::new(Some(file.clone()));
+    assert_eq!(
+        std::fs::read_to_string(&file).unwrap(),
+        text,
+        "loading writes nothing"
+    );
+    let names = |b: &Board| b.tabs.iter().map(|t| t.name.clone()).collect::<Vec<_>>();
+    assert_eq!(names(&store.generic()), ["Mine"]);
+    assert_eq!(store.get().theme, None);
+    assert!(!store.list().first_run, "a saved dashboard is never fitted");
+    store
+        .create_for_ship(
+            corsair(),
+            Some(DEFAULT_LAYOUT_SOURCE),
+            None,
+            &Known::default(),
+        )
+        .unwrap();
+    assert_eq!(names(&store.generic()), ["Mine"]);
+    assert_eq!(read(&file)["dashboards"][0], saved["dashboards"][0]);
+}
+
+#[test]
+fn a_ship_dashboard_may_start_from_the_shipped_layout() {
+    let store = super::tests::one_tab_store(None);
+    let made = store
+        .create_for_ship(
+            corsair(),
+            Some(DEFAULT_LAYOUT_SOURCE),
+            None,
+            &Known::default(),
+        )
+        .unwrap();
+    assert!(made.problems.is_empty(), "{:?}", made.problems);
+    let board = store.active_board();
+    let shipped = &boards::default_layout().dashboards[0];
+    let names = |b: &Board| b.tabs.iter().map(|t| t.name.clone()).collect::<Vec<_>>();
+    assert_eq!(names(&board), names(shipped));
+    for (copy, from) in board.tabs.iter().zip(&shipped.tabs) {
+        assert_eq!(copy.id, format!("drak_corsair-{}", from.id));
+        assert_eq!(copy.widgets, from.widgets);
+    }
+    assert_eq!(board.theme.as_deref(), Some("drake"), "the maker's theme");
+    assert!(
+        board.tabs.iter().all(|t| t.theme.is_none()),
+        "for every tab"
+    );
+    assert_eq!(
+        names(&store.generic()),
+        ["Main"],
+        "the generic dashboard is left alone"
+    );
+    // A saved dashboard is still copied by its own id.
+    store.select(GENERIC_ID, true).unwrap();
+    let plain = store
+        .create_for_ship(ship("RSI", "Aurora", None), None, None, &Known::default())
+        .unwrap()
+        .dashboard
+        .unwrap();
+    assert_eq!(names(&store.active_board()), ["Main"], "{}", plain.name);
 }

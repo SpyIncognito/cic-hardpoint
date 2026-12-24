@@ -1,0 +1,59 @@
+{
+ "format": 3,
+ "widgets": {
+  "decoupled": {
+   "name": "Decoupled",
+   "category": "Ship",
+   "tip": "Decoupled flight as the game reports it. Decouple, couple and toggle are its presses.",
+   "data": "decoupled",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "push": {
+     "type": "push-round-latching",
+     "text": {
+      "1": "DECPL"
+     }
+    },
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "on-button": {},
+    "off-button": {},
+    "rocker": {
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "name": "Rocker, two way, vertical"
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_vector_decoupling_toggle"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_vector_decoupling_toggle"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {}
+   },
+   "default": "button"
+  }
+ }
+}

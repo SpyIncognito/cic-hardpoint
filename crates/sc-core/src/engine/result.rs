@@ -21,7 +21,8 @@ pub enum FailStatus {
     /// The state is older than the fresh window or unknown, so the core will not act on it.
     Stale,
     NotInVehicle,
-    /// In the confirm group: the surface must hold to confirm and pass `confirmed`.
+    /// The press asked for a hold it did not get, or a sequence step would send a confirm-group
+    /// action.
     NeedsConfirm,
     /// The press stopped a running sequence and did nothing else.
     AbortedSequence,
@@ -58,6 +59,15 @@ impl ActionResult {
 
     pub fn is_ok(&self) -> bool {
         matches!(self, Self::Ok(_))
+    }
+
+    /// A press whose `"inSeat"` is true, made out of a ship's seat: the tile is greyed and sends
+    /// nothing.
+    pub fn not_in_seat() -> Self {
+        Self::fail(
+            FailStatus::NotInVehicle,
+            "Only in a ship's seat: this press is off while you are not in one",
+        )
     }
 }
 

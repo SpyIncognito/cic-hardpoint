@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "gear-tile",
+  "version": "1.0.0",
+  "name": "Gear",
+  "tip": "The landing gear: UP, DOWN, MOVING while it deploys or retracts, LANDED in green with the gear down on the ground.",
+  "size": { "w": 3, "h": 2 },
+  "binds": {
+    "pos": { "mode": "gear", "as": "position" },
+    "moving": { "mode": "gear", "as": "movingTo" },
+    "landed": { "value": "ship.landed", "as": "on" }
+  },
+  "let": {
+    "down": "known(pos) and pos == 'on'",
+    "isLanded": "down and known(landed) and landed"
+  },
+  "layers": [
+    {
+      "type": "key", "x": 0, "y": 0, "w": "W", "h": "H",
+      "label": "label != '' ? label : 'Gear'",
+      "words": ["known(moving) ? 'MOVING' : not known(pos) ? '--' : isLanded ? 'LANDED' : down ? 'DOWN' : 'UP'"],
+      "sub": "known(moving) ? (moving == 'on' ? 'DEPLOYING' : 'RETRACTING') : ''",
+      "meaning": "known(moving) ? 'arm' : not known(pos) ? missing : isLanded ? 'ok' : down ? 'on' : 'off'",
+      "icon": { "arm": "gear-moving", "ok": "gear-down", "on": "gear-down", "off": "gear-up", "nd": "gear" }
+    }
+  ]
+}

@@ -169,6 +169,74 @@ fn a_card_carries_only_the_single_fields_consented_to() {
     assert!(card.check().is_ok());
 }
 
+fn card_with(consent: SendConsent) -> super::card::Card {
+    let s = Sender {
+        consent,
+        ..sender(Sharing::default())
+    };
+    build_card(
+        &state_of(&frame()),
+        &LifeTracker::default(),
+        0,
+        &s,
+        &all_fields(),
+    )
+}
+
+#[test]
+fn a_shareable_field_reaches_the_fleet_only_once_the_player_ticks_it() {
+    assert!(sc_core::catalog::current().is_shareable("ship.hull"));
+    assert!(
+        card_with(SendConsent::none())
+            .fields
+            .get("ship.hull")
+            .is_none()
+    );
+    let mut consent = SendConsent::none();
+    consent.set("ship.hull", true);
+    assert_eq!(
+        card_with(consent).fields.get("ship.hull").unwrap().text,
+        "80%"
+    );
+}
+
+/// Decision K: the catalog JSON alone, with no build, decides what a card may carry.
+#[test]
+fn a_player_entry_set_false_keeps_its_field_and_every_field_built_on_it_off_the_card() {
+    let mut consent = SendConsent::none();
+    for id in ["ship.hull", "detail.power", "ship.fuel"] {
+        consent.set(id, true);
+    }
+    let values = |shareable: bool| {
+        json!({ "format": 1, "values": [
+            { "id": "ship.hull", "label": "Hull", "short": "HULL", "kind": "number",
+              "path": "vehicle.state.health", "vehicle": true, "fallback": 0,
+              "fractionAsPercent": true, "shareable": shareable },
+            { "id": "power.engines", "label": "Engines power", "short": "ENG", "kind": "bool",
+              "path": "vehicle.state.power.engines", "vehicle": true, "fallback": false,
+              "words": ["ON", "OFF"], "shareable": shareable }
+        ] })
+        .to_string()
+    };
+    let installed = |shareable: bool| {
+        let c = sc_core::engine::player::from_texts(Some(&values(shareable)), None, None);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        sc_core::engine::player::install_on_this_thread(c);
+        card_with(consent.clone())
+    };
+    let card = installed(false);
+    let text = |card: &super::card::Card, id| card.fields.get(id).unwrap().text.clone();
+    assert_eq!(text(&card, "ship.hull"), "\u{2014}");
+    assert_eq!(text(&card, "detail.power"), "\u{2014}");
+    assert!(card.fields.get("detail.power").unwrap().items.is_none());
+    assert_eq!(text(&card, "ship.fuel"), "50%");
+
+    let card = installed(true);
+    assert_eq!(text(&card, "ship.hull"), "80%");
+    assert!(card.fields.get("detail.power").unwrap().items.is_some());
+    sc_core::engine::player::install_on_this_thread(Default::default());
+}
+
 #[test]
 fn out_of_a_ship_the_ship_fields_are_dashes() {
     let mut f = frame();
@@ -605,7 +673,7 @@ fn the_fleets_file_keeps_what_checks_out_and_never_a_code() {
         "schemaVersion": 1,
         "active": good,
         "fleets": [
-            { "host": "relay.example.org", "port": 7443, "key": good, "handle": "Vega", "code": "secret" },
+            { "host": "relay.example.org", "port": 7443, "key": good, "handle": "Lark", "code": "secret" },
             { "host": "bad host", "port": 1, "key": key(2).to_string(), "handle": "V" },
             { "host": "h", "port": 1, "key": "short", "handle": "V" },
             { "host": "h", "port": 0, "key": key(3).to_string(), "handle": "V" },
@@ -620,7 +688,7 @@ fn the_fleets_file_keeps_what_checks_out_and_never_a_code() {
     assert!(skipped[5].contains("bad portal address"), "{skipped:?}");
     assert_eq!(
         fleets.active_fleet().map(|f| f.handle.as_str()),
-        Some("Vega")
+        Some("Lark")
     );
     assert!(
         read_fleets(&json!({ "schemaVersion": 2, "fleets": [] }))
@@ -637,7 +705,7 @@ fn the_fleets_file_keeps_what_checks_out_and_never_a_code() {
             host: "::1".to_owned(),
             port: 9,
             key: key(5),
-            handle: "Vega".to_owned(),
+            handle: "Lark".to_owned(),
             event: Some("Op One".to_owned()),
             hosted: true,
             event_id: Some("op-1".to_owned()),
@@ -972,6 +1040,8 @@ fn commanders_see_the_unassigned_by_name_and_an_unassigned_member_only_their_own
             role: None,
             unit: None,
             key: Some(key(7)),
+            crew: None,
+            extras: false,
         },
         RosterEntry {
             member: key(8).to_string(),
@@ -979,6 +1049,8 @@ fn commanders_see_the_unassigned_by_name_and_an_unassigned_member_only_their_own
             role: None,
             unit: None,
             key: None,
+            crew: None,
+            extras: false,
         },
     ]);
     let m = hub.model();
@@ -1024,6 +1096,7 @@ fn ship_card(unit: &str, source: fleet_proto::ShipSource, class: &str) -> super:
             ("ship.hull", FieldValue::text("80%", Tone::Ok)),
         ]),
         source: Some(source),
+        extra: Default::default(),
     }
 }
 
@@ -1222,7 +1295,7 @@ fn the_model_links_to_the_event_page_only_for_a_hosted_fleet_with_a_portal() {
             address: "cic.example.org:7443".to_owned(),
             key: key(5),
             fingerprint: key(5).fingerprint(),
-            handle: "Vega".to_owned(),
+            handle: "Lark".to_owned(),
             event: None,
             hosted,
             portal: portal.map(str::to_owned),
@@ -1255,4 +1328,425 @@ fn the_model_links_to_the_event_page_only_for_a_hosted_fleet_with_a_portal() {
     assert_eq!(hub.model().event_url, None, "peer to peer");
     hub.set_link(link(true, Some("https://cic.example.org"), "Op One"));
     assert_eq!(hub.model().event_url, None, "not an event id");
+}
+
+#[test]
+fn location_goes_on_a_card_only_with_its_own_consent_and_the_crime_stat_never() {
+    let mut f = frame();
+    f["actor"]["state"] = json!({
+        "crime_stat": 5,
+        "location": { "hierarchy": [
+            { "id": "Stanton", "display_name": "Stanton" },
+            { "id": "Orison", "display_name": "Orison" },
+        ] },
+    });
+    let state = state_of(&f);
+    let life = LifeTracker::default();
+    let no_location = Sharing {
+        location: false,
+        ..Sharing::ALL
+    };
+    let card = build_card(&state, &life, 0, &sender(no_location), &all_fields());
+    assert!(card.fields.get("location.place").is_none());
+    assert!(SendConsent::none().sharing() == Sharing::default());
+
+    let card = build_card(&state, &life, 0, &sender(Sharing::ALL), &all_fields());
+    let place = card.fields.get("location.place").expect("location sent");
+    assert_eq!(place.text, "Orison");
+    assert_eq!(place.items.as_ref().map(Vec::len), Some(2));
+    assert!(card.sharing.location && card.check().is_ok());
+
+    // Everything consented and wanted: still no crime stat anywhere on the card.
+    let text = to_text(&card).to_lowercase();
+    assert!(!text.contains("crime"), "{text}");
+    assert!(card.fields.0.iter().all(|(_, v)| v.text != "5"));
+    assert!(FIELDS.iter().all(|f| !f.id.contains("crime")));
+}
+
+#[tokio::test]
+async fn a_life_tracker_started_later_does_not_carry_what_came_before() {
+    use sc_game::{GameApi, RecordedFrame, ReplayGame, ReplayOptions};
+    let frames = [events(&[EVENT_DOWNED]), frame()]
+        .into_iter()
+        .zip(0..)
+        .map(|(frame, i)| RecordedFrame {
+            t: f64::from(i) * 300.0,
+            frame,
+        })
+        .collect();
+    let game = Arc::new(ReplayGame::new(frames, ReplayOptions::default()).unwrap());
+    let core = sc_core::ControlCore::new(sc_core::ControlCoreOptions {
+        game: Some(game as Arc<dyn GameApi>),
+        ..sc_core::ControlCoreOptions::default()
+    });
+    let local = super::card::PlayerLife::new(&core);
+    let _following = core.follow();
+    let read = |life: &super::card::PlayerLife| {
+        let state = core.state().lock().unwrap();
+        life.read(&state).life(super::card::now_ms())
+    };
+    for _ in 0..100 {
+        if read(&local) == Life::Downed {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    assert_eq!(read(&local), Life::Downed);
+    // Sharing begins after the downed event: its tracker starts clean.
+    let shared = super::card::PlayerLife::new(&core);
+    assert_eq!(read(&shared), Life::Up);
+    assert_eq!(read(&local), Life::Downed);
+}
+
+/// A player's own values file: a heart rate object on the telemetry path, shared, and a thirst
+/// one left unshared (plan 3d, decision K).
+fn extras_catalog() -> sc_core::engine::player::PlayerCatalog {
+    let values = json!({ "format": 1, "values": [
+        { "id": "my.heartrate", "label": "Heart rate", "short": "HR", "kind": "number",
+          "path": "actor.vitals.heart_rate", "unit": "bpm", "integer": true, "shareable": true },
+        { "id": "my.thirst", "label": "Thirst", "short": "THR", "kind": "number",
+          "path": "actor.vitals.thirst" }
+    ] })
+    .to_string();
+    let c = sc_core::engine::player::from_texts(Some(&values), None, None);
+    assert!(c.errors.is_empty(), "{:?}", c.errors);
+    c
+}
+
+fn extras_frame() -> Value {
+    let mut f = frame();
+    f["actor"]["vitals"]["heart_rate"] = json!(72);
+    f["actor"]["vitals"]["thirst"] = json!(40);
+    f
+}
+
+#[test]
+fn a_shareable_value_is_offered_by_its_key_alone_and_a_false_one_never() {
+    use super::card::{FIELD_SOURCES, offered_extras};
+    sc_core::engine::player::install_on_this_thread(extras_catalog());
+    let offered = offered_extras(&sc_core::catalog::current());
+    let ids: Vec<&str> = offered.iter().map(|e| e.id.as_str()).collect();
+    assert!(ids.contains(&"my.heartrate"), "{ids:?}");
+    assert!(!ids.contains(&"my.thirst"), "shareable left out is false");
+    assert!(!ids.contains(&"actor.heart_rate"), "shipped false");
+    assert!(
+        ids.iter()
+            .all(|id| !FIELD_SOURCES.contains(id) && FIELDS.iter().all(|f| f.id != *id)),
+        "values behind a fixed field are shared through it: {ids:?}"
+    );
+    let heart = offered.iter().find(|e| e.id == "my.heartrate").unwrap();
+    assert_eq!(
+        (heart.label.as_str(), heart.unit.as_deref()),
+        ("Heart rate", Some("bpm"))
+    );
+
+    // A shipped value the player sets shareable is offered too: no rule by id or by source.
+    let values = json!({ "format": 1, "values": [
+        { "id": "actor.heart_rate", "label": "Heart rate", "short": "HR", "kind": "number",
+          "path": "actor.vitals.heart_rate", "fallback": 0, "unit": "bpm", "shareable": true }
+    ] })
+    .to_string();
+    let c = sc_core::engine::player::from_texts(Some(&values), None, None);
+    sc_core::engine::player::install_on_this_thread(c);
+    let ids: Vec<String> = offered_extras(&sc_core::catalog::current())
+        .into_iter()
+        .map(|e| e.id)
+        .collect();
+    assert!(ids.contains(&"actor.heart_rate".to_owned()), "{ids:?}");
+    sc_core::engine::player::install_on_this_thread(Default::default());
+}
+
+#[test]
+fn an_extra_is_sent_only_ticked_asked_for_and_still_shareable() {
+    use super::card::{Subscription, build_card_for};
+    sc_core::engine::player::install_on_this_thread(extras_catalog());
+    let state = state_of(&extras_frame());
+    let life = LifeTracker::default();
+    let asked = Subscription::of(["ship.hull", "my.heartrate", "my.thirst"]);
+    let build = |consent: SendConsent, wanted: &Subscription| {
+        let s = Sender {
+            member: "m-1".to_owned(),
+            handle: "Tester".to_owned(),
+            consent,
+        };
+        build_card_for(&state, &life, 0, &s, wanted, &sc_core::catalog::current())
+    };
+
+    let unticked = build(SendConsent::groups(Sharing::ALL), &asked);
+    assert!(unticked.extra.is_empty(), "nothing until ticked");
+
+    let mut consent = SendConsent::none();
+    consent.set("my.heartrate", true);
+    // Ticked in an older consent file, but the catalog now says false: never sent.
+    consent.set("my.thirst", true);
+    let card = build(consent.clone(), &asked);
+    assert_eq!(card.extra.ids().collect::<Vec<_>>(), ["my.heartrate"]);
+    assert_eq!(
+        card.extra.get("my.heartrate").unwrap().value,
+        fleet_proto::ExtraValue::Number(72.0),
+        "the value, never the sender's name or unit"
+    );
+    assert!(card.check().is_ok());
+
+    let not_asked = build(consent, &Subscription::of(["ship.hull"]));
+    assert!(not_asked.extra.is_empty(), "no viewer asked for it");
+    sc_core::engine::player::install_on_this_thread(Default::default());
+}
+
+#[tokio::test]
+async fn what_i_send_takes_an_offered_extra_and_refuses_one_that_is_not() {
+    let client = client_with(&extras_frame());
+    sc_core::engine::player::install_on_this_thread(extras_catalog());
+    client
+        .set_consent(Some(&json!(["char.health", "my.heartrate"])))
+        .unwrap();
+    assert!(client.consent().allows("my.heartrate"));
+    assert_eq!(
+        client.consent().extra().collect::<Vec<_>>(),
+        ["my.heartrate"]
+    );
+    let preview = client.preview();
+    assert_eq!(
+        preview.extra.get("my.heartrate").unwrap().value,
+        fleet_proto::ExtraValue::Number(72.0)
+    );
+
+    let refused = client
+        .set_consent(Some(&json!(["my.heartrate", "my.thirst"])))
+        .unwrap_err();
+    assert_eq!(refused, ["unknown field \"my.thirst\""]);
+    assert!(
+        client.consent().allows("my.heartrate"),
+        "the old consent stays"
+    );
+    assert!(!client.consent().allows("my.thirst"));
+    sc_core::engine::player::install_on_this_thread(Default::default());
+}
+
+/// A receiver's own values file: a stamina number shown as a percentage, an armed flag, and a
+/// heart rate in its own unit. It defines no thirst.
+fn receiver_catalog() -> sc_core::engine::player::PlayerCatalog {
+    let values = json!({ "format": 1, "values": [
+        { "id": "my.stamina", "label": "Stamina", "short": "STA", "kind": "number",
+          "path": "actor.vitals.stamina", "fractionAsPercent": true },
+        { "id": "my.armed", "label": "Armed", "short": "ARM", "kind": "bool",
+          "path": "actor.armed", "words": ["ARMED", "SAFE"] },
+        { "id": "my.heartrate", "label": "Pulse", "short": "PUL", "kind": "number",
+          "path": "actor.vitals.heart_rate", "unit": "/min", "integer": true }
+    ] })
+    .to_string();
+    let c = sc_core::engine::player::from_texts(Some(&values), None, None);
+    assert!(c.errors.is_empty(), "{:?}", c.errors);
+    c
+}
+
+#[test]
+fn a_viewer_asks_for_and_takes_only_the_extras_its_catalog_defines() {
+    use fleet_proto::{Extra, ExtraValue, Extras};
+    sc_core::engine::player::install_on_this_thread(receiver_catalog());
+    let hub = FleetHub::new(
+        Arc::new(FleetViewStore::new(None)),
+        fleet_proto::Identity::from_seed([3; 32]).public(),
+    );
+    let sub = hub.subscription();
+    for id in ["my.armed", "my.heartrate", "my.stamina", "actor.heart_rate"] {
+        assert!(
+            sub.wants(id),
+            "ready for {id}: its catalog defines it, shareable or not"
+        );
+    }
+    assert!(
+        !sub.wants("ship.hull") || fleet_proto::card::field_def("ship.hull").is_some(),
+        "a fixed field's source travels as the field"
+    );
+    assert!(!sub.extra.contains("ship.hydrogen_fuel") && !sub.wants("my.thirst"));
+    assert_eq!(
+        sub.extra.len(),
+        super::card::defined_extra_count(&hub.catalog()).min(fleet_proto::card::MAX_EXTRAS)
+    );
+
+    let mut rook_card = card("m-2", Some(Life::Up));
+    rook_card.extra = Extras::new([
+        Extra::new("my.stamina", ExtraValue::Number(0.6)),
+        Extra::new("my.armed", ExtraValue::Flag(true)),
+        Extra::new("my.heartrate", ExtraValue::Text("fast".into())),
+        Extra::new("my.thirst", ExtraValue::Number(40.0)),
+    ]);
+    assert!(hub.receive(rook_card));
+    let model = hub.model();
+    let rook = model
+        .members
+        .iter()
+        .find(|m| m.card.member == "m-2")
+        .unwrap();
+    assert_eq!(
+        rook.card.extra.ids().collect::<Vec<_>>(),
+        ["my.armed", "my.heartrate", "my.stamina"],
+        "an extra this catalog does not define is not kept"
+    );
+    // Drawn through this catalog's own definitions: a number drives a bar, a flag a lamp.
+    let stamina = &rook.values["my.stamina"];
+    assert_eq!(
+        (
+            stamina["text"].clone(),
+            stamina["fraction"].clone(),
+            stamina["label"].clone()
+        ),
+        (json!("60%"), json!(0.6), json!("Stamina"))
+    );
+    let armed = &rook.values["my.armed"];
+    assert_eq!(
+        (
+            armed["text"].clone(),
+            armed["on"].clone(),
+            armed["lamp"].clone()
+        ),
+        (json!("ARMED"), json!(true), json!("on"))
+    );
+    // A text where this catalog has a number: no data.
+    let pulse = &rook.values["my.heartrate"];
+    assert_eq!(
+        (
+            pulse["freshness"].clone(),
+            pulse["tone"].clone(),
+            pulse["lamp"].clone()
+        ),
+        (json!("absent"), json!("unknown"), json!("unknown"))
+    );
+    assert!(!rook.values.contains_key("my.thirst"));
+    let page = crate::json::to_js_value(&model);
+    assert!(!page.to_string().contains("my.thirst"));
+
+    // The same value as a number draws in this catalog's unit and decimals.
+    let mut again = card("m-2", Some(Life::Up));
+    again.extra = Extras::new([Extra::new("my.heartrate", ExtraValue::Number(71.6))]);
+    hub.receive(again);
+    let model = hub.model();
+    let rook = model
+        .members
+        .iter()
+        .find(|m| m.card.member == "m-2")
+        .unwrap();
+    assert_eq!(rook.values["my.heartrate"]["text"], json!("72 /min"));
+    sc_core::engine::player::install_on_this_thread(Default::default());
+}
+
+#[test]
+fn the_selector_says_when_the_fleet_cannot_show_a_ticked_extra() {
+    use super::client::carries_extras;
+    use fleet_proto::RosterEntry;
+    let key = fleet_proto::Identity::from_seed([4; 32]).public();
+    let entry = |member: &str, connected: bool, extras: bool| RosterEntry {
+        member: member.to_owned(),
+        handle: None,
+        role: None,
+        unit: None,
+        key: connected.then_some(key),
+        crew: None,
+        extras,
+    };
+    let new_peers = [entry("me", true, true), entry("b", true, true)];
+    assert!(carries_extras(true, &new_peers, &["me"]));
+    assert!(
+        !carries_extras(false, &new_peers, &["me"]),
+        "an older host or a CIC relay"
+    );
+    let old_peer = [entry("me", true, true), entry("b", true, false)];
+    assert!(
+        !carries_extras(true, &old_peer, &["me"]),
+        "an older Hardpoint in the session"
+    );
+    let gone = [entry("me", true, true), entry("b", false, false)];
+    assert!(
+        carries_extras(true, &gone, &["me"]),
+        "only those connected count"
+    );
+}
+
+#[test]
+fn a_reading_widget_gets_a_crewmates_single_value_fields_from_their_card() {
+    use fleet_proto::card::{FieldValue, Tone};
+    let hub = FleetHub::new(
+        Arc::new(FleetViewStore::new(None)),
+        fleet_proto::Identity::from_seed([4; 32]).public(),
+    );
+    let mut rook = card("m-2", Some(Life::Up));
+    let mut set = |id: &'static str, v: FieldValue| {
+        rook.fields.0.retain(|(f, _)| *f != id);
+        rook.fields.0.push((id, v));
+    };
+    set(
+        "ship.name",
+        FieldValue::text("Hammer \u{202E}ti", Tone::Info),
+    );
+    set(
+        "ship.hull",
+        FieldValue {
+            fraction: Some(0.8),
+            ..FieldValue::text("80%", Tone::Ok)
+        },
+    );
+    set("char.health", FieldValue::text("\u{2014}", Tone::Unknown));
+    assert!(hub.receive(rook));
+    let model = hub.model();
+    let values = &model
+        .members
+        .iter()
+        .find(|m| m.card.member == "m-2")
+        .unwrap()
+        .values;
+    assert_eq!(
+        values["ship.name"]["text"],
+        json!("Hammer ti"),
+        "no direction marks"
+    );
+    assert_eq!(values["ship.hull"]["fraction"], json!(0.8));
+    assert_eq!(values["ship.hull"]["freshness"], json!("fresh"));
+    assert_eq!(values["actor.health"]["freshness"], json!("absent"));
+    assert!(values["actor.health"].get("fraction").is_none());
+}
+
+/// power.weapons is one entry in actions.json, read as a value and as a switch, and shareable as
+/// the value was in format 2: What I send's Power field is built from the nine power values and
+/// fills only when every one is shareable.
+#[test]
+fn what_i_send_shares_weapons_power_by_the_values_flag() {
+    let cat = sc_core::catalog::current();
+    assert!(cat.is_shareable("power.weapons"));
+    assert!(
+        cat.toggle_by_id("power.weapons")
+            .is_some_and(|t| t.shareable)
+    );
+    let state = state_of(&frame());
+    let card = build_card(
+        &state,
+        &LifeTracker::default(),
+        0,
+        &sender(Sharing::ALL),
+        &all_fields(),
+    );
+    let power = card
+        .fields
+        .get("detail.power")
+        .unwrap()
+        .items
+        .clone()
+        .unwrap();
+    assert!(
+        power
+            .iter()
+            .any(|r| r.label == "Weapons power" && r.text == "OFF"),
+        "{power:?}"
+    );
+    assert!(
+        power
+            .iter()
+            .any(|r| r.label == "Engines power" && r.text == "ON"),
+        "the Power field fills: {power:?}"
+    );
+    assert!(
+        !super::card::offered_extras(&cat)
+            .iter()
+            .any(|e| e.id == "power.weapons")
+    );
 }

@@ -11,6 +11,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::SystemTime;
 
 use serde::Serialize;
 use serde_json::Value;
@@ -20,8 +21,8 @@ use sc_core::js;
 
 use super::boards::{FileRead, free_id, read_file, slug, starter_for};
 use super::model::{
-    Board, DEFAULT_ROWS, DashFile, Dashboard, GENERIC_ID, MAX_BOARDS, MAX_LABEL, MAX_TABS, ShipRef,
-    Tab, manufacturer_theme, starter_file,
+    Board, DEFAULT_LAYOUT_SOURCE, DashFile, Dashboard, GENERIC_ID, MAX_BOARDS, MAX_LABEL, MAX_TABS,
+    ShipRef, Tab, WIDE_FILE_SCHEMA_VERSION, manufacturer_theme, starter_file,
 };
 use super::themes::DEFAULT_THEME;
 use super::validate::{
@@ -116,6 +117,9 @@ pub struct BoardList {
     pub switch_on_ship_change: bool,
     /// The dashboard was picked by hand since the last ship change.
     pub pinned: bool,
+    /// No dashboards file yet: the dashboards are the shipped layout, unsaved, which the page may
+    /// fit to its window once.
+    pub first_run: bool,
 }
 
 fn quote(s: &str) -> String {
@@ -136,6 +140,10 @@ struct Inner {
     pinned: bool,
     /// The version 1 file as read, until it is kept as .bak by the first write.
     v1_text: Option<String>,
+    /// The schema version of the file on disk, as read or last written; `None` when there is none.
+    on_disk: Option<u32>,
+    /// Nothing was read or written yet: see [`BoardList::first_run`].
+    first_run: bool,
 }
 
 impl Inner {
@@ -199,12 +207,15 @@ impl DashboardStore {
     /// Kept in `file` when given, in memory only otherwise.
     pub fn new(file: Option<PathBuf>) -> Self {
         let (loaded, problem) = file.as_deref().map_or((None, None), load);
-        let (dash, v1_text) = loaded.unwrap_or_else(|| (starter_file(), None));
+        let first_run = loaded.is_none() && problem.is_none();
+        let (dash, v1_text, on_disk) = loaded.unwrap_or_else(|| (starter_file(), None, None));
         Self {
             inner: Mutex::new(Inner {
                 file: dash,
                 pinned: false,
                 v1_text,
+                on_disk,
+                first_run,
             }),
             file,
             problem,
@@ -247,6 +258,7 @@ impl DashboardStore {
             active: inner.active().id.clone(),
             switch_on_ship_change: inner.file.switch_on_ship_change,
             pinned: inner.pinned,
+            first_run: inner.first_run,
         }
     }
 
@@ -408,7 +420,6 @@ impl DashboardStore {
         let tab = Tab {
             id: format!("tab-{n}"),
             name: wanted,
-            rows: DEFAULT_ROWS,
             theme: theme.filter(|t| t != board_theme),
             ..Tab::default()
         };
@@ -601,6 +612,46 @@ impl DashboardStore {
         Ok(BoardChange::done(None))
     }
 
+    /// After Reload: the widgets still in an old form are converted again with the retire rows
+    /// just read, in memory only (the file takes them at the next save). Returns how many changed.
+    pub fn reconvert(&self) -> usize {
+        let mut inner = self.lock();
+        let mut changed = 0;
+        for tab in inner
+            .file
+            .dashboards
+            .iter_mut()
+            .flat_map(|b| b.tabs.iter_mut())
+        {
+            let raw = crate::json::to_js_value(&*tab);
+            let old = |w: &&Value| w["kind"] != super::model::WIDGET_KIND;
+            let Some(widgets) = raw["widgets"].as_array() else {
+                continue;
+            };
+            let moving = widgets
+                .iter()
+                .filter(old)
+                .filter(|w| w.as_object().and_then(super::migrate::migrate).is_some())
+                .count();
+            if moving == 0 {
+                continue;
+            }
+            if let Some(fresh) = check_tab(&raw, &Known::default(), false).tab {
+                *tab = Tab {
+                    placement: tab.placement.take(),
+                    bezel: tab.bezel.take(),
+                    ..fresh
+                };
+                changed += moving;
+            }
+        }
+        drop(inner);
+        if changed > 0 {
+            self.changes.send_modify(|n| *n += 1);
+        }
+        changed
+    }
+
     /// A new ship's dashboard is no longer a hand pick.
     pub fn unpin(&self) {
         let mut inner = self.lock();
@@ -646,8 +697,9 @@ impl DashboardStore {
         exact.or_else(loose).map(|b| b.id.clone())
     }
 
-    /// A dashboard for a ship, copied from `from` (the generic one by default) with its tab
-    /// names, and shown. The theme is the manufacturer's where there is one, else the copy's.
+    /// A dashboard for a ship, copied from `from` (the generic one by default, or the layout that
+    /// ships when `from` is [`DEFAULT_LAYOUT_SOURCE`]) with its tab names, and shown. The theme
+    /// is the manufacturer's where there is one, else the copy's.
     pub fn create_for_ship(
         &self,
         ship: ShipRef,
@@ -657,7 +709,9 @@ impl DashboardStore {
     ) -> io::Result<BoardChange> {
         let mut inner = self.lock();
         let from = from.unwrap_or(GENERIC_ID);
-        let Some(src) = inner.board(from).cloned() else {
+        let shipped = (from == DEFAULT_LAYOUT_SOURCE)
+            .then(|| super::boards::default_layout().dashboards[0].clone());
+        let Some(src) = shipped.or_else(|| inner.board(from).cloned()) else {
             return Ok(BoardChange::refused(no_board(from)));
         };
         if inner.file.dashboards.len() >= MAX_BOARDS {
@@ -818,16 +872,28 @@ impl DashboardStore {
     }
 
     /// Write the file (temp file and rename), then tell the listeners, after the lock is released.
-    /// A version 1 file is first kept as dashboards.json.bak. Nothing is written over a newer
-    /// version's file.
+    /// A version 1 file is first kept as dashboards.json.bak. Before the day's first write of a
+    /// version 3 or above that is newer than the file on disk, the file is kept as
+    /// dashboards.json.v<its version>-<yyyy-mm-dd>.bak: 0.1.1 reads only version 2 and 0.3.0
+    /// only up to 3, so an older app refuses the new file and the copy is what it can go back to.
+    /// Nothing is written over a newer version's file.
     fn commit(&self, mut inner: MutexGuard<'_, Inner>) -> io::Result<()> {
         if let (Some(file), None) = (&self.file, &self.problem) {
             if let Some(v1) = &inner.v1_text {
                 write_atomic(&bak_path(file), v1)?;
             }
+            let version = inner.file.schema_version();
+            if let Some(old) = inner
+                .on_disk
+                .filter(|&old| old < version && version >= WIDE_FILE_SCHEMA_VERSION)
+            {
+                keep_before_newer(file, old)?;
+            }
             write_atomic(file, &to_pretty_text(&inner.file))?;
             inner.v1_text = None;
+            inner.on_disk = Some(version);
         }
+        inner.first_run = false;
         drop(inner);
         self.changes.send_modify(|n| *n += 1);
         Ok(())
@@ -858,7 +924,39 @@ pub fn bak_path(file: &Path) -> PathBuf {
     PathBuf::from(bak)
 }
 
-type Loaded = (Option<(DashFile, Option<String>)>, Option<String>);
+/// dashboards.json.v<version>-<yyyy-mm-dd>.bak: the file as it was before a write it cannot be
+/// read back from by the app that wrote it, dated so a later round trip adds a copy.
+pub fn versioned_bak_path(file: &Path, version: u32, date: &str) -> PathBuf {
+    let mut bak = OsString::from(file.as_os_str());
+    bak.push(format!(".v{version}-{date}.bak"));
+    PathBuf::from(bak)
+}
+
+/// Copies the file before the day's first write of a newer version than `version`, its own. An
+/// existing backup is never written over, and a file moved away while the app runs leaves
+/// nothing to keep.
+fn keep_before_newer(file: &Path, version: u32) -> io::Result<()> {
+    let bak = versioned_bak_path(file, version, &utc_date(SystemTime::now()));
+    if bak.exists() {
+        return Ok(());
+    }
+    let text = match fs::read(file) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+        read => read?,
+    };
+    let mut tmp = OsString::from(bak.as_os_str());
+    tmp.push(".tmp");
+    fs::write(&tmp, text)?;
+    fs::rename(&tmp, &bak)
+}
+
+pub use sc_core::dates::utc_date;
+
+/// The file, its version 1 text and its schema version; or why it is not to be written.
+type Loaded = (
+    Option<(DashFile, Option<String>, Option<u32>)>,
+    Option<String>,
+);
 
 /// The file and, for a version 1 file, its text (kept as .bak by the first write); or why it is
 /// not to be written (a newer version's file).
@@ -888,7 +986,11 @@ fn load(file: &Path) -> Loaded {
                     skipped.join("\n  ")
                 );
             }
-            (Some((dash, from_v1.then_some(text))), None)
+            let version = value
+                .get("schemaVersion")
+                .and_then(Value::as_u64)
+                .and_then(|v| u32::try_from(v).ok());
+            (Some((dash, from_v1.then_some(text), version)), None)
         }
         FileRead::Newer(problem) => {
             tracing::warn!("[dashboards] {}: {problem}", file.display());

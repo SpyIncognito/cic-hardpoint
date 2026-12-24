@@ -1,0 +1,1577 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "readout": {
+        "name": "Readout",
+        "tip": "A value as a number, as large as the panel allows, under its name. Warning and danger colour the number and add the caution mark.",
+        "fits": [
+          "number",
+          "text",
+          "state",
+          "flag",
+          "switch",
+          "mode"
+        ],
+        "size": [
+          3,
+          2
+        ],
+        "let": {
+          "title": "box.title",
+          "alarm": "slot.tone == 'warn' or slot.tone == 'bad'",
+          "valueTone": "alarm ? slot.tone : ''",
+          "shown": "known(slot.text) ? slot.text : '--'",
+          "areaTop": "max(pad + fsLabel + 4, titlebottom() + 2)",
+          "areaBottom": "H - pad",
+          "tw": "textw(shown, 100, 'value') / 100",
+          "size": "min(0.42 * H, 0.94 * (W - 2 * pad) / max(1.8, tw + (alarm ? 1 : 0)))",
+          "glyphW": "alarm ? size : 0",
+          "x0": "pad",
+          "baseline": "(areaTop + areaBottom) / 2 + size * 0.36"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + title",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "icon",
+            "name": "caution",
+            "show": "alarm",
+            "tone": "slot.tone",
+            "x": "x0",
+            "y": "baseline - size * 0.75",
+            "size": "size * 0.8"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "valueTone",
+            "x": "x0 + glyphW",
+            "y": "baseline",
+            "size": "size",
+            "text": "shown"
+          }
+        ]
+      },
+      "bar": {
+        "name": "Readout with bar",
+        "tip": "A value as a number over a bar filled to its place on the value's scale. Warning and danger colour the number and the bar.",
+        "fits": [
+          "number"
+        ],
+        "needs": {
+          "fills": true
+        },
+        "options": {
+          "scale": {
+            "kind": "range",
+            "label": "Scale"
+          }
+        },
+        "size": [
+          3,
+          2
+        ],
+        "let": {
+          "title": "box.title",
+          "alarm": "slot.tone == 'warn' or slot.tone == 'bad'",
+          "valueTone": "alarm ? slot.tone : ''",
+          "shown": "known(slot.text) ? slot.text : '--'",
+          "areaTop": "max(pad + fsLabel + 4, titlebottom() + 2)",
+          "areaBottom": "H - pad",
+          "tw": "textw(shown, 100, 'value') / 100",
+          "size": "min(0.36 * H, 0.94 * (W - 2 * pad) / max(1.8, tw + (alarm ? 1 : 0)))",
+          "glyphW": "alarm ? size : 0",
+          "barH": "max(8, 0.075 * H)",
+          "gap": "0.04 * H",
+          "groupTop": "(areaTop + areaBottom - (size * 1.32 + gap + barH)) / 2",
+          "baseline": "groupTop + size * 1.02",
+          "barX": "pad + 1",
+          "barY": "groupTop + size * 1.32 + gap",
+          "barW": "W - 2 * pad - 2",
+          "fillX": "barX + 3",
+          "fillW": "barW - 6",
+          "fillH": "barH - 6",
+          "place": "known(slot.fraction) ? slot.fraction : known(slot.value) and known(slot.min) and known(slot.max) and slot.max > slot.min ? (slot.value - slot.min) / (slot.max - slot.min) : 0",
+          "filled": "fillW * clamp(place, 0, 1)",
+          "barPaint": "alarm ? slot.tone : 'bar'",
+          "segment": "0.04 * W",
+          "segments": "ceil(fillW / segment)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + title",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "icon",
+            "name": "caution",
+            "show": "alarm",
+            "tone": "slot.tone",
+            "x": "pad",
+            "y": "baseline - size * 0.75",
+            "size": "size * 0.8"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "valueTone",
+            "x": "pad + glyphW",
+            "y": "baseline",
+            "size": "size",
+            "text": "shown"
+          },
+          {
+            "type": "rect",
+            "x": "barX",
+            "y": "barY",
+            "w": "barW",
+            "h": "barH",
+            "fill": "'none'",
+            "stroke": "'line'",
+            "strokeWidth": 1
+          },
+          {
+            "type": "rect",
+            "show": "bars != 'segmented' and filled > 0",
+            "x": "fillX",
+            "y": "barY + 3",
+            "w": "filled",
+            "h": "fillH",
+            "fill": "barPaint"
+          },
+          {
+            "type": "rect",
+            "show": "bars == 'segmented'",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": "segments - 1",
+              "step": 1
+            },
+            "let": {
+              "segX": "i * segment"
+            },
+            "x": "fillX + segX",
+            "y": "barY + 3",
+            "w": "clamp(filled - segX, 0, segment - 3)",
+            "h": "fillH",
+            "fill": "barPaint"
+          }
+        ]
+      },
+      "lamp": {
+        "name": "Lamp",
+        "tip": "A square lamp: lit while it is on or moving, dark while off; a caution lights amber or red as the game reports it.",
+        "fits": [
+          "flag",
+          "state",
+          "switch"
+        ],
+        "size": [
+          2,
+          1
+        ],
+        "let": {
+          "title": "box.title",
+          "lamp": "slot.lamp",
+          "meaning": "known(lamp) ? (lamp == 'on' ? 'on' : lamp == 'minor' or lamp == 'minor-flash' ? 'warn' : lamp == 'major' or lamp == 'major-flash' ? 'bad' : 'off') : missing"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "short": "box.title == slot.label ? slot.short : ''",
+            "meaning": "meaning"
+          }
+        ]
+      },
+      "button": {
+        "name": "Switch key",
+        "tip": "A switch as a key: its name and its state, lit while on, armed while it moves. A press sets the other position; while the state is not known it sends the switch's own toggle.",
+        "fits": [
+          "switch"
+        ],
+        "needs": {
+          "settable": 2,
+          "reported": true
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "moving": "known(slot.movingTo)",
+          "isOn": "known(slot.value) and slot.value == (at(slot.positions, 0, 'name'))",
+          "isOff": "known(slot.value) and slot.value == (at(slot.positions, 1, 'name'))",
+          "word": "moving ? 'MOVING ' + (slot.movingTo == (at(slot.positions, 0, 'name')) ? (upper(at(slot.positions, 0, 'label'))) : (upper(at(slot.positions, 1, 'label')))) : isOn ? (upper(at(slot.positions, 0, 'label'))) : isOff ? (upper(at(slot.positions, 1, 'label'))) : '--'",
+          "meaning": "moving ? 'arm' : known(slot.value) ? (isOn ? 'on' : 'off') : missing"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "show": "isOff",
+            "press": "setOn",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "label": "title",
+            "words": [
+              "word"
+            ],
+            "meaning": "meaning"
+          },
+          {
+            "type": "key",
+            "show": "isOn",
+            "press": "setOff",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "label": "title",
+            "words": [
+              "word"
+            ],
+            "meaning": "meaning"
+          },
+          {
+            "type": "key",
+            "show": "not isOn and not isOff",
+            "press": "flip",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "label": "title",
+            "words": [
+              "word"
+            ],
+            "meaning": "meaning"
+          }
+        ],
+        "press": [
+          {
+            "id": "setOn",
+            "show": "isOff",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "until": "isOn or moving",
+            "wait": 4,
+            "tip": "Sets it on"
+          },
+          {
+            "id": "setOff",
+            "show": "isOn",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "until": "isOff or moving",
+            "wait": 4,
+            "tip": "Sets it off"
+          },
+          {
+            "id": "flip",
+            "show": "not isOn and not isOff",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "toggle": true
+            },
+            "tip": "The switch's own toggle, while its state is not known"
+          }
+        ]
+      },
+      "light-switch": {
+        "name": "Light switch",
+        "tip": "A switch as a wall light switch: the bat up for on, down for off, its state under it. A press sets the other position; while the state is not known it sends the switch's own toggle.",
+        "fits": [
+          "switch"
+        ],
+        "needs": {
+          "settable": 2,
+          "reported": true
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "moving": "known(slot.movingTo)",
+          "isOn": "known(slot.value) and slot.value == (at(slot.positions, 0, 'name'))",
+          "isOff": "known(slot.value) and slot.value == (at(slot.positions, 1, 'name'))",
+          "settled": "isOn or isOff",
+          "word": "moving ? 'MOVING ' + (slot.movingTo == (at(slot.positions, 0, 'name')) ? (upper(at(slot.positions, 0, 'label'))) : (upper(at(slot.positions, 1, 'label')))) : isOn ? (upper(at(slot.positions, 0, 'label'))) : isOff ? (upper(at(slot.positions, 1, 'label'))) : '--'",
+          "wordTone": "settled ? (isOn ? '' : 'off') : 'unknown'",
+          "top": "max(pad + fsLabel + 6, titlebottom() + 4)",
+          "side": "0.05 * W",
+          "chars": "textw(word, 1) / (mono ? 0.6 : 0.5)",
+          "wordSize": "min(0.09 * H, 1.5 * W / max(3, chars))",
+          "wordBox": "wordSize * 1.31",
+          "artH": "H - top - 0.05 * H - wordBox - 0.03 * H",
+          "artW": "W - 2 * side",
+          "s": "min(artW / 60, artH / 100)",
+          "ox": "(W - 60 * s) / 2",
+          "oy": "top + (artH - 100 * s) / 2",
+          "flip": "smooth(isOn ? 1 : -1, 0.08)",
+          "markSize": "11 * s"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + title",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "group",
+            "x": "ox",
+            "y": "oy",
+            "scale": "s",
+            "layers": [
+              {
+                "type": "rect",
+                "x": 6,
+                "y": 2,
+                "w": 48,
+                "h": 96,
+                "rx": "radius > 0 ? 5 : 0",
+                "fill": "'panel-2'",
+                "stroke": "'line'",
+                "strokeWidth": 1.5
+              },
+              {
+                "type": "circle",
+                "show": "settled",
+                "cx": 30,
+                "cy": 52,
+                "r": 10,
+                "fill": "'dim'",
+                "stroke": "'faint'",
+                "strokeWidth": 1.5,
+                "opacity": 0.8
+              },
+              {
+                "type": "circle",
+                "show": "not settled",
+                "cx": 30,
+                "cy": 52,
+                "r": 10,
+                "fill": "'none'",
+                "stroke": "'faint'",
+                "strokeWidth": 1.5,
+                "dashes": "'dashed'"
+              },
+              {
+                "type": "rect",
+                "show": "settled",
+                "x": 27.3,
+                "y": "flip > 0 ? 52 - 21 * flip : 52",
+                "w": 5.4,
+                "h": "21 * abs(flip)",
+                "rx": 1,
+                "fill": "'fg'",
+                "stroke": "'faint'",
+                "strokeWidth": 1.5,
+                "opacity": 0.85
+              },
+              {
+                "type": "circle",
+                "show": "settled",
+                "cx": 30,
+                "cy": "52 - 23 * flip",
+                "r": 5.5,
+                "fill": "'fg'",
+                "stroke": "'faint'",
+                "strokeWidth": 1.5,
+                "opacity": 0.85
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'mark'",
+            "anchor": "'middle'",
+            "x": "ox + 30 * s",
+            "y": "oy + 12 * s + markSize * 0.36",
+            "size": "markSize",
+            "fill": "isOn ? 'fg' : 'dim'",
+            "text": "'ON'"
+          },
+          {
+            "type": "text",
+            "role": "'mark'",
+            "anchor": "'middle'",
+            "x": "ox + 30 * s",
+            "y": "oy + 90 * s + markSize * 0.36",
+            "size": "markSize",
+            "fill": "isOff ? 'fg' : 'dim'",
+            "text": "'OFF'"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "wordTone",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "H - 0.05 * H - wordBox * 0.2",
+            "size": "wordSize",
+            "text": "word"
+          }
+        ],
+        "press": [
+          {
+            "id": "setOn",
+            "show": "isOff",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "until": "isOn or moving",
+            "wait": 4,
+            "tip": "Sets it on"
+          },
+          {
+            "id": "setOff",
+            "show": "isOn",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "until": "isOff or moving",
+            "wait": 4,
+            "tip": "Sets it off"
+          },
+          {
+            "id": "flip",
+            "show": "not settled",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "toggle": true
+            },
+            "tip": "The switch's own toggle, while its state is not known"
+          }
+        ]
+      },
+      "lever": {
+        "name": "Gear lever",
+        "tip": "A gear lever: the wheel up for off (retracted), down for on (deployed), blinking while it moves. A press sets the other position; the lever moves at once and goes back if the game does not follow.",
+        "fits": [
+          "switch"
+        ],
+        "needs": { "settable": 2, "reported": true, "of": ["gear"] },
+        "size": [
+          2,
+          4
+        ],
+        "let": {
+          "title": "box.title",
+          "moving": "known(slot.movingTo)",
+          "isOn": "known(slot.value) and slot.value == (at(slot.positions, 0, 'name'))",
+          "isOff": "known(slot.value) and slot.value == (at(slot.positions, 1, 'name'))",
+          "settled": "isOn or isOff",
+          "reportedDrop": "moving ? (slot.movingTo == (at(slot.positions, 0, 'name')) ? 84 : 0) : isOn ? 84 : isOff ? 0 : 42",
+          "drop": "waiting == 'setOn' ? 84 : waiting == 'setOff' ? 0 : reportedDrop",
+          "handleY": "smooth(drop, 0.12)",
+          "unknown": "not moving and not settled",
+          "blink": "phase(1) < 0.5",
+          "word": "moving ? 'MOVING' : isOn ? (upper(at(slot.positions, 0, 'label'))) : isOff ? (upper(at(slot.positions, 1, 'label'))) : '--'",
+          "wordTone": "moving ? 'warn' : settled ? '' : 'unknown'",
+          "top": "max(pad + fsLabel + 6, titlebottom() + 4)",
+          "side": "0.05 * W",
+          "chars": "textw(word, 1) / (mono ? 0.6 : 0.5)",
+          "wordSize": "min(0.09 * H, 1.5 * W / max(3, chars))",
+          "wordBox": "wordSize * 1.31",
+          "artH": "H - top - 0.05 * H - wordBox - 0.03 * H",
+          "artW": "W - 2 * side",
+          "s": "min(artW / 100, artH / 170)",
+          "ox": "(W - 100 * s) / 2",
+          "oy": "top + (artH - 170 * s) / 2",
+          "markSize": "11 * s"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + title",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "group",
+            "x": "ox",
+            "y": "oy",
+            "scale": "s",
+            "layers": [
+              {
+                "type": "rect",
+                "x": 4,
+                "y": 4,
+                "w": 92,
+                "h": 162,
+                "rx": "radius > 0 ? 5 : 0",
+                "fill": "'panel-2'",
+                "stroke": "'line'",
+                "strokeWidth": 1.5
+              },
+              {
+                "type": "circle",
+                "repeat": {
+                  "as": "i",
+                  "from": 0,
+                  "to": 3,
+                  "step": 1
+                },
+                "cx": "mod(i, 2) == 0 ? 12 : 88",
+                "cy": "i < 2 ? 12 : 158",
+                "r": 2.5,
+                "fill": "'bg'",
+                "stroke": "'faint'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "rect",
+                "x": 40,
+                "y": 24,
+                "w": 20,
+                "h": 122,
+                "rx": 3,
+                "fill": "'none'",
+                "stroke": "'accent'",
+                "strokeWidth": 3,
+                "dashes": "'dashed'",
+                "opacity": 0.5
+              },
+              {
+                "type": "rect",
+                "x": 46,
+                "y": 30,
+                "w": 8,
+                "h": 110,
+                "rx": 4,
+                "fill": "'bg'",
+                "stroke": "'faint'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "group",
+                "y": "handleY",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "show": "not unknown",
+                    "x": 47,
+                    "y": 40,
+                    "w": 6,
+                    "h": 17,
+                    "rx": 2,
+                    "fill": "moving ? 'warn' : 'dim'",
+                    "stroke": "'faint'",
+                    "strokeWidth": 1
+                  },
+                  {
+                    "type": "circle",
+                    "show": "not unknown",
+                    "cx": 50,
+                    "cy": 40,
+                    "r": 15,
+                    "fill": "moving ? 'warn' : 'panel-2'",
+                    "stroke": "moving ? 'warn' : 'fg'",
+                    "strokeWidth": 4
+                  },
+                  {
+                    "type": "circle",
+                    "show": "moving and blink",
+                    "cx": 50,
+                    "cy": 40,
+                    "r": 15,
+                    "fill": "'none'",
+                    "stroke": "'fg'",
+                    "strokeWidth": 4,
+                    "opacity": 0.35
+                  },
+                  {
+                    "type": "circle",
+                    "show": "moving",
+                    "cx": 50,
+                    "cy": 40,
+                    "r": 13,
+                    "fill": "'bg'",
+                    "opacity": 0.6
+                  },
+                  {
+                    "type": "circle",
+                    "show": "not unknown",
+                    "cx": 50,
+                    "cy": 40,
+                    "r": 5,
+                    "fill": "moving ? 'warn' : 'dim'"
+                  },
+                  {
+                    "type": "rect",
+                    "show": "unknown",
+                    "x": 47,
+                    "y": 40,
+                    "w": 6,
+                    "h": 17,
+                    "rx": 2,
+                    "fill": "'none'",
+                    "stroke": "'faint'",
+                    "strokeWidth": 1,
+                    "dashes": "'dashed'"
+                  },
+                  {
+                    "type": "circle",
+                    "show": "unknown",
+                    "cx": 50,
+                    "cy": 40,
+                    "r": 15,
+                    "fill": "'none'",
+                    "stroke": "'faint'",
+                    "strokeWidth": 4,
+                    "dashes": "'dashed'"
+                  },
+                  {
+                    "type": "circle",
+                    "show": "unknown",
+                    "cx": 50,
+                    "cy": 40,
+                    "r": 5,
+                    "fill": "'none'",
+                    "stroke": "'faint'",
+                    "strokeWidth": 1,
+                    "dashes": "'dashed'"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'mark'",
+            "anchor": "'middle'",
+            "x": "ox + 80 * s",
+            "y": "oy + 40 * s + markSize * 0.36",
+            "size": "markSize",
+            "fill": "drop == 0 ? 'fg' : 'dim'",
+            "text": "'UP'"
+          },
+          {
+            "type": "text",
+            "role": "'mark'",
+            "anchor": "'middle'",
+            "x": "ox + 80 * s",
+            "y": "oy + 124 * s + markSize * 0.36",
+            "size": "markSize",
+            "fill": "drop == 84 ? 'fg' : 'dim'",
+            "text": "'DN'"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "wordTone",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "H - 0.05 * H - wordBox * 0.2",
+            "size": "wordSize",
+            "text": "word"
+          }
+        ],
+        "press": [
+          {
+            "id": "setOn",
+            "show": "isOff",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "until": "isOn or moving",
+            "wait": 4,
+            "tip": "Lowers the lever: sets it on"
+          },
+          {
+            "id": "setOff",
+            "show": "isOn",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "until": "isOff or moving",
+            "wait": 4,
+            "tip": "Raises the lever: sets it off"
+          },
+          {
+            "id": "flip",
+            "show": "not settled",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "toggle": true
+            },
+            "tip": "The switch's own toggle, while its state is not known"
+          }
+        ]
+      },
+      "selector": {
+        "name": "Mode selector",
+        "tip": "A two-position mode as a sliding selector: the thumb sits on the mode the game reports, halfway while it changes. A metal plate at 4 x 4 and up. A word picks its mode; elsewhere picks the other.",
+        "fits": [
+          "mode"
+        ],
+        "needs": { "settable": 2, "reported": true, "positions": 2 },
+        "size": [
+          4,
+          2
+        ],
+        "let": {
+          "title": "box.title",
+          "reported": "known(slot.value) and (slot.value == (at(slot.positions, 0, 'name')) or slot.value == (at(slot.positions, 1, 'name')))",
+          "pending": "waiting == 'pickFirst' or waiting == 'otherFirst' ? (at(slot.positions, 0, 'name')) : waiting == 'pickSecond' or waiting == 'otherSecond' ? (at(slot.positions, 1, 'name')) : ''",
+          "target": "not reported ? '' : known(slot.spooled) and slot.spooled == false ? slot.value : pending != '' and pending != slot.value ? pending : ''",
+          "changing": "target != ''",
+          "shown": "reported ? slot.value : (at(slot.positions, 0, 'name'))",
+          "sq": "W >= 4 * cell - 8 and H >= 4 * cell - 8",
+          "tall": "not sq and H > W",
+          "small": "not sq and not tall",
+          "bare": "H < 2 * cell - 8",
+          "fsOpt": "sq ? cell * 0.3 : tall ? cell * 0.27 : max(11, cell * 0.2)",
+          "fsStatus": "textStep == 48 and not sq and not tall ? 10 : max(10, cell * 0.15)",
+          "brief": "textStep == 48 and not sq",
+          "statusText": "not reported ? 'No data' : changing ? 'To ' + (target == (at(slot.positions, 0, 'name')) ? (upper(at(slot.positions, 0, 'label'))) : (upper(at(slot.positions, 1, 'label')))) + (brief ? '' : ', waiting') : 'Game' + (brief ? ' ' : ': ') + (slot.value == (at(slot.positions, 0, 'name')) ? (upper(at(slot.positions, 0, 'label'))) : (upper(at(slot.positions, 1, 'label'))))",
+          "bdX": "bare ? 3 : pad",
+          "bdTop": "bare ? 3 : pad + fsLabel * 1.6 + pad",
+          "bdBottom": "bare ? H - 3 : H - 2 * pad - fsStatus",
+          "bdW": "W - 2 * bdX",
+          "bdH": "bdBottom - bdTop",
+          "padX": "sq ? cell * 0.26 : 0",
+          "padY": "sq ? cell * 0.3 : 0",
+          "slideW": "tall ? min(bdW, cell * 1.25) : bdW - 2 * padX",
+          "slideH": "tall ? bdH : sq ? min(bdH - 2 * padY, cell * 1.25) : min(bdH, cell * 1.1)",
+          "slideX": "bdX + (bdW - slideW) / 2",
+          "slideY": "bdTop + (bdH - slideH) / 2",
+          "slideR": "sq ? radius : radius * 2",
+          "thumbW": "tall ? slideW - 6 : slideW / 2 - 6",
+          "thumbH": "tall ? slideH / 2 - 6 : slideH - 6",
+          "at": "smooth(changing ? 0.5 : shown == (at(slot.positions, 1, 'name')) ? 1 : 0, 0.1)",
+          "thumbX": "slideX + 3 + (tall ? 0 : at * (thumbW + 6))",
+          "thumbY": "slideY + 3 + (tall ? at * (thumbH + 6) : 0)",
+          "pulse": "0.65 + 0.35 * cos(phase(1.1) * 360)",
+          "screw": "cell * 0.17"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "show": "not bare",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + title",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "group",
+            "show": "sq",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "bdX",
+                "y": "bdTop",
+                "w": "bdW",
+                "h": "bdH",
+                "rx": "radius",
+                "fill": "'metal'",
+                "stroke": "'bg'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "circle",
+                "repeat": {
+                  "as": "i",
+                  "from": 0,
+                  "to": 3,
+                  "step": 1
+                },
+                "cx": "mod(i, 2) == 0 ? bdX + 7 + screw / 2 : bdX + bdW - 7 - screw / 2",
+                "cy": "i < 2 ? bdTop + 7 + screw / 2 : bdTop + bdH - 7 - screw / 2",
+                "r": "screw / 2",
+                "fill": "'proud'",
+                "stroke": "'bg'",
+                "strokeWidth": 1
+              }
+            ]
+          },
+          {
+            "type": "rect",
+            "x": "slideX",
+            "y": "slideY",
+            "w": "slideW",
+            "h": "slideH",
+            "rx": "slideR",
+            "fill": "sq ? 'well' : 'bg'",
+            "stroke": "not reported ? 'faint' : sq ? 'bg' : 'line'",
+            "strokeWidth": 1,
+            "dashes": "not reported ? 'dashed' : ''"
+          },
+          {
+            "type": "rect",
+            "show": "not sq and reported",
+            "x": "slideX",
+            "y": "slideY",
+            "w": "slideW",
+            "h": "slideH",
+            "rx": "slideR",
+            "fill": "'none'",
+            "stroke": "'lamp-on'",
+            "strokeWidth": 1,
+            "opacity": 0.3
+          },
+          {
+            "type": "group",
+            "show": "reported",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "thumbX",
+                "y": "thumbY",
+                "w": "thumbW",
+                "h": "thumbH",
+                "rx": "sq ? radius * 0.8 : radius * 1.6",
+                "fill": "sq ? 'proud' : 'lit'",
+                "opacity": "changing ? 0.6 : 1",
+                "stroke": "sq ? (changing ? 'lamp-on' : 'bg') : 'lamp-on'",
+                "strokeWidth": 1.5,
+                "dashes": "changing ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "show": "not small and not sq",
+                "x": "thumbX + thumbW * 0.35",
+                "y": "thumbY + thumbH * 0.88 - 3",
+                "w": "thumbW * 0.3",
+                "h": 3,
+                "rx": 1.5,
+                "fill": "'lamp-on'",
+                "opacity": 0.9
+              },
+              {
+                "type": "line",
+                "show": "sq",
+                "repeat": {
+                  "as": "i",
+                  "from": 0,
+                  "to": 6,
+                  "step": 1
+                },
+                "x1": "thumbX + thumbW * 0.29 + i * thumbW * 0.07",
+                "y1": "thumbY + thumbH * 0.7",
+                "x2": "thumbX + thumbW * 0.29 + i * thumbW * 0.07",
+                "y2": "thumbY + thumbH - 3",
+                "stroke": "'bg'",
+                "strokeWidth": 1,
+                "opacity": 0.5
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 1,
+              "step": 1
+            },
+            "let": {
+              "pos": "i == 0 ? (at(slot.positions, 0, 'name')) : (at(slot.positions, 1, 'name'))",
+              "word": "i == 0 ? (upper(at(slot.positions, 0, 'label'))) : (upper(at(slot.positions, 1, 'label')))",
+              "cx": "tall ? slideX + slideW / 2 : slideX + slideW / 4 + i * slideW / 2",
+              "cy": "tall ? slideY + slideH / 4 + i * slideH / 2 : slideY + slideH / 2",
+              "on": "reported and not changing and slot.value == pos",
+              "heading": "changing and target == pos",
+              "dotR": "fsOpt * 0.19",
+              "wordW": "textw(word, fsOpt)",
+              "dotGap": "sq ? dotR * 2 + fsOpt * 0.32 : 0"
+            },
+            "layers": [
+              {
+                "type": "circle",
+                "show": "sq",
+                "cx": "cx - (wordW + dotGap) / 2 + dotR",
+                "cy": "cy",
+                "r": "dotR",
+                "fill": "on or heading ? 'lamp-on' : not reported ? 'none' : 'bg'",
+                "stroke": "not reported ? 'faint' : 'none'",
+                "strokeWidth": 1,
+                "filter": "on ? 'glow' : ''",
+                "opacity": "heading ? pulse : 1"
+              },
+              {
+                "type": "text",
+                "anchor": "'middle'",
+                "x": "cx + dotGap / 2",
+                "y": "cy + fsOpt * 0.36",
+                "size": "fsOpt",
+                "role": "'value'",
+                "fill": "not reported ? 'faint' : on or heading ? 'lamp-on' : 'dim'",
+                "opacity": "heading ? pulse : 1",
+                "text": "word"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "show": "not bare",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "H - pad",
+            "size": "fsStatus",
+            "fill": "reported ? 'dim' : 'faint'",
+            "text": "statusText",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          }
+        ],
+        "press": [
+          {
+            "id": "next",
+            "show": "not reported",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "next": true
+            },
+            "tip": "The game's own next mode, while the mode is not known"
+          },
+          {
+            "id": "otherFirst",
+            "show": "reported and slot.value == (at(slot.positions, 1, 'name'))",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "nav"
+            },
+            "until": "slot.value == (at(slot.positions, 0, 'name'))",
+            "wait": 2,
+            "tip": "Sets the first mode"
+          },
+          {
+            "id": "otherSecond",
+            "show": "reported and slot.value == (at(slot.positions, 0, 'name'))",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "scm"
+            },
+            "until": "slot.value == (at(slot.positions, 1, 'name'))",
+            "wait": 2,
+            "tip": "Sets the second mode"
+          },
+          {
+            "id": "pickFirst",
+            "show": "reported",
+            "x": "slideX",
+            "y": "slideY",
+            "w": "tall ? slideW : slideW / 2",
+            "h": "tall ? slideH / 2 : slideH",
+            "send": {
+              "set": "nav"
+            },
+            "until": "slot.value == (at(slot.positions, 0, 'name'))",
+            "wait": 2,
+            "tip": "Sets the first mode"
+          },
+          {
+            "id": "pickSecond",
+            "show": "reported",
+            "x": "tall ? slideX : slideX + slideW / 2",
+            "y": "tall ? slideY + slideH / 2 : slideY",
+            "w": "tall ? slideW : slideW / 2",
+            "h": "tall ? slideH / 2 : slideH",
+            "send": {
+              "set": "scm"
+            },
+            "until": "slot.value == (at(slot.positions, 1, 'name'))",
+            "wait": 2,
+            "tip": "Sets the second mode"
+          }
+        ]
+      },
+      "sequence-key": {
+        "name": "Sequence key",
+        "tip": "A sequence as a key: its name, RUN with the step while it runs, then how it ended. A press runs it; a sequence that holds carries the hold ring.",
+        "fits": ["sequence"],
+        "size": [3, 3],
+        "let": {
+          "title": "box.title",
+          "meaning": "slot.value == 'running' ? 'arm' : slot.value == 'done' ? 'ok' : slot.value != '' ? 'bad' : 'off'"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          { "type": "key", "press": "run", "x": 0, "y": 0, "w": "W", "h": "H", "label": "title", "words": ["slot.text"], "meaning": "meaning" }
+        ],
+        "press": [
+          { "id": "run", "x": 0, "y": 0, "w": "W", "h": "H", "send": { "slot": "action" },
+            "steps": { "pressed": 150, "sent": 600, "refused": 2200 }, "tip": "Runs the sequence" }
+        ]
+      },
+      "action-button": {
+        "name": "Action key",
+        "tip": "A game action as a key with its name. A press sends the action; an action that needs a hold carries the hold ring.",
+        "fits": [
+          "action",
+          "switch",
+          "mode"
+        ],
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Sends the action"
+          }
+        ]
+      },
+      "atc-framed": {
+        "name": "ATC request, framed",
+        "tip": "The ATC request in a lit frame with a title bar: the frame glows and a bar runs under the words once the game took the request. The game does not report the answer.",
+        "fits": [
+          "action"
+        ],
+        "needs": {
+          "actions": [
+            "v_atc_request",
+            "v_atc_loading_area_request",
+            "v_toggle_docking_request"
+          ]
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "sent": "step == 'sent'",
+          "small": "H < 110 or W < 110",
+          "word": "sent ? 'REQUEST SENT' : 'REQUEST'",
+          "barH": "small ? 0 : fsLabel + 3",
+          "gap": "small ? 3 : 6",
+          "inX": "gap",
+          "inY": "barH + gap",
+          "inW": "W - 2 * gap",
+          "inH": "H - barH - 2 * gap",
+          "iconSize": "small ? 0 : H >= 170 and W >= 170 ? 48 : 24",
+          "chars": "textw(title, 1) / (mono ? 0.6 : 0.5)",
+          "fitW": "inW - 10",
+          "fitH": "inH - 13",
+          "titleSize": "min((small ? 0.5 : 0.24) * fitH, 1.5 * fitW / max(3, chars))",
+          "wordSize": "small ? 0 : min(0.11 * fitH, 1.5 * fitW / 24)",
+          "stackH": "iconSize + (small ? 0 : 4) + titleSize * 1.3 + (small ? 0 : 4 + wordSize * 1.3)",
+          "top": "inY + 4 + (inH - 11 - stackH) / 2",
+          "titleY": "top + iconSize + (small ? 0 : 4) + titleSize * 1.02",
+          "wordY": "titleY + titleSize * 0.28 + 4 + wordSize",
+          "run": "smooth(sent ? 1 : 0, 0.12)"
+        },
+        "textBoxes": [
+          {"id": "word", "name": "Title bar", "hint": "The words in the frame's title bar; the big words follow them unless Button text gives their own.", "title": true, "value": "slot.word", "edit": {"text": true}},
+          {"id": "title", "name": "Button text", "hint": "The big words in the frame.", "value": "box.word", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "rect",
+            "x": 0.5,
+            "y": 0.5,
+            "w": "W - 1",
+            "h": "H - 1",
+            "rx": "radius",
+            "fill": "'panel-2'",
+            "stroke": "'line'",
+            "strokeWidth": 1
+          },
+          {
+            "type": "rect",
+            "x": 0.5,
+            "y": 0.5,
+            "w": "W - 1",
+            "h": "H - 1",
+            "rx": "radius",
+            "fill": "'none'",
+            "stroke": "'lamp-on'",
+            "strokeWidth": 1,
+            "filter": "'glow'",
+            "opacity": "sent ? 1 : 0.45"
+          },
+          {
+            "type": "group",
+            "show": "not small",
+            "layers": [
+              {
+                "type": "line",
+                "x1": 1,
+                "y1": "barH",
+                "x2": "W - 1",
+                "y2": "barH",
+                "stroke": "'line'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "line",
+                "x1": 1,
+                "y1": "barH",
+                "x2": "W - 1",
+                "y2": "barH",
+                "stroke": "'lamp-on'",
+                "strokeWidth": 1,
+                "opacity": 0.25
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "x": 9,
+                "y": "2 + fsLabel * 0.85",
+                "size": "fsLabel",
+                "fill": "'fg'",
+                "text": "titlePre + box.word",
+                "fit": {
+                  "width": "W - 50"
+                }
+              },
+              {
+                "type": "rect",
+                "x": "W - 31",
+                "y": "barH / 2 - 4",
+                "w": 8,
+                "h": 8,
+                "fill": "'none'",
+                "stroke": "'dim'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "line",
+                "x1": "W - 17",
+                "y1": "barH / 2 - 4",
+                "x2": "W - 9",
+                "y2": "barH / 2 + 4",
+                "stroke": "'dim'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "line",
+                "x1": "W - 17",
+                "y1": "barH / 2 + 4",
+                "x2": "W - 9",
+                "y2": "barH / 2 - 4",
+                "stroke": "'dim'",
+                "strokeWidth": 1
+              }
+            ]
+          },
+          {
+            "type": "rect",
+            "x": "inX",
+            "y": "inY",
+            "w": "inW",
+            "h": "inH",
+            "rx": "radius",
+            "fill": "'well'",
+            "stroke": "'line'",
+            "strokeWidth": 1
+          },
+          {
+            "type": "rect",
+            "x": "inX",
+            "y": "inY",
+            "w": "inW",
+            "h": "inH",
+            "rx": "radius",
+            "fill": "'none'",
+            "stroke": "'lamp-on'",
+            "strokeWidth": 1,
+            "opacity": 0.35
+          },
+          {
+            "type": "icon",
+            "show": "not small",
+            "name": "atc",
+            "tone": "'info'",
+            "x": "W / 2 - iconSize / 2",
+            "y": "top",
+            "size": "iconSize"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "titleY",
+            "size": "titleSize",
+            "fill": "small and sent ? 'lamp-on' : 'fg'",
+            "text": "title",
+            "fit": {
+              "width": "inW - 8"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "show": "not small",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "wordY",
+            "size": "wordSize",
+            "fill": "sent ? 'lamp-on' : 'dim'",
+            "text": "titlePre + word"
+          },
+          {
+            "type": "rect",
+            "show": "run > 0.01",
+            "x": "inX + inW / 2 - inW * 0.4 * run",
+            "y": "inY + inH - 4",
+            "w": "inW * 0.8 * run",
+            "h": 2,
+            "fill": "'lamp-on'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 1500,
+              "refused": 2200
+            },
+            "tip": "Requests landing or launch from ATC"
+          }
+        ]
+      },
+      "atc-teal": {
+        "name": "ATC request, teal key",
+        "tip": "The ATC request as the standard key: lit teal for a moment once the game took the request. The game does not report the answer.",
+        "fits": [
+          "action"
+        ],
+        "needs": {
+          "actions": [
+            "v_atc_request",
+            "v_atc_loading_area_request",
+            "v_toggle_docking_request"
+          ]
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "sent": "step == 'sent'",
+          "small": "H < 110 or W < 110",
+          "word": "sent ? 'REQUEST SENT' : 'REQUEST'"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Button text", "hint": "The words on the key.", "title": true, "value": "slot.word", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "sub": "small ? '' : word",
+            "meaning": "sent ? 'on' : 'off'",
+            "icon": "atc"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 1500,
+              "refused": 2200
+            },
+            "tip": "Requests landing or launch from ATC"
+          }
+        ]
+      },
+      "atc-line": {
+        "name": "ATC request, line art",
+        "tip": "The ATC request as thin line art of a tower: its waves pulse once the game took the request. The game does not report the answer.",
+        "fits": [
+          "action"
+        ],
+        "needs": {
+          "actions": [
+            "v_atc_request",
+            "v_atc_loading_area_request",
+            "v_toggle_docking_request"
+          ]
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "sent": "step == 'sent'",
+          "small": "H < 110 or W < 110",
+          "word": "sent ? 'REQUEST SENT' : 'REQUEST'",
+          "artH": "small ? 0 : round(H * 0.58)",
+          "s": "artH / 100",
+          "chars": "textw(title, 1) / (mono ? 0.6 : 0.5)",
+          "titleSize": "min((small ? 0.46 : 0.18) * H, 1.5 * W / max(3, chars))",
+          "wordSize": "small ? 0 : min(0.09 * H, 1.5 * W / 24)",
+          "stackH": "artH + (small ? 0 : 2) + titleSize * 1.33 + (small ? 0 : 2 + wordSize * 1.3)",
+          "top": "(H - stackH) / 2",
+          "titleY": "top + artH + (small ? 0 : 2) + titleSize * 1.05",
+          "wordY": "titleY + titleSize * 0.28 + 2 + wordSize * 1.0",
+          "wave": "phase(2)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Button text", "hint": "The big words on the request.", "title": true, "value": "slot.word", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "group",
+            "show": "not small",
+            "x": "(W - artH) / 2",
+            "y": "top",
+            "scale": "s",
+            "layers": [
+              {
+                "type": "path",
+                "d": "M20 94H80M43 94 44.5 56M57 94 55.5 56M31 56H69L63 40H37ZM40 48H60M50 40V24",
+                "fill": "'none'",
+                "stroke": "'fg'",
+                "strokeWidth": "1.5 / s",
+                "ends": "'theme'"
+              },
+              {
+                "type": "circle",
+                "cx": 50,
+                "cy": 21,
+                "r": 2.5,
+                "fill": "'lamp-on'"
+              },
+              {
+                "type": "path",
+                "d": "M41 14a12 12 0 0 0 0 14M59 14a12 12 0 0 1 0 14",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "1.5 / s",
+                "ends": "'theme'",
+                "opacity": "sent ? 0.675 + 0.325 * cos(wave * 360) : 0.35"
+              },
+              {
+                "type": "path",
+                "d": "M34 8a21 21 0 0 0 0 26M66 8a21 21 0 0 1 0 26",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "1.5 / s",
+                "ends": "'theme'",
+                "opacity": "sent ? 0.675 + 0.325 * cos((wave - 0.24) * 360) : 0.35"
+              },
+              {
+                "type": "path",
+                "d": "M27 3a30 30 0 0 0 0 36M73 3a30 30 0 0 1 0 36",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "1.5 / s",
+                "ends": "'theme'",
+                "opacity": "sent ? 0.675 + 0.325 * cos((wave - 0.48) * 360) : 0.35"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "titleY",
+            "size": "titleSize",
+            "fill": "small and sent ? 'lamp-on' : 'fg'",
+            "text": "title",
+            "fit": {
+              "width": "W - 12"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "show": "not small",
+            "anchor": "'middle'",
+            "x": "W / 2",
+            "y": "wordY",
+            "size": "wordSize",
+            "fill": "sent ? 'lamp-on' : 'dim'",
+            "text": "titlePre + word"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 1500,
+              "refused": 2200
+            },
+            "tip": "Requests landing or launch from ATC"
+          }
+        ]
+      }
+    }
+  }
+}

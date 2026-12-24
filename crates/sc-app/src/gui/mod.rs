@@ -31,11 +31,12 @@ use sc_app::brand::{self, DISPLAY_NAME, Rgba};
 use sc_app::bridge::{self, Host, Sender};
 use sc_app::client::{self, Outgoing, Shared};
 use sc_app::displays::Display;
-use sc_app::instance::{self, Launch};
+use sc_app::instance::{self, Ask, Launch, Other};
 use sc_app::model::{DashState, Tab};
 use sc_app::recorder::{self, DEFAULT_CAP, Recorder, StopReason, Summary};
 use sc_app::settings::AppSettings;
 use sc_service::Service;
+use sc_service::build_info::Build;
 use sc_service::paths::{self, Env};
 use sc_service::relay::{Mode, Status as RelayStatus};
 
@@ -64,6 +65,8 @@ pub enum UserEvent {
     },
     Menu(MenuId),
     Show,
+    /// Another build is taking this one's place.
+    Quit,
     RecordingStarted(std::io::Result<Recorder>),
     /// The recorder stopped by itself (the cap, a failed write).
     RecordingEnded(Summary),
@@ -109,6 +112,92 @@ fn init_logging(dir: &std::path::Path) {
     }
 }
 
+/// The main window's title: the app's name alone, in every build; Settings > This build names
+/// the build.
+fn main_title() -> String {
+    TITLE.to_owned()
+}
+
+/// Another build holds the lock: asks whether to close it and start this one. The guard when
+/// this one takes over, else how this launch exits (the running one was shown, or could not be
+/// replaced, which has been said).
+fn replace_or_show(other: Other, ours: &str) -> Result<instance::Guard, ExitCode> {
+    let running = match &other.build {
+        Some(b) => format!("Hardpoint {b} is running in the tray."),
+        None => "An older Hardpoint is running in the tray.".to_owned(),
+    };
+    let ended = if other.build.is_some() {
+        "\n\nIt is asked to close; a recording it is making stops there."
+    } else {
+        "\n\nAn older build cannot be asked to close, so it is ended; a recording it is making stops there."
+    };
+    let answer = rfd::MessageDialog::new()
+        .set_title(TITLE)
+        .set_description(format!(
+            "{running}\n\nYou started Hardpoint {ours}.\n\nClose the running one and start this one? No shows the running one instead.{ended}"
+        ))
+        .set_level(rfd::MessageLevel::Warning)
+        .set_buttons(rfd::MessageButtons::YesNo)
+        .show();
+    if answer != rfd::MessageDialogResult::Yes {
+        if let Err(e) = other.show() {
+            tracing::warn!("could not show the running Hardpoint: {e}");
+        }
+        return Err(ExitCode::SUCCESS);
+    }
+    other
+        .replace(end_process_on_port)
+        .map_err(|e| fail(&format!("Hardpoint could not take over: {e}")))
+}
+
+/// Ends the process that listens on the instance port of a build too old to be asked to quit.
+fn end_process_on_port(port: u16) -> std::io::Result<()> {
+    use std::os::windows::process::CommandExt;
+    // No console window flashes up for these tools.
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    // By full path, so no netstat or taskkill beside the app or on PATH is run instead.
+    let system =
+        PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into()))
+            .join("System32");
+    let out = std::process::Command::new(system.join("NETSTAT.EXE"))
+        .args(["-ano", "-p", "TCP"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()?;
+    let pid = instance::listening_pid(&String::from_utf8_lossy(&out.stdout), port)
+        .filter(|&pid| pid != std::process::id())
+        .ok_or_else(|| std::io::Error::other("the running Hardpoint was not found"))?;
+    // The port may now belong to another program; end only a Hardpoint. It is known by the
+    // product name in its version resource (0.2 builds carry it too), since the exe may be renamed.
+    let query = format!(
+        "$p = Get-Process -Id {pid} -ErrorAction Stop; \
+         $p.MainModule.FileVersionInfo.ProductName + '|' + $p.MainModule.ModuleName"
+    );
+    let out = std::process::Command::new(system.join(r"WindowsPowerShell\v1.0\powershell.exe"))
+        .args(["-NoProfile", "-NonInteractive", "-Command", &query])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()?;
+    match instance::product_of(&String::from_utf8_lossy(&out.stdout)) {
+        Some((product, _)) if instance::is_hardpoint_product(&product) => {}
+        Some((_, image)) => {
+            return Err(std::io::Error::other(format!(
+                "the program on Hardpoint's port is {image}, not Hardpoint, so it was left running"
+            )));
+        }
+        None => return Err(std::io::Error::other("the running Hardpoint was not found")),
+    }
+    let status = std::process::Command::new(system.join("taskkill.exe"))
+        .args(["/PID", &pid.to_string(), "/F"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(std::io::Error::other(format!(
+            "taskkill ended with {status}"
+        )))
+    }
+}
+
 fn fail(text: &str) -> ExitCode {
     tracing::error!("{text}");
     rfd::MessageDialog::new()
@@ -138,9 +227,15 @@ pub fn run(args: Args) -> ExitCode {
     init_logging(&settings);
     tracing::info!("{DISPLAY_NAME} {} starting", env!("CARGO_PKG_VERSION"));
     paths::log_migration(&env, &migration);
-    let guard = match instance::launch(&settings) {
+    let ours = Build::current().label();
+    tracing::info!("build {ours}");
+    let guard = match instance::launch(&settings, &ours) {
         Ok(Launch::First(guard)) => guard,
         Ok(Launch::Second) => return ExitCode::SUCCESS,
+        Ok(Launch::Other(other)) => match replace_or_show(other, &ours) {
+            Ok(guard) => guard,
+            Err(code) => return code,
+        },
         Err(e) => return fail(&e.to_string()),
     };
     let runtime = match tokio::runtime::Runtime::new() {
@@ -187,8 +282,11 @@ pub fn run(args: Args) -> ExitCode {
 
     {
         let proxy = proxy.clone();
-        guard.serve(move || {
-            let _ = proxy.send_event(UserEvent::Show);
+        guard.serve(move |ask| {
+            let _ = proxy.send_event(match ask {
+                Ask::Show => UserEvent::Show,
+                Ask::Quit => UserEvent::Quit,
+            });
         });
     }
     {
@@ -263,6 +361,7 @@ pub fn run(args: Args) -> ExitCode {
         menus,
         bar: None,
         relay_status: None,
+        last_saved: None,
     };
     if let Err(e) = app.open_main(&event_loop, !relaying) {
         app.splash = None;
@@ -319,6 +418,7 @@ const STOP_RECORDING: &str = "Stop recording";
 #[derive(Clone)]
 struct Menus {
     open: MenuId,
+    open_no_files: MenuId,
     restore: MenuId,
     /// Its text says whether a click starts or stops.
     record: MenuItem,
@@ -332,6 +432,7 @@ struct Menus {
 
 fn build_tray(proxy: &EventLoopProxy<UserEvent>) -> Result<(TrayIcon, Menus), String> {
     let open = MenuItem::new("Open dashboard", true, None);
+    let open_no_files = MenuItem::new("Open dashboard without file widgets", true, None);
     let restore = MenuItem::new("Restore detached tabs", true, None);
     let record = MenuItem::new(RECORD, true, None);
     let recordings = MenuItem::new("Open recordings folder", true, None);
@@ -342,6 +443,7 @@ fn build_tray(proxy: &EventLoopProxy<UserEvent>) -> Result<(TrayIcon, Menus), St
     let menu = Menu::new();
     menu.append_items(&[
         &open,
+        &open_no_files,
         &restore,
         &PredefinedMenuItem::separator(),
         &record,
@@ -356,6 +458,7 @@ fn build_tray(proxy: &EventLoopProxy<UserEvent>) -> Result<(TrayIcon, Menus), St
     .map_err(|e| e.to_string())?;
     let menus = Menus {
         open: open.id().clone(),
+        open_no_files: open_no_files.id().clone(),
         restore: restore.id().clone(),
         record,
         recordings: recordings.id().clone(),
@@ -486,6 +589,8 @@ struct App {
     /// The relay bar, while the game PC is in relay mode.
     bar: Option<relay::Bar>,
     relay_status: Option<RelayStatus>,
+    /// The last file the page's Save as wrote, for its Open folder button.
+    last_saved: Option<PathBuf>,
 }
 
 impl App {
@@ -538,7 +643,7 @@ impl App {
         shown: bool,
     ) -> Result<(), String> {
         let window = WindowBuilder::new()
-            .with_title(TITLE)
+            .with_title(main_title())
             .with_inner_size(LogicalSize::new(1280.0, 860.0))
             .with_window_icon(window_icon())
             .with_taskbar_icon(taskbar_icon())
@@ -547,7 +652,10 @@ impl App {
             .build(target)
             .map_err(|e| e.to_string())?;
         let webview = if shown {
-            Some(self.main_webview(&window).map_err(|e| e.to_string())?)
+            Some(
+                self.main_webview(&window, false)
+                    .map_err(|e| e.to_string())?,
+            )
         } else {
             None
         };
@@ -556,10 +664,24 @@ impl App {
     }
 
     /// In relay mode the dashboard opens at its Relay settings.
-    fn main_webview(&mut self, window: &Window) -> wry::Result<WebView> {
-        let at = if self.in_relay_mode() { "#relay" } else { "" };
-        let url = format!("{}/dash{at}", bridge::origin(self.port));
+    fn main_webview(&mut self, window: &Window, no_files: bool) -> wry::Result<WebView> {
+        let url = bridge::dash_url(self.port, self.in_relay_mode(), no_files);
         self.webview(window, &url, Sender::Main, true)
+    }
+
+    /// The dashboard with every file widget off. Any webview already there is dropped and
+    /// rebuilt from the host side, so a page a widget file has frozen cannot hold it.
+    fn show_main_without_files(&mut self) {
+        let Some(mut main) = self.main.take() else {
+            return;
+        };
+        main.webview = None;
+        match self.main_webview(&main.window, true) {
+            Ok(webview) => main.webview = Some(webview),
+            Err(e) => tracing::error!("the dashboard could not load without file widgets: {e}"),
+        }
+        self.main = Some(main);
+        self.show_main();
     }
 
     fn show_main(&mut self) {
@@ -567,7 +689,7 @@ impl App {
             return;
         };
         if main.webview.is_none() {
-            match self.main_webview(&main.window) {
+            match self.main_webview(&main.window, false) {
                 Ok(webview) => main.webview = Some(webview),
                 Err(e) => tracing::error!("the dashboard could not load again: {e}"),
             }
@@ -725,8 +847,13 @@ impl App {
 
     fn open_recordings(&self) {
         let folder = recorder::folder(&self.settings);
-        let opened = std::fs::create_dir_all(&folder)
-            .and_then(|()| std::process::Command::new("explorer").arg(&folder).spawn());
+        // By full path, as in open_browser.
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+        let opened = std::fs::create_dir_all(&folder).and_then(|()| {
+            std::process::Command::new(PathBuf::from(root).join("explorer.exe"))
+                .arg(&folder)
+                .spawn()
+        });
         if let Err(e) = opened {
             tracing::warn!("cannot open {}: {e}", folder.display());
         }
@@ -753,6 +880,7 @@ impl App {
         if self.main.as_ref().is_some_and(|v| v.window.id() == id) {
             // The app keeps running in the tray; Quit is there.
             self.hide_main();
+            self.tray_notice_once();
             return;
         }
         let tab = self
@@ -763,6 +891,28 @@ impl App {
         if let Some(tab) = tab {
             self.close_kiosk(&tab);
         }
+    }
+
+    /// Says once, the first time the window is closed, that the app is still running and how to
+    /// quit it.
+    fn tray_notice_once(&self) {
+        if AppSettings::load(&self.settings).tray_notice_shown {
+            return;
+        }
+        if let Err(e) = AppSettings::mark_tray_notice_shown(&self.settings) {
+            tracing::warn!("cannot record the tray note: {e}");
+        }
+        // On its own thread, so the event loop (and the Stream Deck) keeps going while it is open.
+        std::thread::spawn(|| {
+            rfd::MessageDialog::new()
+                .set_title(TITLE)
+                .set_description(
+                    "Hardpoint is still running in the tray, by the clock, so the Stream Deck, detached tabs and recording keep working.\n\nTo open the dashboard again, click the Hardpoint icon there. To quit, right-click it and choose Quit.",
+                )
+                .set_level(rfd::MessageLevel::Info)
+                .set_buttons(rfd::MessageButtons::Ok)
+                .show();
+        });
     }
 
     fn close_kiosk(&mut self, tab: &str) {
@@ -792,6 +942,7 @@ impl App {
                 self.eval(&Sender::Tab(tab), &bridge::event_script(&event));
             }
             UserEvent::Show => self.show_main(),
+            UserEvent::Quit => return true,
             UserEvent::MainReady => {
                 if let Some(s) = &mut self.splash {
                     s.dashboard_ready();
@@ -808,6 +959,8 @@ impl App {
                 };
                 if id == menus.open {
                     self.show_main();
+                } else if id == menus.open_no_files {
+                    self.show_main_without_files();
                 } else if id == menus.restore {
                     self.restore(target);
                 } else if id == *menus.record.id() {
@@ -1051,5 +1204,39 @@ impl Host for Ctx<'_> {
             .spawn()
             .map(drop)
             .map_err(|e| format!("Could not open the browser: {e}"))
+    }
+
+    fn save_file(&mut self, name: &str, text: &str) -> Result<Option<String>, String> {
+        let mut dialog = rfd::FileDialog::new()
+            .set_title("Export dashboard")
+            .set_file_name(name)
+            .add_filter("Hardpoint dashboard", &["json"]);
+        if let Some(main) = &self.app.main {
+            dialog = dialog.set_parent(&main.window);
+        }
+        let Some(path) = dialog.save_file() else {
+            return Ok(None);
+        };
+        std::fs::write(&path, text)
+            .map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+        let shown = path.display().to_string();
+        self.app.last_saved = Some(path);
+        Ok(Some(shown))
+    }
+
+    fn reveal_saved(&mut self) -> Result<(), String> {
+        use std::os::windows::process::CommandExt;
+        let path = self
+            .app
+            .last_saved
+            .as_ref()
+            .ok_or("Nothing has been exported yet")?;
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+        // Explorer reads `/select,"path"` as one argument; a Windows path holds no quote.
+        std::process::Command::new(PathBuf::from(root).join("explorer.exe"))
+            .raw_arg(format!("/select,\"{}\"", path.display()))
+            .spawn()
+            .map(drop)
+            .map_err(|e| format!("Could not open the folder: {e}"))
     }
 }

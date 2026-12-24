@@ -1,0 +1,308 @@
+# inSeat, as the conversion gives it: true means it works and shows only in a ship's seat.
+# kind	id	inSeat	category
+action	emote_agree	false	Actions: Emotes
+action	emote_angry	false	Actions: Emotes
+action	emote_atease	false	Actions: Emotes
+action	emote_attention	false	Actions: Emotes
+action	emote_blah	false	Actions: Emotes
+action	emote_bored	false	Actions: Emotes
+action	emote_bow	false	Actions: Emotes
+action	emote_burp	false	Actions: Emotes
+action	emote_cheer	false	Actions: Emotes
+action	emote_chicken	false	Actions: Emotes
+action	emote_clap	false	Actions: Emotes
+action	emote_come	false	Actions: Emotes
+action	emote_cry	false	Actions: Emotes
+action	emote_dance	false	Actions: Emotes
+action	emote_disagree	false	Actions: Emotes
+action	emote_failure	false	Actions: Emotes
+action	emote_flex	false	Actions: Emotes
+action	emote_flirt	false	Actions: Emotes
+action	emote_gasp	false	Actions: Emotes
+action	emote_gloat	false	Actions: Emotes
+action	emote_greet	false	Actions: Emotes
+action	emote_laugh	false	Actions: Emotes
+action	emote_launch	false	Actions: Emotes
+action	emote_point	false	Actions: Emotes
+action	emote_rude	false	Actions: Emotes
+action	emote_salute	false	Actions: Emotes
+action	emote_sit	false	Actions: Emotes
+action	emote_sleep	false	Actions: Emotes
+action	emote_smell	false	Actions: Emotes
+action	emote_taunt	false	Actions: Emotes
+action	emote_threaten	false	Actions: Emotes
+action	emote_wait	false	Actions: Emotes
+action	emote_wave	false	Actions: Emotes
+action	emote_whistle	false	Actions: Emotes
+action	foip_cyclechannel	false	Actions: Head tracking
+action	foip_viewownplayer	false	Actions: Head tracking
+action	headtrack_enabled	false	Actions: Head tracking
+action	headtrack_recenter_device	false	Actions: Head tracking
+action	hmd_recenter	false	Actions: Head tracking
+action	hmd_theater_mode_toggle	false	Actions: Head tracking
+action	hmd_toggle	false	Actions: Head tracking
+action	mobiglas	false	Actions: On foot
+action	pc_pit_inventory	false	Actions: Interaction
+action	toggleEquipHelmet	false	Actions: On foot
+action	toggle_flashlight	false	Actions: On foot
+action	tractor_beam_vehicle_decrease_distance	true	Actions: Salvage
+action	tractor_beam_vehicle_increase_distance	true	Actions: Salvage
+action	v_atc_loading_area_request	true	Actions: Flight
+action	v_atc_request	true	Actions: Flight
+action	v_close_all_doors	true	Actions: Seat
+action	v_dec_scan_focus_level	true	Actions: Scanning
+action	v_deploy_landing_system	true	Actions: Flight
+action	v_eject	true	Actions: Seat
+action	v_emergency_exit	true	Actions: Seat
+action	v_enter_remote_turret_1	true	Actions: Seat
+action	v_enter_remote_turret_2	true	Actions: Seat
+action	v_enter_remote_turret_3	true	Actions: Seat
+action	v_flight_advanced_hud_off	true	Actions: Flight
+action	v_flight_advanced_hud_on	true	Actions: Flight
+action	v_flight_advanced_hud_toggle	true	Actions: Flight
+action	v_flightready	true	Actions: Ship
+action	v_ifcs_command_off	true	Actions: Flight
+action	v_ifcs_command_on	true	Actions: Flight
+action	v_ifcs_command_toggle	true	Actions: Flight
+action	v_ifcs_core_off	true	Actions: Flight
+action	v_ifcs_core_on	true	Actions: Flight
+action	v_ifcs_core_toggle	true	Actions: Flight
+action	v_ifcs_gravity_compensation_off	true	Actions: Flight
+action	v_ifcs_gravity_compensation_on	true	Actions: Flight
+action	v_ifcs_gravity_compensation_toggle	true	Actions: Flight
+action	v_ifcs_gsafe_off	true	Actions: Flight
+action	v_ifcs_gsafe_on	true	Actions: Flight
+action	v_ifcs_proximity_assist_off	true	Actions: Flight
+action	v_ifcs_proximity_assist_on	true	Actions: Flight
+action	v_ifcs_proximity_assist_toggle	true	Actions: Flight
+action	v_ifcs_reset_gmeter_max	true	Actions: Flight
+action	v_ifcs_speed_limiter_down	true	Actions: Flight
+action	v_ifcs_speed_limiter_off	true	Actions: Flight
+action	v_ifcs_speed_limiter_on	true	Actions: Flight
+action	v_ifcs_speed_limiter_toggle	true	Actions: Flight
+action	v_ifcs_speed_limiter_up	true	Actions: Flight
+action	v_ifcs_stability_off	true	Actions: Flight
+action	v_ifcs_stability_on	true	Actions: Flight
+action	v_ifcs_stability_toggle	true	Actions: Flight
+action	v_ifcs_throttle_set_normal	true	Actions: Flight
+action	v_ifcs_throttle_set_sticky	true	Actions: Flight
+action	v_ifcs_throttle_swap_mode	true	Actions: Flight
+action	v_ifcs_toggle_esp	true	Actions: Flight
+action	v_ifcs_toggle_gforce_safety	true	Actions: Flight
+action	v_ifcs_vector_decoupling_off	true	Actions: Flight
+action	v_ifcs_vector_decoupling_on	true	Actions: Flight
+action	v_ifcs_vector_decoupling_toggle	true	Actions: Flight
+action	v_ifcs_wind_compensation_off	true	Actions: Flight
+action	v_ifcs_wind_compensation_on	true	Actions: Flight
+action	v_ifcs_wind_compensation_toggle	true	Actions: Flight
+action	v_inc_scan_focus_level	true	Actions: Scanning
+action	v_invoke_ping	true	Actions: Radar
+action	v_jettison_volatile_cargo	true	Actions: Mining
+action	v_light_amplification_off	true	Actions: Seat
+action	v_light_amplification_on	true	Actions: Seat
+action	v_light_amplification_toggle	true	Actions: Seat
+action	v_lights	true	Actions: Lights
+action	v_lights_off	true	Actions: Lights
+action	v_lights_on	true	Actions: Lights
+action	v_lock_all_doors	true	Actions: Seat
+action	v_lock_all_ports	true	Actions: Seat
+action	v_master_mode_cycle	true	Actions: Flight
+action	v_master_mode_set_nav	true	Actions: Flight
+action	v_master_mode_set_scm	true	Actions: Flight
+action	v_mining_use_consumable1	true	Actions: Mining
+action	v_mining_use_consumable2	true	Actions: Mining
+action	v_mining_use_consumable3	true	Actions: Mining
+action	v_mining_use_permanent_modifier	true	Actions: Mining
+action	v_open_all_doors	true	Actions: Seat
+action	v_operator_mode_cycle_back	true	Actions: Seat
+action	v_operator_mode_cycle_forward	true	Actions: Seat
+action	v_power_set_off	true	Actions: Power
+action	v_power_set_on	true	Actions: Power
+action	v_power_set_shields_off	true	Actions: Power
+action	v_power_set_shields_on	true	Actions: Power
+action	v_power_set_thrusters_off	true	Actions: Power
+action	v_power_set_thrusters_on	true	Actions: Power
+action	v_power_set_weapons_off	true	Actions: Power
+action	v_power_set_weapons_on	true	Actions: Power
+action	v_power_toggle	true	Actions: Power
+action	v_power_toggle_shields	true	Actions: Power
+action	v_power_toggle_thrusters	true	Actions: Power
+action	v_power_toggle_weapons	true	Actions: Power
+action	v_retract_landing_system	true	Actions: Flight
+action	v_salvage_cycle_modifiers_focused	true	Actions: Salvage
+action	v_salvage_cycle_modifiers_left	true	Actions: Salvage
+action	v_salvage_cycle_modifiers_right	true	Actions: Salvage
+action	v_salvage_cycle_modifiers_structural	true	Actions: Salvage
+action	v_salvage_decrease_beam_spacing	true	Actions: Salvage
+action	v_salvage_focus_all_heads	true	Actions: Salvage
+action	v_salvage_focus_disintegrate	true	Actions: Salvage
+action	v_salvage_focus_fracture	true	Actions: Salvage
+action	v_salvage_focus_left	true	Actions: Salvage
+action	v_salvage_focus_right	true	Actions: Salvage
+action	v_salvage_increase_beam_spacing	true	Actions: Salvage
+action	v_salvage_reset_gimbal	true	Actions: Salvage
+action	v_salvage_toggle_beam_spacing_axis	true	Actions: Salvage
+action	v_salvage_toggle_gimbal_mode	true	Actions: Salvage
+action	v_scanning_trigger_scan	true	Actions: Scanning
+action	v_self_destruct	true	Actions: Ship
+action	v_set_flight_mode	true	Actions: Seat
+action	v_set_guns_mode	true	Actions: Seat
+action	v_set_mining_mode	true	Actions: Seat
+action	v_set_quantum_mode	true	Actions: Seat
+action	v_set_refuel_mode	true	Actions: Seat
+action	v_set_salvage_mode	true	Actions: Seat
+action	v_set_scan_mode	true	Actions: Seat
+action	v_starmap	false	Actions: On foot
+action	v_target_hail	true	Actions: Hailing
+action	v_toggle_all_doorlocks	true	Actions: Seat
+action	v_toggle_all_doors	true	Actions: Seat
+action	v_toggle_all_portlocks	true	Actions: Seat
+action	v_toggle_docking_request	true	Actions: Docking
+action	v_toggle_landing_system	true	Actions: Flight
+action	v_toggle_mining_laser_type	true	Actions: Mining
+action	v_toggle_qdrive_engagement	true	Actions: Quantum
+action	v_transform_cycle	true	Actions: Flight
+action	v_transform_deploy	true	Actions: Flight
+action	v_transform_retract	true	Actions: Flight
+action	v_unlock_all_doors	true	Actions: Seat
+action	v_unlock_all_ports	true	Actions: Seat
+action	v_vtol_off	true	Actions: Flight
+action	v_vtol_on	true	Actions: Flight
+action	v_vtol_toggle	true	Actions: Flight
+action	v_weapon_gimbals_state_set_locked	true	Actions: Weapons
+action	v_weapon_gimbals_state_set_unlocked	true	Actions: Weapons
+action	v_weapon_gimbals_state_toggle	true	Actions: Weapons
+action	v_weapon_pip_combination_type_set_combined_weapon_group	true	Actions: Weapons
+action	v_weapon_pip_combination_type_set_single	true	Actions: Weapons
+action	v_weapon_pip_combination_type_toggle	true	Actions: Weapons
+action	v_weapon_pip_fade_off	true	Actions: Weapons
+action	v_weapon_pip_fade_on	true	Actions: Weapons
+action	v_weapon_pip_fade_toggle	true	Actions: Weapons
+action	v_weapon_pip_prec_line_off	true	Actions: Weapons
+action	v_weapon_pip_prec_line_on	true	Actions: Weapons
+action	v_weapon_pip_prec_line_toggle	true	Actions: Weapons
+action	v_weapon_pip_set_lag	true	Actions: Weapons
+action	v_weapon_pip_set_lead	true	Actions: Weapons
+action	v_weapon_pip_toggle_lead_lag	true	Actions: Weapons
+action	v_weapon_staggered_fire_off	true	Actions: Weapons
+action	v_weapon_staggered_fire_on	true	Actions: Weapons
+action	v_weapon_staggered_fire_toggle	true	Actions: Weapons
+action	v_weapon_ui_scale_off	true	Actions: Weapons
+action	v_weapon_ui_scale_on	true	Actions: Weapons
+action	v_weapon_ui_scale_toggle	true	Actions: Weapons
+action	visor_wipe	false	Actions: On foot
+number	actor.body_temperature	false	Actor
+flag	actor.breathable	false	Actor
+state	actor.crew_role	false	Actor
+number	actor.crime_stat	false	Actor
+number	actor.external_temperature	false	Actor
+number	actor.gravity	false	Actor
+number	actor.health	false	Actor
+number	actor.heart_rate	false	Actor
+number	actor.hunger	false	Actor
+number	actor.intoxication	false	Actor
+state	actor.locomotion	false	Actor
+state	actor.operator_mode	true	Actor
+number	actor.oxygen	false	Actor
+number	actor.pressure	false	Actor
+number	actor.radiation	false	Actor
+text	actor.seat	false	Actor
+number	actor.thirst	false	Actor
+state	caution.cool	true	Ship
+state	caution.hit	true	Ship
+state	caution.misl	true	Ship
+state	caution.prox	true	Ship
+state	caution.pwr	true	Ship
+state	caution.qdrv	true	Ship
+state	caution.radr	true	Ship
+state	caution.shld	true	Ship
+state	caution.thr	true	Ship
+state	caution.wpn	true	Ship
+text	contract.ends_in	false	Session
+text	contract.giver	false	Session
+text	contract.objective	false	Session
+text	contract.progress	false	Session
+text	contract.title	false	Session
+list	countermeasures	true	Lists
+switch	coupled	true	Ship
+switch	decoupled	true	Ship
+switch	door_locks	true	Ship
+switch	esp	true	Ship
+flag	flight.boost_disables_gsafe	true	Flight
+switch	flight.cruise	true	Flight
+switch	flight.gravity_compensation	true	Flight
+switch	flight.speed_limiter	true	Flight
+number	game.fps	false	Session
+flag	game.menu	false	Session
+text	game.mode	false	Session
+number	game.ping	false	Session
+number	game.server_fps	false	Session
+state	game.state	false	Session
+switch	gear	true	Ship
+switch	gsafe	true	Ship
+flag	hud.advanced_labels	true	Flight
+flag	hud.advanced_nav	true	Flight
+flag	hud.advanced_scm	true	Flight
+switch	light_amp	true	Ship
+switch	lights	true	Ship
+flag	location.armistice	false	Location
+text	location.jurisdiction	false	Location
+text	location.path	false	Location
+text	location.place	false	Location
+mode	master_mode	true	Ship
+mode	operator_mode	true	Ship
+flag	power.coolers	true	Power
+flag	power.engines	true	Power
+flag	power.gravity_generators	true	Power
+flag	power.life_support	true	Power
+flag	power.powerplants	true	Power
+flag	power.sensors	true	Power
+flag	power.shield_emitters	true	Power
+flag	power.shield_generators	true	Power
+switch	power.shields	true	Power
+switch	power.thrusters	true	Power
+switch	power.weapons	true	Power
+switch	proximity	true	Ship
+number	quantum.calibration	true	Flight
+text	quantum.destination	true	Flight
+text	quantum.distance	true	Flight
+number	quantum.eta	true	Flight
+number	quantum.spool	true	Flight
+state	quantum.state	true	Flight
+list	shields.faces	true	Lists
+number	ship.altitude	true	Ship
+number	ship.atmospheric_density	true	Ship
+flag	ship.boost_critical	true	Ship
+flag	ship.boost_engaged	true	Ship
+number	ship.boost_output	true	Ship
+number	ship.boost_reserves	true	Ship
+text	ship.class_name	true	Ship
+switch	ship.doors	true	Ship
+number	ship.g_force	true	Ship
+number	ship.g_force_max	true	Ship
+state	ship.gear	true	Ship
+number	ship.heading	true	Ship
+number	ship.hull	true	Ship
+number	ship.hydrogen_fuel	true	Ship
+flag	ship.landed	true	Ship
+text	ship.manufacturer	true	Ship
+state	ship.master_mode	true	Ship
+flag	ship.master_mode_spooled	true	Ship
+text	ship.model	true	Ship
+text	ship.name	true	Ship
+number	ship.quantum_fuel	true	Ship
+number	ship.radar_altitude	true	Ship
+number	ship.shields	true	Ship
+number	ship.speed	true	Ship
+number	ship.vertical_speed	true	Ship
+switch	transform	true	Ship
+switch	vtol	true	Ship
+list	weapons	true	Lists
+switch	weapons.gimbals_locked	false	Weapons
+switch	weapons.magnified_ui	false	Weapons
+switch	weapons.precision_lines	false	Weapons
+text	weapons.preset	false	Weapons
+switch	weapons.staggered_fire	false	Weapons
+switch	weapons.use_fading_pips	false	Weapons
+switch	weapons.use_lag_pips	false	Weapons
+flag	weapons.use_single_pips	false	Weapons

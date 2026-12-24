@@ -49,9 +49,11 @@ async fn viewer(dir: &std::path::Path) -> Service {
     Service::start(ServiceOptions {
         port: 0,
         settings_dir: Some(dir.to_owned()),
+        shipped_dir: None,
         bus_file: dir.join("bus.json"),
         game: Some(Arc::new(game) as Arc<dyn GameApi>),
         engine: EngineOptions::default(),
+        game_address: None,
         fleet_connector: None,
         relay: sc_service::relay::RelayOptions::default(),
     })
@@ -179,7 +181,7 @@ async fn members_join_are_seen_by_the_admiral_and_rejoin_by_key_after_a_restart(
     handles.sort();
     assert_eq!(
         handles,
-        ["Demo Kestrel", "Demo Rook", "Demo Vega", "Demo Wren"]
+        ["Demo Kestrel", "Demo Lark", "Demo Rook", "Demo Wren"]
     );
     let card = &model.members.iter().find(|m| !m.me).unwrap().card;
     // Demo members share detail too; it is sent only while a viewer asks for it.

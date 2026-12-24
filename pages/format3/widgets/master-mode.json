@@ -1,0 +1,77 @@
+{
+ "format": 3,
+ "widgets": {
+  "master_mode": {
+   "name": "NAV / SCM",
+   "category": "Flight",
+   "tip": "Master mode, NAV or SCM, as the game reports it.",
+   "data": "master_mode",
+   "theme": "default",
+   "types": {
+    "switch": {
+     "type": "selector"
+    },
+    "rocker": {
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "name": "Rocker, two way, vertical"
+    },
+    "rocker-3": {
+     "size": [
+      3,
+      2
+     ],
+     "name": "Rocker, three way",
+     "states": {
+      "left": {
+       "action": {
+        "set": "nav"
+       }
+      },
+      "centre": {
+       "action": null
+      },
+      "right": {
+       "action": {
+        "set": "scm"
+       }
+      }
+     }
+    },
+    "rocker-3-vertical": {
+     "type": "rocker-3",
+     "size": [
+      2,
+      5
+     ],
+     "options": {
+      "orientation": "vertical"
+     },
+     "name": "Rocker, three way, vertical",
+     "states": {
+      "left": {
+       "action": {
+        "set": "nav"
+       }
+      },
+      "centre": {
+       "action": null
+      },
+      "right": {
+       "action": {
+        "set": "scm"
+       }
+      }
+     }
+    },
+    "key-tile": {},
+    "next-button": {},
+    "set-nav-button": {},
+    "set-scm-button": {},
+    "*": {}
+   },
+   "default": "switch"
+  }
+ }
+}

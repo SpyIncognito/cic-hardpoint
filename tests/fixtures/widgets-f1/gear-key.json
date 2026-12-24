@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "gear-key",
+  "version": "1.0.0",
+  "name": "Landing gear key",
+  "tip": "The landing gear as a key: DOWN or UP as the game reports it, DEPLOYING or RETRACTING while it moves. A press sets the other position.",
+  "size": { "w": 3, "h": 2 },
+  "binds": {
+    "pos": { "mode": "gear", "as": "position" },
+    "moving": { "mode": "gear", "as": "movingTo" }
+  },
+  "state": "known(pos) or known(moving) ? '' : 'nd'",
+  "let": {
+    "down": "known(pos) and pos == 'on'",
+    "word": "known(moving) ? (moving == 'on' ? 'DEPLOYING' : 'RETRACTING') : known(pos) ? (down ? 'DOWN' : 'UP') : ''",
+    "meaning": "known(moving) ? 'arm' : known(pos) ? (down ? 'on' : 'off') : missing"
+  },
+  "layers": [
+    {
+      "type": "key", "show": "not down", "press": "deploy",
+      "x": "pad", "y": "pad", "w": "W - 2 * pad", "h": "H - 2 * pad",
+      "label": "'GEAR'", "words": ["word"], "meaning": "meaning",
+      "icon": { "on": "gear-down", "off": "gear-up", "arm": "gear-moving", "nd": "gear" }
+    },
+    {
+      "type": "key", "show": "down", "press": "retract",
+      "x": "pad", "y": "pad", "w": "W - 2 * pad", "h": "H - 2 * pad",
+      "label": "'GEAR'", "words": ["word"], "meaning": "meaning",
+      "icon": { "on": "gear-down", "off": "gear-up", "arm": "gear-moving", "nd": "gear" }
+    }
+  ],
+  "press": [
+    {
+      "id": "deploy", "show": "not down", "x": 0, "y": 0, "w": "W", "h": "H",
+      "send": { "state": "gear", "position": "on" }, "until": "known(pos) and pos == 'on'", "wait": 10,
+      "tip": "Lower the gear"
+    },
+    {
+      "id": "retract", "show": "down", "x": 0, "y": 0, "w": "W", "h": "H",
+      "send": { "state": "gear", "position": "off" }, "until": "known(pos) and pos == 'off'", "wait": 10,
+      "tip": "Raise the gear"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # fleet-sim as a container: demo fleet members for testing a CIC relay. Not Hardpoint itself,
-# which ships as a Windows exe. This is the root Dockerfile because the lab deploy server builds
-# a repository's root Dockerfile only; tools/fleet-sim/Dockerfile links here.
+# which ships as a Windows exe. This is the root Dockerfile because the deploy tool it was made for
+# builds only a repository's root Dockerfile; tools/fleet-sim/Dockerfile links here.
 # Build from the repository root: docker build -t fleet-sim .
 #
 # Run: recordings (scrubbed .jsonl, read at start, never built in) mounted at /recordings, the

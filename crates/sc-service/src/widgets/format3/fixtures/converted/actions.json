@@ -1,0 +1,23 @@
+{
+ "format": 3,
+ "actions": {
+  "v_self_destruct": {
+   "inSeat": true,
+   "hold": false,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  }
+ },
+ "data": {
+  "ship.kills": {
+   "label": "Kills",
+   "short": "K",
+   "kind": "number",
+   "path": "vehicle.state.kills",
+   "inSeat": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  }
+ }
+}

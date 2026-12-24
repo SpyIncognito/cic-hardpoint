@@ -1,0 +1,29 @@
+{
+ "format": 3,
+ "rows": [
+  {
+   "widget": "*",
+   "look": "push-round",
+   "type": "push-round-sequence",
+   "for": "sequence"
+  },
+  {
+   "widget": "*",
+   "look": "push-square",
+   "type": "push-square-sequence",
+   "for": "sequence"
+  },
+  {
+   "widget": "*",
+   "look": "push-wide",
+   "type": "push-wide-sequence",
+   "for": "sequence"
+  },
+  {
+   "widget": "*",
+   "look": "sequence-key",
+   "type": "sequence-key",
+   "for": "sequence"
+  }
+ ]
+}

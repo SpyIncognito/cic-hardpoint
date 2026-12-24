@@ -1,0 +1,56 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "master_mode", "name": "NAV / SCM", "group": "Flight",
+    "tip": "Master mode, NAV or SCM, as the game reports it.",
+    "type": "mode", "data": { "state": "master_mode" },
+    "default": "switch",
+    "looks": {
+      "switch": { "use": "selector" },
+      "rocker": { "use": "rocker", "name": "Rocker, two way", "size": [2, 2], "press": "rocker-2" },
+      "rocker-vertical": {"use": "rocker", "name": "Rocker, two way, vertical", "size": [2, 4], "press": "rocker-2", "options": {"orientation": "vertical"}},
+      "rocker-3": { "use": "rocker", "name": "Rocker, three way", "size": [3, 2], "options": { "centre": "other modes" }, "press": "rocker-3",
+                    "fill": { "left": "v_master_mode_set_nav", "centre": null, "right": "v_master_mode_set_scm" } },
+      "rocker-3-vertical": {"use": "rocker", "name": "Rocker, three way, vertical", "size": [2, 5], "options": {"centre": "other modes", "orientation": "vertical"}, "press": "rocker-3", "fill": {"left": "v_master_mode_set_nav", "centre": null, "right": "v_master_mode_set_scm"}},
+      "key-tile": { "name": "Key tile, next mode", "size": [2, 2],
+                    "tip": "A key that goes to the next mode, under the mode the game reports. Its name and its mode are text boxes: size, move or rename them in the widget pane.",
+                    "layers": [
+                      { "type": "rect", "x": "pad", "y": "pad", "w": "W - 2*pad", "h": "H - 2*pad", "rx": 6, "fill": "'well'" } ],
+                    "textBoxes": [
+                      { "id": "title", "name": "Title", "hint": "The short name over the mode.", "title": true, "left": 48, "top": 17, "align": "center", "size": 12, "value": "slot.short",
+                        "edit": { "text": true, "size": [9, 16], "move": 12 } },
+                      { "id": "value", "name": "Mode", "hint": "The mode the game reports.", "left": 48, "top": 56, "align": "center", "size": 26, "value": "known(slot.text) ? slot.text : (known(slot.value) ? slot.value : '--')", "role": "value",
+                        "edit": { "size": [16, 34], "move": 12 } } ],
+                    "press": [ { "id": "next", "x": 0, "y": 0, "w": "W", "h": "H",
+                                 "send": { "next": true }, "wait": 2 } ] },
+      "next-button": { "name": "Next mode button", "size": [3, 3],
+                    "tip": "A key that goes to the next mode from the one the game reports: its name above, NEXT MODE on the key.",
+                    "let": { "title": "box.title" },
+                    "textBoxes": [
+                      {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+                    ],
+                    "layers": [ { "type": "key", "press": "send", "x": 0, "y": 0, "w": "W", "h": "H", "label": "title", "words": ["'NEXT MODE'"], "meaning": "'off'" } ],
+                    "press": [ { "id": "send", "x": 0, "y": 0, "w": "W", "h": "H", "send": { "next": true },
+                                 "steps": { "pressed": 150, "sent": 600, "refused": 2200 }, "tip": "Goes to the next mode" } ] },
+      "set-nav-button": { "name": "Set NAV button", "size": [3, 3],
+                    "tip": "A key that sets NAV mode.",
+                    "let": { "title": "box.title" },
+                    "textBoxes": [
+                      {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Set NAV", "edit": {"text": true}}
+                    ],
+                    "layers": [ { "type": "key", "press": "send", "x": 0, "y": 0, "w": "W", "h": "H", "words": ["title"], "meaning": "'off'" } ],
+                    "press": [ { "id": "send", "x": 0, "y": 0, "w": "W", "h": "H", "send": { "set": "nav" },
+                                 "steps": { "pressed": 150, "sent": 600, "refused": 2200 }, "tip": "Sets NAV mode" } ] },
+      "set-scm-button": { "name": "Set SCM button", "size": [3, 3],
+                    "tip": "A key that sets SCM mode.",
+                    "let": { "title": "box.title" },
+                    "textBoxes": [
+                      {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Set SCM", "edit": {"text": true}}
+                    ],
+                    "layers": [ { "type": "key", "press": "send", "x": 0, "y": 0, "w": "W", "h": "H", "words": ["title"], "meaning": "'off'" } ],
+                    "press": [ { "id": "send", "x": 0, "y": 0, "w": "W", "h": "H", "send": { "set": "scm" },
+                                 "steps": { "pressed": 150, "sent": 600, "refused": 2200 }, "tip": "Sets SCM mode" } ] },
+      "*": {}
+    }
+  }
+}

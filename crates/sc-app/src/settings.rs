@@ -12,11 +12,18 @@ pub const FILE: &str = sc_service::time_settings::FILE;
 pub struct AppSettings {
     /// Show the splash at launch (`"splash": false` turns it off).
     pub splash: bool,
+    /// The note that closing the window leaves the app in the tray has been shown.
+    pub tray_notice_shown: bool,
 }
+
+pub const TRAY_NOTICE_SHOWN: &str = "trayNoticeShown";
 
 impl Default for AppSettings {
     fn default() -> Self {
-        Self { splash: true }
+        Self {
+            splash: true,
+            tray_notice_shown: false,
+        }
     }
 }
 
@@ -33,6 +40,11 @@ impl AppSettings {
             Some(Value::Bool(b)) => settings.splash = *b,
             Some(_) => problems.push("splash must be true or false".to_owned()),
         }
+        match obj.get(TRAY_NOTICE_SHOWN) {
+            None => {}
+            Some(Value::Bool(b)) => settings.tray_notice_shown = *b,
+            Some(_) => problems.push(format!("{TRAY_NOTICE_SHOWN} must be true or false")),
+        }
         (settings, problems)
     }
 
@@ -48,6 +60,11 @@ impl AppSettings {
         }
         settings
     }
+
+    /// Records that the tray note was shown, keeping every other field of the file.
+    pub fn mark_tray_notice_shown(dir: &Path) -> std::io::Result<()> {
+        sc_service::app_settings::write_field(&dir.join(FILE), TRAY_NOTICE_SHOWN, Value::Bool(true))
+    }
 }
 
 #[cfg(test)]
@@ -60,6 +77,38 @@ mod tests {
         assert!(AppSettings::load(dir.path()).splash);
         std::fs::write(dir.path().join(FILE), r#"{ "splash": false, "future": 1 }"#).unwrap();
         assert!(!AppSettings::load(dir.path()).splash);
+    }
+
+    #[test]
+    fn the_tray_note_is_marked_once_and_other_fields_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(!AppSettings::load(dir.path()).tray_notice_shown);
+        std::fs::write(
+            dir.path().join(FILE),
+            r#"{ "splash": false, "timeZone": "UTC" }"#,
+        )
+        .unwrap();
+        AppSettings::mark_tray_notice_shown(dir.path()).unwrap();
+        let loaded = AppSettings::load(dir.path());
+        assert!(loaded.tray_notice_shown);
+        assert!(!loaded.splash);
+        let text = std::fs::read_to_string(dir.path().join(FILE)).unwrap();
+        assert!(text.contains("\"timeZone\": \"UTC\""), "{text}");
+    }
+
+    #[test]
+    fn a_v0_1_1_settings_file_reads_without_problems() {
+        let text = include_str!("../../sc-service/tests/fixtures/app-settings-v0.1.1.json");
+        assert_eq!(
+            AppSettings::parse(text),
+            (
+                AppSettings {
+                    splash: false,
+                    ..AppSettings::default()
+                },
+                vec![]
+            )
+        );
     }
 
     #[test]

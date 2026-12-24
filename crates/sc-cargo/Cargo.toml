@@ -1,0 +1,16 @@
+[package]
+name = "sc-cargo"
+description = "Hardpoint cargo: box sizes, ship grids and the support rule, auto-place, the place list and matcher, the contract text parser, the contract ledger and the route planner. Pure data in and out, no IO."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

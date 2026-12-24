@@ -1,0 +1,63 @@
+{
+ "format": 3,
+ "widgets": {
+  "power.weapons": {
+   "name": "Weapons power",
+   "category": "Power",
+   "tip": "Weapon power as the game reports it. Weapons on, off and toggle are its presses.",
+   "data": "power.weapons",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "push": {
+     "type": "push-round-latching",
+     "text": {
+      "1": "WPN"
+     }
+    },
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "on-button": {
+     "type": "power-weapons-on-button"
+    },
+    "off-button": {
+     "type": "power-weapons-off-button"
+    },
+    "rocker": {
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "name": "Rocker, two way, vertical"
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_power_toggle_weapons"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_power_toggle_weapons"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {}
+   },
+   "default": "button"
+  }
+ }
+}

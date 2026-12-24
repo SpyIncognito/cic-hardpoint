@@ -1,0 +1,56 @@
+{
+ "format": 3,
+ "widgets": {
+  "master_mode": {
+   "name": "NAV / SCM",
+   "category": "Flight",
+   "data": "master_mode",
+   "theme": "default",
+   "tip": "Master mode, NAV or SCM, as the game reports it.",
+   "default": "rocker-2",
+   "types": {
+    "rocker-2": {
+     "states": {
+      "left": {
+       "action": {
+        "set": "nav"
+       }
+      },
+      "right": {
+       "action": {
+        "set": "scm"
+       }
+      }
+     }
+    },
+    "rocker-2-vertical": {
+     "states": {
+      "left": {
+       "action": {
+        "set": "nav"
+       }
+      },
+      "right": {
+       "action": {
+        "set": "scm"
+       }
+      }
+     }
+    },
+    "push-button": {
+     "states": {
+      "pressed": {
+       "action": {
+        "next": true
+       }
+      }
+     },
+     "text": {
+      "1": "NAV/SCM"
+     }
+    },
+    "*": {}
+   }
+  }
+ }
+}

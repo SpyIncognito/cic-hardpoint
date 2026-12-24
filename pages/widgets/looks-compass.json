@@ -1,0 +1,132 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "compass": {
+        "name": "Compass",
+        "tip": "A heading on a compass rose: the needle points to the value, with the number under the name.",
+        "fits": [
+          "number"
+        ],
+        "needs": {
+          "unit": "°",
+          "range": [
+            0,
+            360
+          ]
+        },
+        "size": [
+          4,
+          4
+        ],
+        "min": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "top": "pad + fsLabel + 6",
+          "cx": "W / 2",
+          "cy": "(top + H - pad) / 2",
+          "r": "max(8, min(W - 2 * pad, H - top - pad) / 2 - 2)",
+          "known_": "known(slot.value)",
+          "a": "known_ ? slot.value : 0",
+          "tip_x": "cx + sin(a) * (r - 6)",
+          "tip_y": "cy - cos(a) * (r - 6)",
+          "tail_x": "cx - sin(a) * r * 0.35",
+          "tail_y": "cy + cos(a) * r * 0.35",
+          "fsCard": "max(9, min(fsSmall, r * 0.28))",
+          "shownHdg": "known_ ? pad(fmt(mod(round(slot.value), 360), 0), 3) + '°' : '--'"
+        },
+        "state": "known_ ? '' : 'nd'",
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + title",
+            "fit": {
+              "width": "W - 2 * pad - textw(shownHdg, fsLabel) - 6"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "x": "W - pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "anchor": "'end'",
+            "text": "shownHdg"
+          },
+          {
+            "type": "circle",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "stroke": "'line'",
+            "fill": "'none'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "x": "cx",
+            "y": "cy - r + fsCard + 2",
+            "size": "fsCard",
+            "anchor": "'middle'",
+            "text": "'N'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "x": "cx + r - fsCard * 0.6 - 2",
+            "y": "cy + fsCard * 0.36",
+            "size": "fsCard",
+            "anchor": "'middle'",
+            "text": "'E'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "x": "cx",
+            "y": "cy + r - 4",
+            "size": "fsCard",
+            "anchor": "'middle'",
+            "text": "'S'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "x": "cx - r + fsCard * 0.6 + 2",
+            "y": "cy + fsCard * 0.36",
+            "size": "fsCard",
+            "anchor": "'middle'",
+            "text": "'W'"
+          },
+          {
+            "type": "line",
+            "show": "known_",
+            "x1": "tail_x",
+            "y1": "tail_y",
+            "x2": "tip_x",
+            "y2": "tip_y",
+            "stroke": "'accent'",
+            "strokeWidth": 3
+          },
+          {
+            "type": "circle",
+            "show": "known_",
+            "cx": "cx",
+            "cy": "cy",
+            "r": 3,
+            "fill": "'accent'"
+          }
+        ]
+      }
+    }
+  }
+}

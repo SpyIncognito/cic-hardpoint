@@ -1,0 +1,18 @@
+{ "format": 2,
+  "widget": {
+    "id": "master_mode", "name": "NAV / SCM", "group": "Flight",
+    "type": "mode", "data": { "state": "master_mode" },
+    "default": "switch",
+    "looks": {
+      "switch":   { "use": "selector" },
+      "rocker":   { "use": "rocker", "size": [2, 2] },
+      "rocker-3": { "use": "rocker", "size": [3, 2], "options": { "centre": "other modes" } },
+      "key-tile": { "size": [2, 2],
+                    "layers": [
+                      { "type": "rect", "x": "pad", "y": "pad", "w": "W - 2*pad", "h": "H - 2*pad", "rx": 6, "fill": "'well'" },
+                      { "type": "text", "text": "upper(slot.short)", "x": "W / 2", "y": "pad + 16", "size": 12, "anchor": "'middle'", "role": "'label'" },
+                      { "type": "text", "text": "upper(slot.text)", "x": "W / 2", "y": "H / 2 + 10", "size": 26, "anchor": "'middle'", "role": "'value'" } ],
+                    "press": [ { "id": "next", "x": 0, "y": 0, "w": "W", "h": "H",
+                                 "send": { "next": true }, "wait": 2 } ] },
+      "*": {}
+    } } }

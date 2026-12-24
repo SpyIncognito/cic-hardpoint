@@ -7,6 +7,17 @@ joins in only on event day, with a connection code from your CIC account.
 The CIC side (signing up, events, units and roles) is described in the CIC project's own wiki.
 This page covers the Hardpoint side.
 
+**Ship crew sharing works in a CIC event** when the relay offers it. You share a ship's cargo
+grid, contracts and route with a crew you pick from the event's members. The relay passes those
+lines only between members of the same open event, end to end encrypted, and never reads, stores
+or logs them; it counts them only. If the relay does not offer crew sharing, the crew picker says
+"This CIC relay needs an update for ship sharing; a peer-to-peer session works now." The seats, crew roles and ship cards on this
+page are CIC's own event structure, not ship crew sharing. See [Ship crew](Ship-crew.md).
+
+**The contract board.** With a CIC relay that has it (CIC 0.3.1 or later), you can put one of
+your contracts on the event's board with **Share to CIC** on the Cargo tab, and see everyone's
+under **Contracts on CIC** ([below](#contracts-on-cic)).
+
 ## Connect to an event
 
 You need a CIC account, signed up for an event that is open.
@@ -39,7 +50,7 @@ code, even after a restart.
 
 Nothing is sent until you turn it on. Press **What I send** in the fleet panel.
 
-![What I send: the three groups of fields and the card preview from See it first](../screenshots/fleet-consent.png)
+![What I send: Ship status, Character status, Detail and Location, with 8 fields on, and Other values below](../screenshots/fleet-consent.png)
 
 | Group | Fields |
 |---|---|
@@ -49,11 +60,25 @@ Nothing is sent until you turn it on. Press **What I send** in the fleet panel.
 
 - Tick a whole group or single fields. Each change applies at once.
 - A field you leave off never leaves your PC. No relay, admin or admiral can receive it.
-- Detail fields go only to someone who has your detail view open at that moment.
+- Detail fields go only to someone who has your detail view open at that moment, or a widget
+  that reads you.
 - Each viewer gets what you send, cut down to what their role allows and what they chose to show.
 - With nothing ticked, your card still carries your handle and fleet key, so others see you are
   connected.
 - Your aUEC balance, keybinds and sequences are never put on a card.
+- New in 0.4.2: the **Location (place names, no coordinates)** group. It is off until you turn
+  it on. It sends the place names the game gives, never coordinates. A CIC relay passes it on
+  from CIC 0.3.1.
+- **What I send** also shows what **Share to CIC** sends, and whether your tick **Include my
+  location and heading on my shared contracts** is on. A contract is shared only when you press
+  **Share to CIC** on the Cargo tab, one contract at a time ([Cargo](Cargo.md#share-to-cic)).
+- Your CrimeStat is never put on a card.
+- **Other values** lists any other value whose entry in `actions.json` says `"shareable": true`.
+  As shipped it lists none: you mark a value shareable in your own `actions.json`. These
+  travel peer to peer only. A CIC relay carries only the fixed fields above, so in a CIC event
+  What I send says "This fleet can't show it yet" beside a ticked one. See [Peer to
+  peer](Fleet-P2P.md#share-any-value). A widget can still read a crewmate's fixed fields in a CIC
+  event with **Reads** ([Peer to peer](Fleet-P2P.md#share-any-value)).
 
 Press **See it first** to see your card exactly as it would leave your PC now. The panel header
 says **Sharing on** or **Sharing off**.
@@ -67,6 +92,8 @@ That follows your place in the event, set in the CIC portal:
 - While you are **Unassigned** (not placed in a unit yet), your card goes to nobody; you see your
   own card only, until someone places you.
 - A captain sees their own ship and crew. Pilots and copilots in a squadron see their squadron.
+  This is their status cards, by seat. A ship's cargo grid, contracts and route go only to the
+  crew its owner picks ([Ship crew](Ship-crew.md)), not by seat.
 
 ## The fleet panel
 
@@ -111,6 +138,8 @@ people on top and a grid of its child units below.
 
 ![The Fleet tab during an event: each top unit full width, its child units side by side](../screenshots/hp-fleet.png)
 
+The **Cargo** and **Map** tabs come after it ([Cargo](Cargo.md), [Map](Map.md)).
+
 Hardpoint starts you with a layout for your rank: the admiral gets roll-ups, alerts and every top
 unit; a commander their units; a seat or lead their own unit.
 
@@ -139,6 +168,55 @@ Edit needs a window at least 900 px wide.
 Layouts are saved per CIC event, plus one for peer-to-peer sessions, in `fleet-layout.json`. They
 hold positions and labels only, never card data. The Fleet tab detaches into its own window like
 any tab.
+
+## Contracts on CIC
+
+In an event whose CIC relay has the contract board, the fleet panel and the Fleet tab show
+**Contracts on CIC** above the cards: every contract a member shared with **Share to CIC**
+([Cargo](Cargo.md#share-to-cic)). With none yet it says "No contracts on the board yet. Share one
+from the Cargo tab." Each row shows:
+
+- the contract's letter and title, and who shared it ("you", or their handle and unit);
+- how many steps are delivered, such as "1 of 3";
+- its state: **Traveling**, **Delivering**, **Loading**, **To do** or **Done**;
+- where the owner is and their quantum destination with the minutes to arrival, when they share
+  their location; else "not shared", or "not known" while their telemetry is stale.
+
+Done contracts sort last. The board is in memory on the relay only, and a row goes when its owner
+stops sharing, leaves the event, or the event ends. An admin or the admiral can remove a row from
+the CIC page.
+
+![Contracts on CIC in the fleet panel: an ask, rows with a location, an answer, an away owner and a done row](../screenshots/fleet-panel-contracts.png)
+
+### Ask to share
+
+To ask the owner to share a contract with you in the game, press **Ask to share** on its row. The
+owner sees your ask and answers it. Beside the row you then see:
+
+| It says | Meaning |
+|---|---|
+| **Asked** | Waiting for the owner |
+| **Sharing now: accept it in game** | The owner is sharing it with you in the game |
+| **Not now** (ask again in 10 min) | The owner said not now |
+| **No answer** | No answer in 10 minutes |
+| **Not taking asks** | The owner muted asks for this event |
+| **Busy, try later** | Too many asks at once, or the owner is away |
+
+You can ask again after **No answer** or **Busy, try later**. You cannot ask for your own
+contracts, or for one that is done. Hardpoint never shares in the game for anyone: the share
+itself always happens in the mobiGlas.
+
+### When an owner drops
+
+If an owner's connection drops, the row says **Owner away since** and the time, in the time zone
+and clock you chose in Settings, and **Ask to share** says **Owner away**. The CIC relay keeps the
+rows for 2 minutes. If the owner is back in that time, the mark goes and their rows and open asks
+are as they were. If not, the rows go. Needs CIC 0.3.1 or later.
+
+Hardpoint's card is also the link's keepalive: it goes at least every 10 s, and a CIC relay drops
+a connection it has heard nothing from for 30 s. A PC that sleeps or loses its network for longer
+drops out, and Hardpoint connects again by itself once it can, sending your shared contracts
+again.
 
 ## Leave or reconnect
 

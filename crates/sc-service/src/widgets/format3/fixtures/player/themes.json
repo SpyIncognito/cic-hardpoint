@@ -1,0 +1,23 @@
+{
+ "format": 3,
+ "fonts": {
+  "x-stencil": {
+   "family": "'Stencil', 'Impact', sans-serif"
+  }
+ },
+ "themes": {
+  "x-amber": {
+   "name": "Amber night (player)",
+   "base": "rsi",
+   "colours": {
+    "lamp-on-bg": "#ffb000",
+    "lamp-on-fg": "#1a1000",
+    "bar": "#ffb000",
+    "value": "#ffcc55"
+   },
+   "fonts": {
+    "value": "x-stencil"
+   }
+  }
+ }
+}

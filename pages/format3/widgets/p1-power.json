@@ -1,0 +1,77 @@
+{
+ "format": 3,
+ "widgets": {
+  "power.powerplants": {
+   "name": "Power plant",
+   "category": "Power",
+   "tip": "Whether the power plant is on, as the game reports it.",
+   "data": "power.powerplants",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "power.coolers": {
+   "name": "Coolers",
+   "category": "Power",
+   "tip": "Whether the coolers are on, as the game reports it.",
+   "data": "power.coolers",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "power.life_support": {
+   "name": "Life support",
+   "category": "Power",
+   "tip": "Whether life support is on, as the game reports it.",
+   "data": "power.life_support",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "power.gravity_generators": {
+   "name": "Gravity generators",
+   "category": "Power",
+   "tip": "Whether the gravity generators are on, as the game reports it. The local gravity is the Actor group's Local gravity.",
+   "data": "power.gravity_generators",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "power.sensors": {
+   "name": "Sensors",
+   "category": "Power",
+   "tip": "Whether the sensors are on, as the game reports it.",
+   "data": "power.sensors",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "power.shield_emitters": {
+   "name": "Shield emitters",
+   "category": "Power",
+   "tip": "Whether the shield emitters are on, as the game reports it.",
+   "data": "power.shield_emitters",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  }
+ }
+}

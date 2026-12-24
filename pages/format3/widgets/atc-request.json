@@ -1,0 +1,24 @@
+{
+ "format": 3,
+ "widgets": {
+  "v_atc_request": {
+   "name": "Request ATC",
+   "category": "Flight",
+   "tip": "Requests landing or launch from ATC. The game does not report the answer.",
+   "data": "v_atc_request",
+   "theme": "default",
+   "types": {
+    "action-button": {},
+    "atc-framed": {},
+    "atc-teal": {},
+    "atc-line": {},
+    "push-round": {},
+    "push-square": {},
+    "push-square-atc": {},
+    "push-wide": {},
+    "*": {}
+   },
+   "default": "atc-framed"
+  }
+ }
+}

@@ -1,6 +1,5 @@
-// Copied from cic-panel crates/cic-relay/static/unit-grid.js at 40f58f7; change it there first.
+// Copied from cic-panel crates/cic-relay/static/unit-grid.js at 00cd7ea; change it there first.
 // tools/check-unit-grid.sh checks this copy against a cic-panel checkout.
-
 // unit-grid.js: the nested unit grid layout logic, with no DOM access so node --test can load it.
 // This file is the source: Hardpoint copies it to pages/unit-grid.js with a header naming the
 // cic-panel commit it came from, so change it here first. Layouts hold ids, kinds, positions,
@@ -18,7 +17,11 @@
   "use strict";
 
   const SCHEMA_VERSION = 3;
+  // The board has COLUMNS unless an object was placed past them, then as many as reach its
+  // rightmost object, up to MAX_COLUMNS (as Hardpoint 0.2's wide tabs). Within COLUMNS a layout is
+  // written exactly as before.
   const COLUMNS = 24;
+  const MAX_COLUMNS = 96;
   const CELLS = [48, 64, 72, 80, 96];
   const DEFAULT_CELL = 72;
   // Version 2 rows were 54 px.
@@ -56,6 +59,7 @@
     alerts: { label: "Alerts", about: "Who is downed or dead, newest first.", w: 6, h: 3, minW: 3, minH: 1, binds: ["", "unit"], inside: true },
     unassigned: { label: "Unassigned", about: "Members not placed in a unit yet.", w: 4, h: 3, minW: 3, minH: 1, binds: [""] },
     timeline: { label: "Timeline", about: "Status changes and moves since this page opened.", w: 8, h: 3, minW: 4, minH: 1, binds: [""] },
+    contracts: { label: "Contracts", about: "Contracts members share from Hardpoint: steps, where they are, and asks to share.", w: 16, h: 5, minW: 4, minH: 2, binds: [""] },
   };
   const FIELDS = ["id", "kind", "x", "y", "w", "h", "bind", "look", "label", "align", "children"];
   const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -70,6 +74,8 @@
   const int = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const bottomOf = (list) => list.reduce((m, o) => Math.max(m, o.y + o.h), 0);
+  /** The board's columns: as far right as its objects reach, never under COLUMNS. */
+  const boardColumns = (objects) => int((objects || []).reduce((m, o) => Math.max(m, (Number(o.x) || 0) + (Number(o.w) || 0)), 0), COLUMNS, MAX_COLUMNS);
 
   /** Calls fn(object, depth, parent) for every object, parents before children. */
   function walk(objects, fn, depth, parent) {
@@ -167,16 +173,18 @@
       }
       return out;
     };
-    const objects = clean(layout && layout.objects, 0, COLUMNS);
+    const objects = clean(layout && layout.objects, 0, MAX_COLUMNS);
     const cell = CELLS.includes(layout && layout.cell) ? layout.cell : DEFAULT_CELL;
-    return { schemaVersion: SCHEMA_VERSION, columns: COLUMNS, cell, rows: bottomOf(objects), objects };
+    return { schemaVersion: SCHEMA_VERSION, columns: boardColumns(objects), cell, rows: bottomOf(objects), objects };
   }
 
   /** What the relay (layouts.rs) would refuse, in plain words. */
   function layoutProblems(layout) {
     const p = [];
     if (!layout || layout.schemaVersion !== SCHEMA_VERSION) p.push("unknown schema version");
-    if (!layout || layout.columns !== COLUMNS) p.push(`columns must be ${COLUMNS}`);
+    const wide = layout && Number.isInteger(layout.columns) && layout.columns >= COLUMNS && layout.columns <= MAX_COLUMNS;
+    if (!wide) p.push(`columns are ${COLUMNS} to ${MAX_COLUMNS}`);
+    const board = wide ? layout.columns : COLUMNS;
     if (layout && layout.cell !== undefined && !CELLS.includes(layout.cell)) p.push(`cells are ${CELLS.join(", ")} px`);
     if (layout && layout.titles !== undefined && !TITLES.includes(layout.titles)) p.push(`titles are ${TITLES.join(" or ")}`);
     const objects = (layout && layout.objects) || [];
@@ -184,7 +192,7 @@
     const ids = new Set();
     walk(objects, (o, depth, parent) => {
       const k = KINDS[o.kind];
-      const cols = parent ? parent.w : COLUMNS;
+      const cols = parent ? parent.w : board;
       if (!k) p.push(`unknown kind ${String(o.kind).slice(0, 20)}`);
       if (!ID_RE.test(o.id) || ids.has(o.id)) p.push("object ids must be unique and plain");
       ids.add(o.id);
@@ -464,8 +472,15 @@
     });
   }
 
+  /** The first spot, row by row, where a `w` x `h` object fits on a grid `cols` wide. */
+  function freeSpot(list, w, h, cols) {
+    const taken = (x, y) => list.some((o) => x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h);
+    for (let y = 0; ; y += 1) for (let x = 0; x + w <= cols; x += 1) if (!taken(x, y)) return { x, y };
+  }
+
   /** The layout with `o` added to the grid of `containerId` (null: the board), placed at the
-   * first free spot; null when the cap, the kind or the depth refuses it. */
+   * first free spot (on the board, within its columns, so adding never widens it); null when the
+   * cap, the kind or the depth refuses it. */
   function addTo(layout, containerId, o) {
     if (count(layout.objects) >= MAX_OBJECTS) return null;
     const next = clone(layout);
@@ -473,6 +488,8 @@
     if (o.kind === "unit" && !Array.isArray(o.children)) item.fit = true;
     if (!containerId) {
       item.w = Math.min(item.w, COLUMNS);
+      delete item.place;
+      Object.assign(item, freeSpot(next.objects, item.w, item.h, boardColumns(next.objects)));
       next.objects.push(item);
       return next;
     }
@@ -622,6 +639,48 @@
     return objects;
   }
 
+  /** The columns the board draws while editing (as Hardpoint's dash-grid.js editSize): every
+   * column its objects reach and every one that fits whole in `width` px, within the limits. */
+  const editColumns = (objects, width, cell) => int(Math.max(boardColumns(objects), Math.floor(width / (cell || DEFAULT_CELL))), COLUMNS, MAX_COLUMNS);
+
+  /** How near the board's right edge, in px, a dragged pointer starts it scrolling. */
+  const EDGE_PX = 40;
+
+  /** One frame of a drag (as dash-grid.js dragStep, across only: the page scrolls down itself):
+   * how far to scroll the board right or left, and the columns to draw so there is room to scroll
+   * into and the dragged object is in view. `view` is the board's box on screen ({ left, right }),
+   * `scroll` its { left, width }, `node` the dragged object's cells on the board (or null). */
+  function dragStep({ pointer, view, scroll, drawn, node, cell }) {
+    const step = Math.max(8, Math.round(cell / 4));
+    let dx = 0;
+    if (pointer.x > view.right - EDGE_PX) dx = Math.ceil(step * Math.min(1, (pointer.x - (view.right - EDGE_PX)) / EDGE_PX));
+    else if (pointer.x < view.left + EDGE_PX) dx = -Math.ceil(step * Math.min(1, (view.left + EDGE_PX - pointer.x) / EDGE_PX));
+    if (dx < 0) dx = Math.max(dx, -scroll.left);
+    const want = Math.max(drawn, node ? node.x + node.w : 0, dx > 0 ? Math.ceil((scroll.left + scroll.width + dx) / cell) : 0);
+    const columns = Math.min(MAX_COLUMNS, want);
+    // At the limit there is nothing more to scroll into.
+    if (dx > 0) dx = Math.max(0, Math.min(dx, columns * cell - scroll.left - scroll.width));
+    return { drawn: columns, dx };
+  }
+
+  /** Board objects as drawn in use: each listed in `need` (id: rows its content takes) no
+   * taller than that, nor below its kind's least or above its saved height, and what sat below
+   * it moved up as far as it shrank. Copies; the layout keeps its heights. */
+  function shownHeights(objects, need) {
+    const out = (objects || []).map((o) => Object.assign({}, o));
+    for (const o of out.slice().sort((a, b) => a.y - b.y)) {
+      const rows = need.get(o.id);
+      if (rows === undefined) continue;
+      const h = int(rows, (KINDS[o.kind] || {}).minH || 1, o.h);
+      if (h < o.h) {
+        const by = o.h - h;
+        o.h = h;
+        liftBelow(out, o, by);
+      }
+    }
+    return out;
+  }
+
   /** The objects without the ones still marked new, or with the mark dropped when `keep`. */
   function settleNew(objects, keep) {
     return (objects || []).filter((o) => keep || !o.isNew).map((o) => {
@@ -633,10 +692,11 @@
   }
 
   const api = {
-    SCHEMA_VERSION, COLUMNS, CELLS, DEFAULT_CELL, TITLES, OBJECT_INSET_PX, MAX_OBJECTS, LABEL_MAX, MAX_CONTAINER_DEPTH, MAX_DEPTH, KINDS,
+    SCHEMA_VERSION, COLUMNS, MAX_COLUMNS, EDGE_PX, CELLS, DEFAULT_CELL, TITLES, OBJECT_INSET_PX, MAX_OBJECTS, LABEL_MAX, MAX_CONTAINER_DEPTH, MAX_DEPTH, KINDS,
     isContainer, mayHold, hasGrid, walk, count, find, migrateLayout, titleAlign, untouched, serializeLayout, layoutProblems,
     unitMinRows, titleTier, naturalRows, settleRows, sideBySide, placeSideBySide, boundUnits, defaultChildren, fillDefaults, touch, touchParent, autoAppend, unplacedUnits,
-    targetOf, holds, addTo, removeFrom, resetInside, homeUnit, homeContainer, moveOut, putBack, toGridstack, withPositions, clampTo, settleNew,
+    targetOf, holds, addTo, removeFrom, resetInside, homeUnit, homeContainer, moveOut, putBack, toGridstack, withPositions, clampTo, settleNew, shownHeights,
+    boardColumns, freeSpot, editColumns, dragStep,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.UnitGrid = api;

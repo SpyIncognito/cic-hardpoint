@@ -7,6 +7,9 @@ The web pages the service serves on `127.0.0.1`, embedded into the binaries at b
 | File | What |
 |---|---|
 | `dash.html` | The dashboard: tabs of widgets on a grid, the editor, themes, detached tabs and the fleet panel |
+| `themes/` | The built-in themes, RSI and Drake, one JSON file each; shipped beside the exe too (tools/shipped-files.txt) and read again by Reload files |
+| `tabs/` | The Cargo and Map tabs (`@cargo`, `@map`): `cargo.js` (the 3D grid and the contract panel), `map.js` (the star map and the route), `cargo-logic.js` (their page logic, tested in `tests/js`), `cargo.css` |
+| `looks-library.js` | The widget library's looks the game's telemetry can feed (body temperature, pulse, the shields looks, compass tape, status tiles, gear and state tiles, doors, power pips, boost, session, body, zones): what each reads and how it draws, tested in `tests/js`; display only, except the power pips' power keys, which send what the power columns send |
 | `unit-grid.js` | The Fleet tab's layout rules (nested unit grids), copied from cic-panel's `crates/cic-relay/static/unit-grid.js` with a header naming the commit; `tools/check-unit-grid.sh` checks the copy |
 | `portal.html` | The portal: the ship status and the catalog of functions |
 | `vendor/gridstack/` | gridstack 14.1.0, the grid library the dashboard uses |
@@ -16,7 +19,7 @@ The editor: select a widget to change it, add widgets from the palette on the ri
 
 ![The dashboard in Edit with a widget selected and the palette](../docs/screenshots/dashboard-editor.png)
 
-With no widget selected, the pane holds the settings: the tab's name, rows and theme, the
+With no widget selected, the pane holds the settings: the tab's name and theme, the
 dashboard's theme and cell size, and the time zone and clock.
 
 ![The edit pane's settings: tab, dashboard and time](../docs/screenshots/settings.png)

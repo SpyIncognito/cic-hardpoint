@@ -1,0 +1,358 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "pulse-strip": {
+        "name": "Pulse strip",
+        "tip": "Heart rate as a monitor strip, one cell a second. The waveform is drawn; only the rate is game data.",
+        "fits": [
+          "number"
+        ],
+        "needs": {
+          "unit": "bpm"
+        },
+        "size": [
+          4,
+          3
+        ],
+        "tables": {
+          "beat": [
+            [
+              0,
+              0
+            ],
+            [
+              0.03,
+              0.07
+            ],
+            [
+              0.06,
+              0.1
+            ],
+            [
+              0.09,
+              0.07
+            ],
+            [
+              0.12,
+              0
+            ],
+            [
+              0.16,
+              0
+            ],
+            [
+              0.18,
+              -0.1
+            ],
+            [
+              0.21,
+              1
+            ],
+            [
+              0.24,
+              -0.28
+            ],
+            [
+              0.27,
+              0
+            ],
+            [
+              0.36,
+              0
+            ],
+            [
+              0.4,
+              0.09
+            ],
+            [
+              0.46,
+              0.18
+            ],
+            [
+              0.52,
+              0.1
+            ],
+            [
+              0.58,
+              0
+            ]
+          ]
+        },
+        "state": "known(slot.value) ? (slot.tone == 'warn' or slot.tone == 'bad' ? slot.tone : '') : 'nd'",
+        "let": {
+          "gap": "known(slot.value) and slot.value > 0 ? 60 / clamp(slot.value, 30, 200) : missing",
+          "rate": "1 / gap",
+          "squeeze": "clamp((gap * 0.95 - 0.27) / 0.31, 0, 1)",
+          "top": "pad + fsLabel + 6 + 4",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+          "x0": "pad",
+          "x1": "W - pad",
+          "y0": "top + (bottom - top) * 0.72",
+          "amp": "(bottom - top) * 0.62",
+          "secs": "(x1 - x0) / textStep",
+          "headTone": "slot.tone == 'ok' ? 'info' : slot.tone"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "line",
+            "stroke": "'line'",
+            "strokeWidth": 1,
+            "opacity": 0.35,
+            "repeat": {
+              "as": "j",
+              "from": 0,
+              "to": "secs / 0.2",
+              "step": 1
+            },
+            "let": {
+              "x": "x1 - (phase(5) / 5 + j * 0.2) * textStep"
+            },
+            "show": "x >= x0",
+            "x1": "x",
+            "x2": "x",
+            "y1": "top",
+            "y2": "bottom"
+          },
+          {
+            "type": "line",
+            "stroke": "'line'",
+            "strokeWidth": 1,
+            "opacity": 0.8,
+            "repeat": {
+              "as": "k",
+              "from": 0,
+              "to": "secs",
+              "step": 1
+            },
+            "let": {
+              "x": "x1 - (phase(1) + k) * textStep"
+            },
+            "show": "x >= x0",
+            "x1": "x",
+            "x2": "x",
+            "y1": "top",
+            "y2": "bottom"
+          },
+          {
+            "type": "line",
+            "role": "'rule'",
+            "x1": "x0",
+            "x2": "x1",
+            "y1": "y0",
+            "y2": "y0"
+          },
+          {
+            "type": "trace",
+            "tone": "slot.tone",
+            "x0": "x0",
+            "x1": "x1",
+            "seconds": "secs",
+            "y": "y0",
+            "amp": "amp",
+            "head": 3.5,
+            "let": {
+              "since": "phase(rate) / rate"
+            },
+            "sample": "curve(beat, since <= 0.27 ? since : 0.27 + (since - 0.27) / max(squeeze, 0.001))"
+          },
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "row",
+            "x": "pad",
+            "y": "pad - 2 + fsLabel",
+            "width": "W - 2 * pad - 2",
+            "gap": "mono ? fsLabel * 0.6 : fsLabel / 6",
+            "line": 1.15,
+            "items": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "align": "end",
+                "tone": "headTone",
+                "text": "known(slot.scaled) ? slot.scaled : '--'",
+                "size": "fsLabel"
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "align": "end",
+                "text": "'BPM'",
+                "size": "fsLabel"
+              }
+            ]
+          }
+        ]
+      },
+      "pulse-sweep": {
+        "name": "Pulse sweep",
+        "tip": "Heart rate as a monitor sweep: the line writes left to right and starts again, one cell a second. The waveform is drawn; only the rate is game data.",
+        "fits": [
+          "number"
+        ],
+        "needs": {
+          "unit": "bpm"
+        },
+        "size": [
+          4,
+          3
+        ],
+        "tables": {
+          "beat": [
+            [
+              0,
+              0
+            ],
+            [
+              0.03,
+              0.07
+            ],
+            [
+              0.06,
+              0.1
+            ],
+            [
+              0.09,
+              0.07
+            ],
+            [
+              0.12,
+              0
+            ],
+            [
+              0.16,
+              0
+            ],
+            [
+              0.18,
+              -0.1
+            ],
+            [
+              0.21,
+              1
+            ],
+            [
+              0.24,
+              -0.28
+            ],
+            [
+              0.27,
+              0
+            ],
+            [
+              0.36,
+              0
+            ],
+            [
+              0.4,
+              0.09
+            ],
+            [
+              0.46,
+              0.18
+            ],
+            [
+              0.52,
+              0.1
+            ],
+            [
+              0.58,
+              0
+            ]
+          ]
+        },
+        "state": "known(slot.value) ? (slot.tone == 'warn' or slot.tone == 'bad' ? slot.tone : '') : 'nd'",
+        "let": {
+          "gap": "known(slot.value) and slot.value > 0 ? 60 / clamp(slot.value, 30, 200) : missing",
+          "rate": "1 / gap",
+          "squeeze": "clamp((gap * 0.95 - 0.27) / 0.31, 0, 1)",
+          "top": "pad + fsLabel + 6 + 4",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+          "x0": "pad",
+          "x1": "W - pad",
+          "y0": "top + (bottom - top) * 0.72",
+          "amp": "(bottom - top) * 0.62",
+          "secs": "(x1 - x0) / textStep",
+          "headTone": "slot.tone == 'ok' ? 'info' : slot.tone"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "line",
+            "role": "'rule'",
+            "x1": "x0",
+            "x2": "x1",
+            "y1": "y0",
+            "y2": "y0"
+          },
+          {
+            "type": "trace",
+            "tone": "slot.tone",
+            "x0": "x0",
+            "x1": "x1",
+            "seconds": "secs",
+            "y": "y0",
+            "amp": "amp",
+            "head": 3.5,
+            "let": {
+              "since": "phase(rate) / rate"
+            },
+            "sample": "curve(beat, since <= 0.27 ? since : 0.27 + (since - 0.27) / max(squeeze, 0.001))",
+            "sweep": true
+          },
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "row",
+            "x": "pad",
+            "y": "pad - 2 + fsLabel",
+            "width": "W - 2 * pad - 2",
+            "gap": "mono ? fsLabel * 0.6 : fsLabel / 6",
+            "line": 1.15,
+            "items": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "align": "end",
+                "tone": "headTone",
+                "text": "known(slot.scaled) ? slot.scaled : '--'",
+                "size": "fsLabel"
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "align": "end",
+                "text": "'BPM'",
+                "size": "fsLabel"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

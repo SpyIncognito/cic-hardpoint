@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "shield-face-bars",
+  "version": "1.0.0",
+  "name": "Shield face bars",
+  "tip": "Shields: one bar per face with its name and value, the total top right.",
+  "size": { "w": 6, "h": 6 },
+  "binds": {
+    "total": { "value": "ship.shields", "as": "fraction" },
+    "faces": { "list": "shieldFaces" }
+  },
+  "state": "known(total) ? '' : 'nd'",
+  "let": {
+    "t": "known(total) ? clamp(total, 0, 1) : missing",
+    "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+    "tText": "known(t) ? round(t * 100) + '%' : '--'",
+    "nf": "count(faces)",
+    "named": "nf == 4",
+    "labelK": "mono ? 0.6 + 0.16 : 0.5 + 0.07",
+    "top": "pad + fsLabel + 6 + 4",
+    "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+    "rh": "(bottom - top) / max(4, nf)",
+    "chars": "round(textw(named ? 'FRONT' : nf, 1) / (mono ? 0.6 : 0.5))",
+    "lw": "chars * fsLabel * labelK + 8",
+    "size": "rh >= fsValue * 2.5 ? fsValue : fsSmall",
+    "vw": "textw('100%', size) + 12",
+    "bh": "clamp(rh * 0.42, 8, 34)",
+    "bx": "pad + lw",
+    "bw": "W - 2 * pad - lw - vw",
+    "segs": "max(5, round(bw / 12))",
+    "segStep": "bw / segs"
+  },
+  "layers": [
+    { "type": "text", "role": "'title'", "size": "fsLabel", "x": "pad", "y": "pad + fsLabel", "text": "titlePre + (label != '' ? label : 'Shields')", "fit": { "width": "W - 2 * pad" } },
+    { "type": "text", "role": "'value'", "tone": "tTone == 'ok' ? '' : tTone", "size": "fsLabel", "anchor": "'end'", "x": "W - pad - 2", "y": "pad - 2 + fsLabel", "line": 1.15, "text": "tText" },
+    { "type": "group", "repeat": { "each": "faces", "as": "fc", "index": "i" },
+      "let": {
+        "mid": "top + i * rh + rh / 2",
+        "by": "mid - bh / 2",
+        "f": "known(fc.fraction) ? clamp(fc.fraction, 0, 1) : missing",
+        "ft": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+        "ff": "known(f) ? f : 0",
+        "lit": "round(ff * segs)",
+        "onFill": "ft == 'warn' or ft == 'bad' ? ft : 'bar'",
+        "offFill": "ft == 'unknown' ? 'none' : 'bar-off'",
+        "offStroke": "ft == 'unknown' ? 'faint' : 'none'"
+      },
+      "layers": [
+        { "type": "text", "role": "'label'", "size": "fsLabel", "x": "pad", "y": "mid + fsLabel * 0.36",
+          "text": "named ? (i == 0 ? 'FRONT' : i == 1 ? 'BACK' : i == 2 ? 'LEFT' : 'RIGHT') : i + 1" },
+        { "type": "rect", "show": "bars == 'plain'", "x": "bx", "y": "by", "w": "bw", "h": "bh", "fill": "offFill", "stroke": "offStroke", "dashes": "'dashed'" },
+        { "type": "rect", "show": "bars == 'plain' and ff > 0", "x": "bx", "y": "by", "w": "bw * ff", "h": "bh", "fill": "onFill" },
+        { "type": "rect", "show": "bars == 'segmented'", "repeat": { "as": "j", "from": 0, "to": "segs - 1", "step": 1 },
+          "x": "bx + j * segStep + 1", "y": "by", "w": "segStep - 2", "h": "bh",
+          "fill": "j < lit ? onFill : offFill", "stroke": "j < lit ? 'none' : offStroke", "dashes": "'dashed'" },
+        { "type": "text", "role": "'value'", "tone": "ft", "size": "size", "anchor": "'end'", "x": "W - pad", "y": "mid + size * 0.36",
+          "text": "known(f) ? round(f * 100) + '%' : '--'" }
+      ] },
+    { "type": "text", "show": "nf == 0", "role": "'label'", "size": "fsLabel", "x": "pad", "y": "top + rh * 0.6", "text": "'NO FACES'" }
+  ]
+}

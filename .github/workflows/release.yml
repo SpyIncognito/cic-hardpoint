@@ -1,5 +1,6 @@
-# Builds hardpoint.exe and the Stream Deck plugin on a GitHub-hosted Windows runner and publishes
-# them as a release.
+# Builds hardpoint.exe, hardpoint-windows.zip (the exe with the shipped catalog and widget files
+# beside it) and the Stream Deck plugin on a GitHub-hosted Windows runner and publishes them as a
+# release.
 # A pushed version tag (v*) makes a release; a manual run is a dry run that only uploads the
 # build as a workflow artifact. No secrets and no code signing.
 name: release
@@ -19,6 +20,7 @@ jobs:
     outputs:
       sha256: ${{ steps.sums.outputs.sha256 }}
       sha256_plugin: ${{ steps.sums.outputs.sha256_plugin }}
+      sha256_zip: ${{ steps.sums.outputs.sha256_zip }}
     defaults:
       run:
         shell: bash
@@ -58,6 +60,13 @@ jobs:
           mkdir -p dist
           cp target/x86_64-pc-windows-msvc/release/hardpoint.exe dist/
 
+      - name: Ship the catalog and widget files beside the exe
+        run: |
+          bash tools/ship-files.sh dist
+          cd dist
+          7z a -tzip -bso0 hardpoint-windows.zip hardpoint.exe shipped
+          rm -rf shipped
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
@@ -75,9 +84,10 @@ jobs:
         id: sums
         working-directory: dist
         run: |
-          sha256sum hardpoint.exe games.spyincognito.hardpoint.fleet.streamDeckPlugin > SHA256SUMS
+          sha256sum hardpoint.exe hardpoint-windows.zip games.spyincognito.hardpoint.fleet.streamDeckPlugin > SHA256SUMS
           cat SHA256SUMS
           echo "sha256=$(sha256sum hardpoint.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sha256_zip=$(sha256sum hardpoint-windows.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "sha256_plugin=$(sha256sum games.spyincognito.hardpoint.fleet.streamDeckPlugin | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -105,6 +115,7 @@ jobs:
         with:
           subject-path: |
             dist/hardpoint.exe
+            dist/hardpoint-windows.zip
             dist/games.spyincognito.hardpoint.fleet.streamDeckPlugin
 
       - name: Create the release
@@ -113,21 +124,26 @@ jobs:
           TAG: ${{ github.ref_name }}
           SHA256: ${{ needs.build.outputs.sha256 }}
           SHA256_PLUGIN: ${{ needs.build.outputs.sha256_plugin }}
+          SHA256_ZIP: ${{ needs.build.outputs.sha256_zip }}
         run: |
           cat > notes.md <<NOTES
           Hardpoint ${TAG}, a Star Citizen ship dashboard for Windows.
 
-          Download hardpoint.exe and, if you use a Stream Deck, the Hardpoint Fleet Status plugin
-          games.spyincognito.hardpoint.fleet.streamDeckPlugin. Check both against SHA256SUMS:
+          Download hardpoint-windows.zip and unzip it: hardpoint.exe with the shipped catalog and
+          widget files in the shipped folder beside it. The bare hardpoint.exe is also here, and
+          runs on its own built-in copy of those files. If you use a Stream Deck, also download the
+          Hardpoint Fleet Status plugin games.spyincognito.hardpoint.fleet.streamDeckPlugin.
+          Check them against SHA256SUMS:
 
+              ${SHA256_ZIP}  hardpoint-windows.zip
               ${SHA256}  hardpoint.exe
               ${SHA256_PLUGIN}  games.spyincognito.hardpoint.fleet.streamDeckPlugin
 
-          Build provenance is attested for both files (gh attestation verify <file> --repo ${GITHUB_REPOSITORY}).
+          Build provenance is attested for all three files (gh attestation verify <file> --repo ${GITHUB_REPOSITORY}).
           The exe is not code-signed yet, so Windows SmartScreen may warn on first run.
           The plugin needs Stream Deck 7.1 or later; double-click it and Stream Deck installs it.
 
           Spy Incognito Games. Licensed under the Apache License, Version 2.0.
           NOTES
-          gh release create "$TAG" dist/hardpoint.exe dist/games.spyincognito.hardpoint.fleet.streamDeckPlugin dist/SHA256SUMS \
+          gh release create "$TAG" dist/hardpoint.exe dist/hardpoint-windows.zip dist/games.spyincognito.hardpoint.fleet.streamDeckPlugin dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --title "Hardpoint $TAG" --notes-file notes.md --verify-tag

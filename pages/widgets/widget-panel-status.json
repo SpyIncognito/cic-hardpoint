@@ -1,0 +1,120 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.status",
+    "name": "Ship name and link",
+    "group": "Panels",
+    "tip": "Your ship's name and the game link across the top of a board, with the sequence running and REC while the app records.",
+    "type": "panel:status",
+    "data": {
+      "ship_name": "ship.name",
+      "in_ship": "app.in_ship",
+      "link": "app.link",
+      "sequence": "app.sequence_running",
+      "recording": "app.recording"
+    },
+    "default": "strip",
+    "looks": {
+      "strip": {
+        "name": "Strip",
+        "fits": [
+          "panel:status"
+        ],
+        "size": [
+          16,
+          1
+        ],
+        "min": [
+          6,
+          1
+        ],
+        "tip": "The ship's name on the left; the sequence running, REC and the game link on the right.",
+        "let": {
+          "link": "slot.link.text",
+          "linkWord": "not known(link) ? '--' : link == 'LIVE' ? 'TELEMETRY LIVE' : link == 'WAITING' ? 'WAITING FOR THE GAME' : 'TELEMETRY OFF'",
+          "linkMeaning": "not known(link) ? missing : link == 'LIVE' ? 'on' : link == 'WAITING' ? 'arm' : 'off'",
+          "inShip": "slot.in_ship.value",
+          "name": "slot.ship_name.text",
+          "ship": "known(name) and name != '' ? upper(name) : '--'",
+          "running": "known(slot.sequence.value) and slot.sequence.value",
+          "rec": "known(slot.recording.value) and slot.recording.value",
+          "kh": "H - 2 * pad",
+          "ky": "pad",
+          "k": "mono ? 1.3 : 1.18",
+          "linkW": "floor(clamp(textw(linkWord, fsSmall) * k + 28, 60, W * 0.45))",
+          "recW": "floor(textw('REC', fsSmall) * k + 26)",
+          "linkX": "W - pad - linkW",
+          "recX": "linkX - 6 - recW",
+          "runEnd": "(rec ? recX : linkX) - 10",
+          "runW": "running ? min(textw(slot.sequence.text, fsSmall) * k, (runEnd - pad) * 0.5) : 0",
+          "shipW": "runEnd - pad - (running ? runW + 12 : 0)",
+          "shipSize": "clamp(H * 0.46, fsValue, fsBig)"
+        },
+        "layers": [
+          {
+            "type": "text",
+            "role": "'value'",
+            "size": "shipSize",
+            "x": "pad",
+            "y": "H / 2 + shipSize * 0.36",
+            "text": "ship",
+            "fit": {
+              "width": "shipW"
+            },
+            "show": "known(inShip) and inShip"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "shipSize",
+            "x": "pad",
+            "y": "H / 2 + shipSize * 0.36",
+            "text": "known(inShip) ? 'NOT IN A SHIP' : '--'",
+            "fit": {
+              "width": "shipW"
+            },
+            "show": "not (known(inShip) and inShip)"
+          },
+          {
+            "type": "text",
+            "show": "running",
+            "role": "'value'",
+            "tone": "'warn'",
+            "size": "fsSmall",
+            "anchor": "'end'",
+            "x": "runEnd",
+            "y": "H / 2 + fsSmall * 0.36",
+            "text": "upper(slot.sequence.text)",
+            "fit": {
+              "width": "runW"
+            }
+          },
+          {
+            "type": "key",
+            "show": "rec",
+            "x": "recX",
+            "y": "ky",
+            "w": "recW",
+            "h": "kh",
+            "words": [
+              "'REC'"
+            ],
+            "meaning": "'bad'"
+          },
+          {
+            "type": "key",
+            "x": "linkX",
+            "y": "ky",
+            "w": "linkW",
+            "h": "kh",
+            "words": [
+              "linkWord"
+            ],
+            "meaning": "linkMeaning"
+          }
+        ]
+      },
+      "*": {}
+    }
+  }
+}

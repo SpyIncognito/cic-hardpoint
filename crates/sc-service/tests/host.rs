@@ -6,7 +6,10 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 
-use fleet_proto::card::{CARD_SCHEMA, FieldValue, Fields, Sharing, Tone};
+use fleet_proto::card::{
+    CARD_SCHEMA, Extra, ExtraValue, Extras, FieldValue, Fields, MAX_EXTRAS, Sharing, Tone,
+};
+use fleet_proto::crew::{CrewPart, CrewSecret};
 use fleet_proto::hello::capability;
 use fleet_proto::identity::ClientHandshake;
 use fleet_proto::{Card, Hello, Identity, Message, Nonce, PublicKey, RefusalCode, Subscription};
@@ -104,6 +107,8 @@ impl Host {
 
 struct Raw {
     identity: Identity,
+    /// The capabilities the host's welcome gave.
+    welcome: Vec<String>,
     reader: BufReader<ReadHalf<TlsStream<TcpStream>>>,
     writer: WriteHalf<TlsStream<TcpStream>>,
 }
@@ -125,6 +130,7 @@ fn card(member: &str, fields: &[&'static str]) -> Card {
                 .collect(),
         ),
         source: None,
+        extra: Default::default(),
     }
 }
 
@@ -139,6 +145,23 @@ impl Raw {
         server: PublicKey,
         bind: bool,
     ) -> Result<Self, Option<Message>> {
+        let extra: &[&str] = if bind {
+            &[capability::TLS_BINDING]
+        } else {
+            &[]
+        };
+        Self::connect_with(addr, from, identity, server, extra).await
+    }
+
+    /// As [`Self::connect`], offering `extra` beyond cards, subscribe and join.
+    #[allow(clippy::result_large_err)]
+    async fn connect_with(
+        addr: SocketAddr,
+        from: IpAddr,
+        identity: Identity,
+        server: PublicKey,
+        extra: &[&str],
+    ) -> Result<Self, Option<Message>> {
         let socket = TcpSocket::new_v4().unwrap();
         socket.bind(SocketAddr::new(from, 0)).unwrap();
         let tcp = socket.connect(addr).await.unwrap();
@@ -152,13 +175,12 @@ impl Raw {
         let (r, w) = split(tls);
         let mut raw = Self {
             identity,
+            welcome: vec![],
             reader: BufReader::new(r),
             writer: w,
         };
         let mut caps = vec![capability::CARDS, capability::SUBSCRIBE, capability::JOIN];
-        if bind {
-            caps.push(capability::TLS_BINDING);
-        }
+        caps.extend_from_slice(extra);
         let nonce = Nonce::random().unwrap();
         raw.send(&Message::ClientHello {
             hello: Hello::new("raw", &caps),
@@ -185,7 +207,10 @@ impl Raw {
         .unwrap();
         raw.send(&Message::ClientProof { proof: answer }).await;
         match raw.next().await {
-            Some(Message::Welcome { .. }) => Ok(raw),
+            Some(Message::Welcome { capabilities, .. }) => {
+                raw.welcome = capabilities;
+                Ok(raw)
+            }
             other => Err(other),
         }
     }
@@ -267,7 +292,7 @@ fn refusal_code(m: &Message) -> Option<RefusalCode> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn three_members_join_see_each_other_and_get_no_roles_or_structure() {
     let host = Host::start(Limits::default()).await;
-    let mut a = host.join("Vega").await;
+    let mut a = host.join("Lark").await;
     let mut b = host.join("Rook").await;
     let mut c = host.join("Wren").await;
     host.until("four members", |h| h.host.member_count() == 4)
@@ -363,9 +388,9 @@ async fn codes_rotation_and_rejoin_by_key() {
     .await;
     assert_eq!(refusal_code(&wrong), Some(RefusalCode::BadCode));
 
-    let vega = Identity::generate().unwrap();
-    let seed = vega.seed();
-    let (mut a, joined) = Raw::join_as(&host, vega, LOOP, Some(&host.code()), "Vega").await;
+    let lark = Identity::generate().unwrap();
+    let seed = lark.seed();
+    let (mut a, joined) = Raw::join_as(&host, lark, LOOP, Some(&host.code()), "Lark").await;
     assert!(matches!(joined, Message::Joined { .. }));
     let old = host.code();
     let new = host.host.rotate().unwrap();
@@ -386,11 +411,11 @@ async fn codes_rotation_and_rejoin_by_key() {
 
     // A drop, then a rejoin by key with no code, after the rotation.
     drop(a);
-    host.until("vega dropped", |h| {
+    host.until("lark dropped", |h| {
         h.host.view().members.iter().filter(|m| m.connected).count() == 1
     })
     .await;
-    let (_, again) = Raw::join_as(&host, Identity::from_seed(seed), LOOP, None, "Vega").await;
+    let (_, again) = Raw::join_as(&host, Identity::from_seed(seed), LOOP, None, "Lark").await;
     assert!(matches!(again, Message::Joined { .. }), "{again:?}");
 }
 
@@ -490,7 +515,7 @@ async fn remove_drops_a_member_who_may_join_again_with_the_current_code() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_card_for_another_member_id_is_not_relayed() {
     let host = Host::start(Limits::default()).await;
-    let mut a = host.join("Vega").await;
+    let mut a = host.join("Lark").await;
     let mut b = host.join("Rook").await;
     let mb = b.member();
     let other = Identity::generate().unwrap().public().to_string();
@@ -549,7 +574,7 @@ async fn a_wrong_code_flood_from_one_address_does_not_stop_another() {
         other => panic!("{other:?}"),
     }
     // ...while another address joins.
-    host.join("Vega").await;
+    host.join("Lark").await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -560,7 +585,7 @@ async fn a_rejoin_after_a_host_restart_is_told_the_session_ended() {
     let host = Host::start_in(dir, Limits::default(), hid).await;
     let id = Identity::generate().unwrap();
     let seed = id.seed();
-    let (mut a, _) = Raw::join_as(&host, id, LOOP, Some(&host.code()), "Vega").await;
+    let (mut a, _) = Raw::join_as(&host, id, LOOP, Some(&host.code()), "Lark").await;
     let old = host.code();
     let Host { host: h, dir, .. } = host;
     h.stop().await;
@@ -570,7 +595,7 @@ async fn a_rejoin_after_a_host_restart_is_told_the_session_ended() {
     assert!(bye.is_some(), "members are told the host stopped");
     let host = Host::start_in(dir, Limits::default(), Identity::from_seed(hseed)).await;
     assert_ne!(host.code(), old);
-    let (_, ended) = Raw::join_as(&host, Identity::from_seed(seed), LOOP, None, "Vega").await;
+    let (_, ended) = Raw::join_as(&host, Identity::from_seed(seed), LOOP, None, "Lark").await;
     assert_eq!(refusal_code(&ended), Some(RefusalCode::SessionEnded));
     assert_ne!(
         RefusalCode::SessionEnded.hint(),
@@ -582,7 +607,7 @@ async fn a_rejoin_after_a_host_restart_is_told_the_session_ended() {
 async fn duplicate_handles_get_a_suffix() {
     let host = Host::start(Limits::default()).await;
     let mut handles = vec![];
-    for wanted in ["Vega", "vega", "VEGA", "Host"] {
+    for wanted in ["Lark", "lark", "LARK", "Host"] {
         let (_, joined) = Raw::join_as(
             &host,
             Identity::generate().unwrap(),
@@ -596,7 +621,7 @@ async fn duplicate_handles_get_a_suffix() {
         };
         handles.push(handle);
     }
-    assert_eq!(handles, ["Vega", "vega-2", "VEGA-3", "Host-2"]);
+    assert_eq!(handles, ["Lark", "lark-2", "LARK-3", "Host-2"]);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -650,7 +675,7 @@ async fn the_loopback_self_join_counts_as_a_member_and_is_never_limited() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn senders_are_asked_for_what_their_viewers_want_and_viewers_get_only_that() {
     let host = Host::start(Limits::default()).await;
-    let mut viewer = host.join("Vega").await;
+    let mut viewer = host.join("Lark").await;
     let mut sender = host.join("Rook").await;
     viewer
         .send(&Message::Subscribe {
@@ -724,6 +749,367 @@ async fn slow_and_silent_connections_are_capped_and_timed_out() {
     .await
     .unwrap();
     assert!(quiet.next().await.is_none());
-    host.join("Vega").await;
+    host.join("Lark").await;
     let _ = &host.hub;
+}
+
+/// A member on fleet-proto 0.5.0: offers `crew`, and announces its crew key once joined.
+struct CrewMember {
+    raw: Raw,
+    event: String,
+    secret: CrewSecret,
+}
+
+impl Host {
+    async fn join_crew(&self, handle: &str) -> CrewMember {
+        let mut raw = Raw::connect_with(
+            self.addr(),
+            LOOP,
+            Identity::generate().unwrap(),
+            self.identity.public(),
+            &[capability::TLS_BINDING, capability::CREW],
+        )
+        .await
+        .unwrap();
+        raw.send(&Message::Join {
+            code: Some(self.code()),
+            handle: handle.to_owned(),
+        })
+        .await;
+        let Some(Message::Joined { event, .. }) = raw.next().await else {
+            panic!("not joined");
+        };
+        let secret = CrewSecret::generate().unwrap();
+        raw.send(&Message::CrewKey(secret.announce(&raw.identity, &event)))
+            .await;
+        CrewMember { raw, event, secret }
+    }
+}
+
+impl CrewMember {
+    /// Reads until the roster lists `count` members, each of `members` with a crew key.
+    async fn until_crew(
+        &mut self,
+        count: usize,
+        members: &[String],
+    ) -> Vec<fleet_proto::RosterEntry> {
+        self.raw
+            .until(|m| match m {
+                Message::Roster { members: list, .. }
+                    if list.len() == count
+                        && members
+                            .iter()
+                            .all(|id| list.iter().any(|e| &e.member == id && e.crew.is_some())) =>
+                {
+                    Some(list)
+                }
+                _ => None,
+            })
+            .await
+            .expect("a roster with the crew keys")
+    }
+}
+
+/// Everything up to the next card from `member`, which comes after any crew line sent before it.
+async fn crew_before_card(raw: &mut Raw, member: &str) -> Vec<CrewPart> {
+    let mut crew = vec![];
+    raw.until(|m| match m {
+        Message::Crew(part) => {
+            crew.push(part);
+            None
+        }
+        Message::Card { card } if card.member == member => Some(()),
+        _ => None,
+    })
+    .await
+    .expect("the card");
+    crew
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn crew_lines_go_only_to_the_named_members_that_offered_crew() {
+    let host = Host::start(Limits::default()).await;
+    // A Hardpoint v0.1.1 member: no `crew` in its hello; any crew line would close it.
+    let mut old = host.join("Old").await;
+    let mut owner = host.join_crew("Owner").await;
+    let mut mate = host.join_crew("Mate").await;
+    let mut other = host.join_crew("Other").await;
+    // Capabilities: the host offers crew only to a side that offered it.
+    assert!(!old.welcome.iter().any(|c| c == capability::CREW));
+    assert!(owner.raw.welcome.iter().any(|c| c == capability::CREW));
+
+    // A crew key signed for another event is not carried.
+    let wrong = CrewSecret::generate().unwrap();
+    other
+        .raw
+        .send(&Message::CrewKey(
+            wrong.announce(&other.raw.identity, "p2p-other"),
+        ))
+        .await;
+    let ids = [owner.raw.member(), mate.raw.member()];
+    let roster = owner.until_crew(5, &ids).await;
+    let entry = |m: &str| roster.iter().find(|e| e.member == m).unwrap().clone();
+    assert!(entry(&old.member()).crew.is_none());
+    assert!(entry(&other.raw.member()).crew.is_none());
+    let mate_key = entry(&mate.raw.member()).crew.unwrap();
+    assert!(mate_key.verify(&mate.raw.identity.public(), &owner.event));
+
+    // Addressed to the mate and the old member: only the mate gets it.
+    let to = vec![
+        (mate.raw.member(), mate_key.key),
+        (old.member(), CrewSecret::generate().unwrap().public()),
+    ];
+    let plan = br#"{"grid":"secret"}"#;
+    let me = owner.raw.member();
+    let parts =
+        fleet_proto::crew::seal(&owner.raw.identity, &me, &owner.event, 1, &to, plan).unwrap();
+    for p in &parts {
+        owner.raw.send(&Message::Crew(p.clone())).await;
+    }
+    // A line claiming another sender is dropped.
+    let mut forged = parts[0].clone();
+    forged.from = other.raw.member();
+    owner.raw.send(&Message::Crew(forged)).await;
+    owner
+        .raw
+        .send(&Message::Card {
+            card: card(&me, &["ship.hull"]),
+        })
+        .await;
+
+    let got = crew_before_card(&mut mate.raw, &me).await;
+    assert_eq!(got, parts);
+    let opened = fleet_proto::crew::open(
+        &mate.secret,
+        &mate.raw.member(),
+        &mate.event,
+        &owner.raw.identity.public(),
+        &got[0],
+    )
+    .unwrap();
+    assert_eq!(opened, plan);
+    assert!(crew_before_card(&mut other.raw, &me).await.is_empty());
+    assert!(crew_before_card(&mut old, &me).await.is_empty());
+    // The old member is still connected: it gets the next card too.
+    owner
+        .raw
+        .send(&Message::Card {
+            card: card(&me, &["ship.hull"]),
+        })
+        .await;
+    assert!(old.card_from(&me).await.is_some());
+    assert_eq!(host.host.member_count(), 5);
+}
+
+/// The contract board is CIC only: a peer-to-peer host never offers `contracts` or `ask`, so a
+/// new member sends it nothing of the board.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_host_offers_no_contract_board() {
+    let host = Host::start(Limits::default()).await;
+    let raw = Raw::connect_with(
+        host.addr(),
+        LOOP,
+        Identity::generate().unwrap(),
+        host.identity.public(),
+        &[
+            capability::TLS_BINDING,
+            capability::CREW,
+            capability::CONTRACTS,
+            capability::ASK,
+        ],
+    )
+    .await
+    .unwrap();
+    assert!(raw.welcome.iter().any(|c| c == capability::CREW));
+    assert!(
+        !raw.welcome
+            .iter()
+            .any(|c| c == capability::CONTRACTS || c == capability::ASK),
+        "{:?}",
+        raw.welcome
+    );
+}
+
+impl Host {
+    /// A member whose hello offers `caps` beside cards, subscribe, join and the TLS binding.
+    async fn join_with(&self, handle: &str, caps: &[&str]) -> Raw {
+        let mut offered = vec![capability::TLS_BINDING];
+        offered.extend_from_slice(caps);
+        let identity = Identity::generate().unwrap();
+        let mut raw = Raw::connect_with(
+            self.addr(),
+            LOOP,
+            identity,
+            self.identity.public(),
+            &offered,
+        )
+        .await
+        .unwrap();
+        raw.send(&Message::Join {
+            code: Some(self.code()),
+            handle: handle.to_owned(),
+        })
+        .await;
+        let answer = raw.next().await.expect("an answer to join");
+        assert!(matches!(answer, Message::Joined { .. }), "{answer:?}");
+        raw
+    }
+}
+
+impl Raw {
+    async fn send_line(&mut self, line: &[u8]) {
+        self.writer.write_all(line).await.unwrap();
+        self.writer.flush().await.unwrap();
+    }
+
+    /// Waits until the host asks this sender for `extra`.
+    async fn asked_for(&mut self, extra: &str) -> Subscription {
+        self.until(|m| match m {
+            Message::Subscribe { subscription } if subscription.wants(extra) => Some(subscription),
+            _ => None,
+        })
+        .await
+        .expect("asked for the extra")
+    }
+
+    /// Waits until the host asks this sender for exactly `wanted`.
+    async fn asked_exactly(&mut self, wanted: &Subscription) {
+        self.until(|m| match m {
+            Message::Subscribe { subscription } if subscription == *wanted => Some(()),
+            _ => None,
+        })
+        .await
+        .expect("asked for exactly the union of the viewers' subscriptions");
+    }
+}
+
+fn heart() -> Extra {
+    Extra::new("my.heartrate", ExtraValue::Number(72.0))
+}
+
+/// Plan 3d: the host relays an extra to a viewer that asked for it and reads extras, and to
+/// no one else; the roster says who reads them.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn extras_reach_only_the_viewers_that_ask_for_them_and_read_them() {
+    let host = Host::start(Limits::default()).await;
+    let mut old = host.join("Old").await;
+    let mut viewer = host.join_with("Lark", &[capability::EXTRAS]).await;
+    let mut other = host.join_with("Kite", &[capability::EXTRAS]).await;
+    let mut sender = host.join_with("Rook", &[capability::EXTRAS]).await;
+    assert!(viewer.welcome.iter().any(|c| c == capability::EXTRAS));
+    assert!(!old.welcome.iter().any(|c| c == capability::EXTRAS));
+
+    let wants_heart = Subscription::of(["ship.hull", "my.heartrate"]);
+    viewer
+        .send(&Message::Subscribe {
+            subscription: wants_heart.clone(),
+        })
+        .await;
+    old.send(&Message::Subscribe {
+        subscription: wants_heart.clone(),
+    })
+    .await;
+    other
+        .send(&Message::Subscribe {
+            subscription: Subscription::of(["ship.hull"]),
+        })
+        .await;
+    // A viewer without a subscription counts as every card field, so the ask narrows to this
+    // union only once the host has all three subscriptions; old's alone already asks for the
+    // heart rate, which would let the card go before the viewer's is applied.
+    sender.asked_exactly(&wants_heart).await;
+
+    let ms = sender.member();
+    let mut c = card(&ms, &["ship.hull"]);
+    c.extra = Extras::new([heart(), Extra::new("game.ping", ExtraValue::Number(31.0))]);
+    sender.send(&Message::Card { card: c }).await;
+
+    let got = viewer.card_from(&ms).await.unwrap();
+    assert_eq!(got.extra.items(), [heart()]);
+    assert_eq!(got.fields.ids().collect::<Vec<_>>(), ["ship.hull"]);
+    let got = other.card_from(&ms).await.unwrap();
+    assert!(got.extra.is_empty(), "not asked for");
+    let got = old.card_from(&ms).await.unwrap();
+    assert!(got.extra.is_empty(), "an older Hardpoint is sent none");
+    assert_eq!(got.fields.ids().collect::<Vec<_>>(), ["ship.hull"]);
+
+    host.host.kick(&other.member()).unwrap();
+    let roster = viewer
+        .until(|m| match m {
+            Message::Roster { members, .. } if members.iter().any(|e| e.extras) => Some(members),
+            _ => None,
+        })
+        .await
+        .unwrap();
+    let entry = |m: &str| roster.iter().find(|e| e.member == m).unwrap().extras;
+    assert!(entry(&viewer.member()) && entry(&ms));
+    assert!(!entry(&old.member()));
+}
+
+/// The caps hold at the host: a sender that ignores them has its extras dropped there, and the
+/// fixed fields still arrive.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_host_applies_the_extras_caps_to_what_it_relays() {
+    let host = Host::start(Limits::default()).await;
+    let mut viewer = host.join_with("Lark", &[capability::EXTRAS]).await;
+    let mut sender = host.join_with("Rook", &[capability::EXTRAS]).await;
+    let mut ids: Vec<String> = (0..=MAX_EXTRAS).map(|i| format!("v.n{i:03}")).collect();
+    ids.push("my.heartrate".to_owned());
+    let all: Vec<&str> = std::iter::once("ship.hull")
+        .chain(ids.iter().map(String::as_str))
+        .collect();
+    viewer
+        .send(&Message::Subscribe {
+            subscription: Subscription::of(all),
+        })
+        .await;
+    sender.asked_for("v.n000").await;
+    let ms = sender.member();
+    let line = |extra: serde_json::Value| {
+        let mut v = serde_json::to_value(Message::Card {
+            card: card(&ms, &["ship.hull"]),
+        })
+        .unwrap();
+        v["card"]["extra"] = extra;
+        let mut line = serde_json::to_vec(&v).unwrap();
+        line.push(b'\n');
+        line
+    };
+
+    let many: Vec<serde_json::Value> = (0..=MAX_EXTRAS)
+        .map(|i| serde_json::json!({ "id": format!("v.n{i:03}"), "value": 1 }))
+        .collect();
+    sender
+        .send_line(&line(serde_json::Value::Array(many)))
+        .await;
+    let got = viewer.card_from(&ms).await.unwrap();
+    assert_eq!(
+        got.extra.items().len(),
+        MAX_EXTRAS,
+        "over the count: the first ones kept"
+    );
+    assert!(
+        got.extra.get("v.n000").is_some()
+            && got.extra.get(&format!("v.n{MAX_EXTRAS:03}")).is_none()
+    );
+    assert_eq!(got.fields.ids().collect::<Vec<_>>(), ["ship.hull"]);
+
+    sender
+        .send_line(&line(serde_json::json!([
+            { "id": "v.n000", "value": "x".repeat(500) },
+            { "id": "my.heartrate", "value": 72 },
+            { "id": "v.n001", "value": "<script>1</script>" },
+            { "id": "v.n002", "value": { "nested": true } }
+        ])))
+        .await;
+    let got = viewer.card_from(&ms).await.unwrap();
+    assert_eq!(
+        got.extra.ids().collect::<Vec<_>>(),
+        ["my.heartrate", "v.n001"]
+    );
+    assert_eq!(
+        got.extra.get("v.n001").unwrap().value,
+        ExtraValue::Text("<script>1</script>".into()),
+        "text, carried as text: the page draws it escaped"
+    );
 }

@@ -10,13 +10,31 @@ use serde_json::Value;
 /// The page's Fleet tab: the fleet view, detachable like a dashboard tab but not one, so it has
 /// an id no dashboard tab can have, no placement and no bezel, and is on every dashboard.
 pub const FLEET_TAB: &str = "@fleet";
+/// The Cargo and Map tabs: fixed tabs after Fleet, with the Fleet tab's window rules.
+pub const CARGO_TAB: &str = "@cargo";
+pub const MAP_TAB: &str = "@map";
 
-static FLEET: LazyLock<Tab> = LazyLock::new(|| Tab {
-    id: FLEET_TAB.to_owned(),
-    name: "Fleet".to_owned(),
-    placement: None,
-    bezel: None,
+fn fixed(id: &str, name: &str) -> Tab {
+    Tab {
+        id: id.to_owned(),
+        name: name.to_owned(),
+        placement: None,
+        bezel: None,
+    }
+}
+
+static FIXED: LazyLock<[Tab; 3]> = LazyLock::new(|| {
+    [
+        fixed(FLEET_TAB, "Fleet"),
+        fixed(CARGO_TAB, "Cargo"),
+        fixed(MAP_TAB, "Map"),
+    ]
 });
+
+/// A fixed tab by id: never a dashboard tab, never with a remembered display.
+fn fixed_tab(id: &str) -> Option<&'static Tab> {
+    FIXED.iter().find(|t| t.id == id)
+}
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Tab {
@@ -91,17 +109,24 @@ pub struct DashState {
     /// The generic dashboard's tabs while a ship's dashboard is on screen: a detached window
     /// keeps a generic tab when the ship's dashboard has none of its name.
     pub generic: Vec<Tab>,
-    pub confirm_group: Vec<String>,
+    /// The actions set to hold: hold is a key on the action only.
+    pub hold_actions: Vec<String>,
     /// Per toggle id, the page message a widget click sends (`values.toggles[id].click`).
     pub toggle_clicks: Vec<(String, Value)>,
+    /// Per toggle id, the action its click holds by (`values.toggles[id].hold`) and, by
+    /// position, the action a set to it holds by (`holdTo`), when those are set to hold.
+    pub toggle_holds: Vec<ToggleHold>,
 }
+
+/// A toggle id, the action its click holds by, and per position the action a set to it holds by.
+pub type ToggleHold = (String, Option<String>, Vec<(String, String)>);
 
 impl DashState {
     /// A tab by id, on screen or kept from the generic dashboard. Ids are unique across
     /// dashboards.
     pub fn tab(&self, id: &str) -> Option<&Tab> {
-        if id == FLEET_TAB {
-            return Some(&FLEET);
+        if let Some(t) = fixed_tab(id) {
+            return Some(t);
         }
         self.tabs.iter().chain(&self.generic).find(|t| t.id == id)
     }
@@ -109,8 +134,8 @@ impl DashState {
     /// The tab a detached window shows after the dashboard changed: the one of the same name on
     /// the new dashboard, else the generic one of that name, else its own if still there.
     pub fn follow(&self, old: &Tab) -> Option<&Tab> {
-        if old.id == FLEET_TAB {
-            return Some(&FLEET);
+        if let Some(t) = fixed_tab(&old.id) {
+            return Some(t);
         }
         let named = |t: &&Tab| t.name == old.name;
         self.tabs
@@ -162,8 +187,10 @@ impl DashState {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        self.confirm_group = push
-            .get("confirmGroup")
+        // A service from before decision J sends only the confirm group, which then always held.
+        self.hold_actions = push
+            .get("holdActions")
+            .or_else(|| push.get("confirmGroup"))
             .and_then(Value::as_array)
             .map(|a| {
                 a.iter()
@@ -183,10 +210,42 @@ impl DashState {
             .iter()
             .filter_map(|(id, t)| t.get("click").map(|c| (id.clone(), c.clone())))
             .collect();
+        let text = |v: &Value| v.as_str().map(str::to_owned);
+        self.toggle_holds = toggles
+            .iter()
+            .map(|(id, t)| {
+                let to = t.get("holdTo").and_then(Value::as_object);
+                let to = to.into_iter().flatten();
+                let to = to
+                    .filter_map(|(p, a)| Some((p.clone(), text(a)?)))
+                    .collect();
+                (id.clone(), t.get("hold").and_then(text), to)
+            })
+            .collect();
     }
 
-    pub fn is_confirm(&self, action: &str) -> bool {
-        self.confirm_group.iter().any(|a| a == action)
+    /// The action a press of `button` holds by, when it holds: hold is a key on the action only,
+    /// so an action set to hold, or the action a toggle's set or click sends when that one is. A
+    /// sequence never holds, and a mapping saved with a hold of its own is read without it.
+    pub fn hold_of(&self, button: &BezelButton) -> Option<String> {
+        match &button.bind {
+            BezelBind::Action { id } => self.hold_actions.contains(id).then(|| id.clone()),
+            BezelBind::Toggle { id, to } => {
+                let (_, click, by_position) = self.toggle_holds.iter().find(|(t, ..)| t == id)?;
+                match to {
+                    Some(to) => by_position
+                        .iter()
+                        .find(|(p, _)| p == to)
+                        .map(|(_, a)| a.clone()),
+                    None => click.clone(),
+                }
+            }
+            _ => None,
+        }
+    }
+
+    pub fn holds(&self, button: &BezelButton) -> bool {
+        self.hold_of(button).is_some()
     }
 }
 
@@ -206,6 +265,8 @@ mod tests {
                   "placement": { "displayLabel": "MFD Left", "fullscreen": true },
                   "bezel": { "gamepadId": "F16 MFD 1 (Vendor: 044f Product: b351)", "buttons": [
                     { "button": 0, "bind": { "kind": "action", "id": "v_self_destruct" } },
+                    { "button": 1, "bind": { "kind": "action", "id": "v_self_destruct" }, "hold": false },
+                    { "button": 2, "bind": { "kind": "action", "id": "v_lights" }, "hold": true },
                     { "button": 3, "bind": { "kind": "toggle", "id": "gear", "to": "on" }, "label": "Gear" },
                     { "button": 4, "bind": { "kind": "mode", "to": "SCM" } },
                     { "button": 5, "bind": { "kind": "sequence", "id": "power-up" } },
@@ -213,25 +274,50 @@ mod tests {
                   ] } },
                 { "id": 7 }
             ] },
-            "confirmGroup": ["v_self_destruct"]
+            "confirmGroup": ["v_self_destruct", "v_eject"],
+            "holdActions": ["v_self_destruct"],
+            "holdSequences": ["power-up"]
         });
+        s.apply_values(&json!({ "type": "values", "toggles": {
+            "gear": { "id": "gear", "holdTo": { "on": "v_gear_down_held" } }
+        } }));
         assert!(s.apply_dashboard(&push));
         assert_eq!(s.tabs.len(), 2, "the unreadable tab is skipped");
         let mip = s.tab("mip").unwrap();
         assert_eq!(mip.placement.as_ref().unwrap().display_label, "MFD Left");
         let bezel = mip.bezel.as_ref().unwrap();
         // The keybind bind (removed: the app is API only) is left out; the tab is kept.
-        assert_eq!(bezel.buttons.len(), 4);
-        assert_eq!(bezel.buttons[3].button, 5);
+        assert_eq!(bezel.buttons.len(), 6);
+        assert_eq!(bezel.buttons[5].button, 5);
         assert_eq!(
-            bezel.buttons[1].bind,
+            bezel.buttons[3].bind,
             BezelBind::Toggle {
                 id: "gear".into(),
                 to: Some("on".into())
             }
         );
-        assert!(s.is_confirm("v_self_destruct"));
-        assert!(!s.is_confirm("v_gear"));
+        let holds: Vec<bool> = bezel.buttons.iter().map(|b| s.holds(b)).collect();
+        // A sequence never holds; the gear's set to on holds as its entering action does.
+        assert_eq!(holds, [true, true, false, true, false, false]);
+    }
+
+    #[test]
+    fn the_cargo_and_map_tabs_are_fixed_like_the_fleet_tab() {
+        let mut s = DashState::default();
+        for (id, name) in [(CARGO_TAB, "Cargo"), (MAP_TAB, "Map")] {
+            let t = s.tab(id).unwrap().clone();
+            assert_eq!((t.name.as_str(), t.placement.is_none()), (name, true));
+            assert!(s.apply_dashboard(&json!({ "dashboard": { "tabs": [tab("cargo", name, true)] }, "board": { "id": "x" } })));
+            assert_eq!(
+                s.follow(&t).unwrap().id,
+                id,
+                "never follows a tab of the same name"
+            );
+            assert!(
+                s.restorable().iter().all(|r| r.id != id),
+                "no remembered display"
+            );
+        }
     }
 
     #[test]

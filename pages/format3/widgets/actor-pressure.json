@@ -1,0 +1,22 @@
+{
+ "format": 3,
+ "widgets": {
+  "actor.pressure": {
+   "name": "Pressure",
+   "category": "Actor",
+   "tip": "The pressure around you, on a dial with the catalog's caution and danger bands.",
+   "data": "actor.pressure",
+   "theme": "default",
+   "types": {
+    "dial": {
+     "type": "gauge-dial",
+     "text": {
+      "1": "Pressure"
+     }
+    },
+    "*": {}
+   },
+   "default": "readout"
+  }
+ }
+}

@@ -1,0 +1,1106 @@
+{
+ "source": "Star Citizen 5.0.0 LIVE build 13468618, English game strings (items_commodities_*), names only, descriptions and type keys left out",
+ "generated": "2026-12-19",
+ "commodities": [
+  {
+   "name": "AcryliPlex Composite",
+   "key": "items_commodities_acryliplex"
+  },
+  {
+   "name": "Agricium",
+   "key": "items_commodities_agricium"
+  },
+  {
+   "name": "Agricium (Ore)",
+   "key": "items_commodities_agricium_ore"
+  },
+  {
+   "name": "Agricultural Goods",
+   "key": "items_commodities_agriculturalGoods"
+  },
+  {
+   "name": "Agricultural Supplies",
+   "key": "items_commodities_agriculturalSupplies"
+  },
+  {
+   "name": "Altruciatoxin",
+   "key": "items_commodities_altruciatoxin"
+  },
+  {
+   "name": "Aluminum",
+   "key": "items_commodities_aluminum"
+  },
+  {
+   "name": "Aluminum (Ore)",
+   "key": "items_commodities_aluminum_ore"
+  },
+  {
+   "name": "Amiant Pod",
+   "key": "items_commodities_amiantpod"
+  },
+  {
+   "name": "Amioshi Plague",
+   "key": "items_commodities_amioshiplague"
+  },
+  {
+   "name": "Ammo Crate",
+   "key": "items_commodities_ammocrate,P"
+  },
+  {
+   "name": "Ammonia",
+   "key": "items_commodities_ammonia"
+  },
+  {
+   "name": "Anti-Hydrogen",
+   "key": "items_commodities_antiHydrogen"
+  },
+  {
+   "name": "Aphorite",
+   "key": "items_commodities_aphorite"
+  },
+  {
+   "name": "Aphorite (Raw)",
+   "key": "items_commodities_aphorite_raw"
+  },
+  {
+   "name": "Apoxygenite",
+   "key": "items_commodities_apoxygenite"
+  },
+  {
+   "name": "Argon",
+   "key": "items_commodities_argon"
+  },
+  {
+   "name": "Arsenic",
+   "key": "items_commodities_arsenic"
+  },
+  {
+   "name": "Aslarite",
+   "key": "items_commodities_aslarite"
+  },
+  {
+   "name": "Aslarite (Raw)",
+   "key": "items_commodities_aslarite_raw"
+  },
+  {
+   "name": "Astatine",
+   "key": "items_commodities_Astatine"
+  },
+  {
+   "name": "Atlasium",
+   "key": "items_commodities_atlasium"
+  },
+  {
+   "name": "Atlasium (8 SCU)",
+   "key": "items_commodities_atlasium_8scu"
+  },
+  {
+   "name": "Audio-Visual Equipment",
+   "key": "items_commodities_AudioVisualEquipment"
+  },
+  {
+   "name": "Beradom",
+   "key": "items_commodities_beradom"
+  },
+  {
+   "name": "Beradom (Raw)",
+   "key": "items_commodities_beradom_raw"
+  },
+  {
+   "name": "Beryl",
+   "key": "items_commodities_beryl"
+  },
+  {
+   "name": "Beryl (Raw)",
+   "key": "items_commodities_beryl_raw"
+  },
+  {
+   "name": "Bexalite",
+   "key": "items_commodities_bexalite"
+  },
+  {
+   "name": "Bexalite (Raw)",
+   "key": "items_commodities_bexalite_raw"
+  },
+  {
+   "name": "Biological Samples",
+   "key": "items_commodities_biologicalsamples,P"
+  },
+  {
+   "name": "Bioplastic",
+   "key": "items_commodities_bioplastic"
+  },
+  {
+   "name": "Blue Bilva",
+   "key": "items_commodities_bluebilva"
+  },
+  {
+   "name": "Borase",
+   "key": "items_commodities_borase"
+  },
+  {
+   "name": "Borase (Ore)",
+   "key": "items_commodities_borase_ore"
+  },
+  {
+   "name": "Boreal Quasi Grazer Egg",
+   "key": "items_commodities_quasigrazeregg_boreal"
+  },
+  {
+   "name": "Boron",
+   "key": "items_commodities_boron"
+  },
+  {
+   "name": "Cadmium Allinide",
+   "key": "items_commodities_cadmiumallinide"
+  },
+  {
+   "name": "Carbon",
+   "key": "items_commodities_carbon"
+  },
+  {
+   "name": "Carbon-Silk",
+   "key": "items_commodities_carbonsilk"
+  },
+  {
+   "name": "Carinite",
+   "key": "items_commodities_carinite"
+  },
+  {
+   "name": "Carinite (Pure)",
+   "key": "items_commodities_carinite_pure"
+  },
+  {
+   "name": "Carinite (Raw)",
+   "key": "items_commodities_carinite_raw"
+  },
+  {
+   "name": "Cave Kopion Horn",
+   "key": "items_commodities_kopionhorn_cave"
+  },
+  {
+   "name": "Chlorine",
+   "key": "items_commodities_chlorine"
+  },
+  {
+   "name": "CK13-GID Seed Blend",
+   "key": "items_commodities_CK13GIDSeeds"
+  },
+  {
+   "name": "Coal",
+   "key": "items_commodities_Coal"
+  },
+  {
+   "name": "Cobalt",
+   "key": "items_commodities_cobalt"
+  },
+  {
+   "name": "Combat Supplies",
+   "key": "items_commodities_militarySupplies,P"
+  },
+  {
+   "name": "Compboard",
+   "key": "items_commodities_compboard"
+  },
+  {
+   "name": "Construction Materials",
+   "key": "items_commodities_ConstructionMaterials"
+  },
+  {
+   "name": "Construction Pieces",
+   "key": "items_commodities_ConstructionMaterialsScraps"
+  },
+  {
+   "name": "Construction Rubble",
+   "key": "items_commodities_ConstructionMaterialsPowder"
+  },
+  {
+   "name": "Construction Salvage",
+   "key": "items_commodities_ConstructionMaterialsChunks"
+  },
+  {
+   "name": "Consumer Goods",
+   "key": "items_commodities_ConsumerGoods"
+  },
+  {
+   "name": "Copper",
+   "key": "items_commodities_copper"
+  },
+  {
+   "name": "Copper (Ore)",
+   "key": "items_commodities_copper_ore"
+  },
+  {
+   "name": "Corundum",
+   "key": "items_commodities_corundum"
+  },
+  {
+   "name": "Corundum (Raw)",
+   "key": "items_commodities_corundum_raw"
+  },
+  {
+   "name": "Crude Oil",
+   "key": "items_commodities_crudeOil"
+  },
+  {
+   "name": "DCSR2",
+   "key": "items_commodities_DCSR2"
+  },
+  {
+   "name": "Decari Pod",
+   "key": "items_commodities_decaripod"
+  },
+  {
+   "name": "Degnous Root",
+   "key": "items_commodities_degnousroot"
+  },
+  {
+   "name": "Desert Quasi Grazer Egg",
+   "key": "items_commodities_quasigrazeregg"
+  },
+  {
+   "name": "Detatrine",
+   "key": "items_commodities_detatrine"
+  },
+  {
+   "name": "Diamond",
+   "key": "items_commodities_diamond"
+  },
+  {
+   "name": "Diamond (Raw)",
+   "key": "items_commodities_diamond_raw"
+  },
+  {
+   "name": "Diamond Laminate",
+   "key": "items_commodities_diamondlaminate"
+  },
+  {
+   "name": "Diluthermex",
+   "key": "items_commodities_diluthermex"
+  },
+  {
+   "name": "Distilled Spirits",
+   "key": "items_commodities_distilledSpirits"
+  },
+  {
+   "name": "Dolivine",
+   "key": "items_commodities_dolivine"
+  },
+  {
+   "name": "Dolivine (Raw)",
+   "key": "items_commodities_dolivine_raw"
+  },
+  {
+   "name": "Dopple",
+   "key": "items_commodities_dopple"
+  },
+  {
+   "name": "Dymantium",
+   "key": "items_commodities_dymantium"
+  },
+  {
+   "name": "DynaFlex",
+   "key": "items_commodities_dynaflex"
+  },
+  {
+   "name": "E'tam",
+   "key": "items_commodities_etam"
+  },
+  {
+   "name": "Elespo",
+   "key": "items_commodities_elespo"
+  },
+  {
+   "name": "Eriesium",
+   "key": "items_commodities_eriesium"
+  },
+  {
+   "name": "Europium",
+   "key": "items_commodities_europium"
+  },
+  {
+   "name": "EVA Fuel",
+   "key": "items_commodities_evaFuel,P"
+  },
+  {
+   "name": "Feynmaline",
+   "key": "items_commodities_feynmaline"
+  },
+  {
+   "name": "Feynmaline (Raw)",
+   "key": "items_commodities_feynmaline_raw"
+  },
+  {
+   "name": "Fireworks",
+   "key": "items_commodities_Fireworks"
+  },
+  {
+   "name": "Flareweed Stalk",
+   "key": "items_commodities_flareweedstalk"
+  },
+  {
+   "name": "Fluorine",
+   "key": "items_commodities_fluorine"
+  },
+  {
+   "name": "Fotia Seedpod",
+   "key": "items_commodities_fotiascrub"
+  },
+  {
+   "name": "Freeze",
+   "key": "items_commodities_freeze"
+  },
+  {
+   "name": "Fresh Food",
+   "key": "items_commodities_freshFood"
+  },
+  {
+   "name": "Gasping Weevil Eggs",
+   "key": "items_commodities_GaspingWeevilEggs"
+  },
+  {
+   "name": "Gatala Fungi",
+   "key": "items_commodities_gatalafungi"
+  },
+  {
+   "name": "Genmod Seeds",
+   "key": "items_commodities_genmodseeds,P"
+  },
+  {
+   "name": "Glacosite",
+   "key": "items_commodities_glacosite"
+  },
+  {
+   "name": "Glacosite (Raw)",
+   "key": "items_commodities_glacosite_raw"
+  },
+  {
+   "name": "Glow",
+   "key": "items_commodities_glow"
+  },
+  {
+   "name": "Gold",
+   "key": "items_commodities_gold"
+  },
+  {
+   "name": "Gold (Ore)",
+   "key": "items_commodities_gold_ore"
+  },
+  {
+   "name": "Golden Medmon",
+   "key": "items_commodities_goldenmedmon"
+  },
+  {
+   "name": "Grassland Quasi Grazer Egg",
+   "key": "items_commodities_quasigrazeregg_grassland"
+  },
+  {
+   "name": "Hadanite",
+   "key": "items_commodities_hadanite"
+  },
+  {
+   "name": "Hadanite (Raw)",
+   "key": "items_commodities_hadanite_raw"
+  },
+  {
+   "name": "Heart of the Woods",
+   "key": "items_commodities_heartofthewoods"
+  },
+  {
+   "name": "Helium",
+   "key": "items_commodities_helium"
+  },
+  {
+   "name": "Hephaestanite",
+   "key": "items_commodities_hephaestanite"
+  },
+  {
+   "name": "Hephaestanite (R)",
+   "key": "items_commodities_hephaestanite_raw,P"
+  },
+  {
+   "name": "HLX99 Hyperprocessors",
+   "key": "items_commodities_HLX99Hyperprocessors"
+  },
+  {
+   "name": "Human Food Bars",
+   "key": "items_commodities_HumanFoodBars"
+  },
+  {
+   "name": "Hydrogen",
+   "key": "items_commodities_hydrogen"
+  },
+  {
+   "name": "Inert Materials",
+   "key": "items_commodities_inert_materials"
+  },
+  {
+   "name": "Iodine",
+   "key": "items_commodities_iodine"
+  },
+  {
+   "name": "Iron",
+   "key": "items_commodities_iron,P"
+  },
+  {
+   "name": "Iron (Ore)",
+   "key": "items_commodities_iron_ore,P"
+  },
+  {
+   "name": "Irradiated Kopion Horn",
+   "key": "items_commodities_kopionhorn_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Egg",
+   "key": "items_commodities_valakkaregg_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Fang (Adult)",
+   "key": "items_commodities_valakkarfang_adult_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Fang (Apex)",
+   "key": "items_commodities_valakkarfang_apex_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Fang (Juvenile)",
+   "key": "items_commodities_valakkarfang_juvenile_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Hide",
+   "key": "items_commodities_valakkarhide_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Pearl",
+   "key": "items_commodities_valakkarpearl_apex_irradiated"
+  },
+  {
+   "name": "Irradiated Valakkar Pearl (Grade A)",
+   "key": "items_commodities_valakkarpearl_apex_irradiated_tier3"
+  },
+  {
+   "name": "Irradiated Valakkar Pearl (Grade AA)",
+   "key": "items_commodities_valakkarpearl_apex_irradiated_tier2"
+  },
+  {
+   "name": "Irradiated Valakkar Pearl (Grade AAA)",
+   "key": "items_commodities_valakkarpearl_apex_irradiated_tier1"
+  },
+  {
+   "name": "Irradiated Valakkar Pearl (Grade B)",
+   "key": "items_commodities_valakkarpearl_apex_irradiated_tier4"
+  },
+  {
+   "name": "Irradiated Valakkar Pearl (Grade C)",
+   "key": "items_commodities_valakkarpearl_apex_irradiated_tier5"
+  },
+  {
+   "name": "Jaclium",
+   "key": "items_commodities_jaclium"
+  },
+  {
+   "name": "Jaclium (Ore)",
+   "key": "items_commodities_jaclium_ore"
+  },
+  {
+   "name": "Jahlium",
+   "key": "items_commodities_jahlium"
+  },
+  {
+   "name": "Janalite",
+   "key": "items_commodities_janalite"
+  },
+  {
+   "name": "Janalite (Raw)",
+   "key": "items_commodities_janalite_raw"
+  },
+  {
+   "name": "Jumping Limes",
+   "key": "items_commodities_jumpinglimes"
+  },
+  {
+   "name": "Jungle Quasi Grazer Egg",
+   "key": "items_commodities_quasigrazeregg_jungle"
+  },
+  {
+   "name": "Kopion Horn",
+   "key": "items_commodities_kopionhorn"
+  },
+  {
+   "name": "Krypton",
+   "key": "items_commodities_krypton"
+  },
+  {
+   "name": "Laranite",
+   "key": "items_commodities_laranite"
+  },
+  {
+   "name": "Laranite (Raw)",
+   "key": "items_commodities_laranite_raw"
+  },
+  {
+   "name": "Lastaprene",
+   "key": "items_commodities_lastaprene"
+  },
+  {
+   "name": "LifeCure Medsticks",
+   "key": "items_commodities_LifeCureMedSticks"
+  },
+  {
+   "name": "Lindinium",
+   "key": "items_commodities_lindinium"
+  },
+  {
+   "name": "Lindinium (Ore)",
+   "key": "items_commodities_lindinium_ore"
+  },
+  {
+   "name": "Lithium",
+   "key": "items_commodities_lithium"
+  },
+  {
+   "name": "Lumborb Pod",
+   "key": "items_commodities_lumborbpod"
+  },
+  {
+   "name": "Luminalia Gift",
+   "key": "items_commodities_special_holidaybox"
+  },
+  {
+   "name": "Lunes (Spiral Fruit)",
+   "key": "items_commodities_spiral"
+  },
+  {
+   "name": "Lycara",
+   "key": "items_commodities_lycara"
+  },
+  {
+   "name": "Magnesium",
+   "key": "items_commodities_magnesium"
+  },
+  {
+   "name": "Mala",
+   "key": "items_commodities_mala"
+  },
+  {
+   "name": "Marok Gem",
+   "key": "items_commodities_marokgem"
+  },
+  {
+   "name": "Maze",
+   "key": "items_commodities_maze"
+  },
+  {
+   "name": "MedGel",
+   "key": "items_commodities_medGel,P"
+  },
+  {
+   "name": "Medical Supplies",
+   "key": "items_commodities_medicalSupplies"
+  },
+  {
+   "name": "MedPens",
+   "key": "items_commodities_medPens"
+  },
+  {
+   "name": "Mercury",
+   "key": "items_commodities_mercury"
+  },
+  {
+   "name": "Methane",
+   "key": "items_commodities_methane"
+  },
+  {
+   "name": "Mixed Mining",
+   "key": "items_commodities_mixedMining"
+  },
+  {
+   "name": "mobyGlass Personal Computers",
+   "key": "items_commodities_mobyGlass"
+  },
+  {
+   "name": "Molina Mold Samples",
+   "key": "items_commodities_MoldSamples"
+  },
+  {
+   "name": "Molina Mold Treatment",
+   "key": "items_commodities_MoldTreatment"
+  },
+  {
+   "name": "Molina Ventilation Filters",
+   "key": "items_commodities_VentFilters"
+  },
+  {
+   "name": "Neodymium",
+   "key": "items_commodities_neodymium"
+  },
+  {
+   "name": "Neograph",
+   "key": "items_commodities_neograph"
+  },
+  {
+   "name": "Neon",
+   "key": "items_commodities_neon"
+  },
+  {
+   "name": "Nereus",
+   "key": "items_commodities_nereus"
+  },
+  {
+   "name": "Nitrogen",
+   "key": "items_commodities_nitrogen"
+  },
+  {
+   "name": "Omnapoxy",
+   "key": "items_commodities_omnapoxy"
+  },
+  {
+   "name": "Organics",
+   "key": "items_commodities_organimass"
+  },
+  {
+   "name": "Organs",
+   "key": "items_commodities_organs,P"
+  },
+  {
+   "name": "Osoian Hides",
+   "key": "items_commodities_OsoianHides"
+  },
+  {
+   "name": "Ouratite",
+   "key": "items_commodities_ouratite"
+  },
+  {
+   "name": "Oxygen",
+   "key": "items_commodities_oxygen"
+  },
+  {
+   "name": "OxyPens",
+   "key": "items_commodities_oxyPens"
+  },
+  {
+   "name": "Oza",
+   "key": "items_commodities_oza"
+  },
+  {
+   "name": "Partillium",
+   "key": "items_commodities_partillium"
+  },
+  {
+   "name": "Party Favors",
+   "key": "items_commodities_PartyFavors"
+  },
+  {
+   "name": "Phosphorus",
+   "key": "items_commodities_phosphorus"
+  },
+  {
+   "name": "Pingala Seeds",
+   "key": "items_commodities_pingala"
+  },
+  {
+   "name": "Pitambu",
+   "key": "items_commodities_pitambu"
+  },
+  {
+   "name": "Polonium",
+   "key": "items_commodities_polonium"
+  },
+  {
+   "name": "Potassium",
+   "key": "items_commodities_potassium"
+  },
+  {
+   "name": "Pouchweed",
+   "key": "items_commodities_pouchweed"
+  },
+  {
+   "name": "Praseodymium",
+   "key": "items_commodities_praseodymium"
+  },
+  {
+   "name": "Pressurized Ice",
+   "key": "items_commodities_pressurized_ice,P"
+  },
+  {
+   "name": "Processed Food",
+   "key": "items_commodities_processedFood"
+  },
+  {
+   "name": "Prota",
+   "key": "items_commodities_prota"
+  },
+  {
+   "name": "Quantainium",
+   "key": "items_commodities_quantainium"
+  },
+  {
+   "name": "Quantainium (Raw)",
+   "key": "items_commodities_quantainium_raw"
+  },
+  {
+   "name": "Quartz",
+   "key": "items_commodities_quartz"
+  },
+  {
+   "name": "Quartz (Raw)",
+   "key": "items_commodities_quartz_raw"
+  },
+  {
+   "name": "Quasi Grazer Tongue",
+   "key": "items_commodities_quasigrazertongue"
+  },
+  {
+   "name": "Ranta Dung",
+   "key": "items_commodities_rantadung"
+  },
+  {
+   "name": "Raw Ice",
+   "key": "items_commodities_raw_ice,P"
+  },
+  {
+   "name": "Raw Ouratite",
+   "key": "items_commodities_raw_ouratite"
+  },
+  {
+   "name": "Raw Silicon",
+   "key": "items_commodities_raw_silicon,P"
+  },
+  {
+   "name": "Redfin Energy Modulators",
+   "key": "items_commodities_RedfinEnergyModulator"
+  },
+  {
+   "name": "Revenant Pod",
+   "key": "items_commodities_revenantpod"
+  },
+  {
+   "name": "Revenant Tree Pollen",
+   "key": "items_commodities_altruciatoxin_unprocessed"
+  },
+  {
+   "name": "Riccite",
+   "key": "items_commodities_riccite"
+  },
+  {
+   "name": "Riccite (Ore)",
+   "key": "items_commodities_riccite_ore"
+  },
+  {
+   "name": "Rock",
+   "key": "items_commodities_waste_rock"
+  },
+  {
+   "name": "RS1 Odysey Spacesuits",
+   "key": "items_commodities_RS1OdyseySpacesuits"
+  },
+  {
+   "name": "Rubidium",
+   "key": "items_commodities_rubidium"
+  },
+  {
+   "name": "Sadaryx",
+   "key": "items_commodities_sadaryx"
+  },
+  {
+   "name": "Sadaryx (Raw)",
+   "key": "items_commodities_sadaryx_raw"
+  },
+  {
+   "name": "Saldynium",
+   "key": "items_commodities_saldynium"
+  },
+  {
+   "name": "Saldynium (Ore)",
+   "key": "items_commodities_saldynium_ore"
+  },
+  {
+   "name": "Sarilus",
+   "key": "items_commodities_sarilus"
+  },
+  {
+   "name": "Savannah Kopion Horn",
+   "key": "items_commodities_kopionhorn_savannah"
+  },
+  {
+   "name": "Savrilium",
+   "key": "items_commodities_savrilium"
+  },
+  {
+   "name": "Savrilium (Ore)",
+   "key": "items_commodities_savrilium_ore"
+  },
+  {
+   "name": "SCR",
+   "key": "items_commodities_scr"
+  },
+  {
+   "name": "Scrap",
+   "key": "items_commodities_scrap"
+  },
+  {
+   "name": "Selenium",
+   "key": "items_commodities_selenium"
+  },
+  {
+   "name": "Ship Ammunition - Size 1",
+   "key": "items_commodities_shipammo_size_1,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 2",
+   "key": "items_commodities_shipammo_size_2,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 3",
+   "key": "items_commodities_shipammo_size_3,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 4",
+   "key": "items_commodities_shipammo_size_4,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 5",
+   "key": "items_commodities_shipammo_size_5,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 6",
+   "key": "items_commodities_shipammo_size_6,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 7",
+   "key": "items_commodities_shipammo_size_7,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 8",
+   "key": "items_commodities_shipammo_size_8,P"
+  },
+  {
+   "name": "Ship Ammunition - Size 9",
+   "key": "items_commodities_shipammo_size_9,P"
+  },
+  {
+   "name": "Ship Decoy Countermeasures",
+   "key": "items_commodities_countermeasures_decoy,P"
+  },
+  {
+   "name": "Ship Noise Countermeasures",
+   "key": "items_commodities_countermeasures_noise,P"
+  },
+  {
+   "name": "Silicon",
+   "key": "items_commodities_silicon"
+  },
+  {
+   "name": "Silnex",
+   "key": "items_commodities_silnex"
+  },
+  {
+   "name": "SLAM",
+   "key": "items_commodities_slam"
+  },
+  {
+   "name": "Sodium",
+   "key": "items_commodities_sodium"
+  },
+  {
+   "name": "Souvenirs",
+   "key": "items_commodities_Souvenirs"
+  },
+  {
+   "name": "Steel",
+   "key": "items_commodities_steel"
+  },
+  {
+   "name": "Stileron",
+   "key": "items_commodities_stileron"
+  },
+  {
+   "name": "Stileron (Ore)",
+   "key": "items_commodities_stileron_ore"
+  },
+  {
+   "name": "Stims",
+   "key": "items_commodities_stims"
+  },
+  {
+   "name": "Stolen Goods",
+   "key": "items_commodities_stolengoods"
+  },
+  {
+   "name": "Stone Bug Shell",
+   "key": "items_commodities_stonebugshell"
+  },
+  {
+   "name": "Sulfer Moss",
+   "key": "items_commodities_sulfermoss"
+  },
+  {
+   "name": "Sunset Berries",
+   "key": "items_commodities_sunsetberry"
+  },
+  {
+   "name": "Taranite",
+   "key": "items_commodities_taranite"
+  },
+  {
+   "name": "Taranite (Raw)",
+   "key": "items_commodities_taranite_raw"
+  },
+  {
+   "name": "Tellurium",
+   "key": "items_commodities_tellurim"
+  },
+  {
+   "name": "ThermalFoam",
+   "key": "items_commodities_thermalfoam"
+  },
+  {
+   "name": "Thorium",
+   "key": "items_commodities_thorium"
+  },
+  {
+   "name": "Thrust",
+   "key": "items_commodities_thrust"
+  },
+  {
+   "name": "Tin",
+   "key": "items_commodities_tin"
+  },
+  {
+   "name": "Tin (Ore)",
+   "key": "items_commodities_tin_ore"
+  },
+  {
+   "name": "Titanium",
+   "key": "items_commodities_titanium"
+  },
+  {
+   "name": "Titanium (Ore)",
+   "key": "items_commodities_titanium_ore"
+  },
+  {
+   "name": "Torite",
+   "key": "items_commodities_torite"
+  },
+  {
+   "name": "Torite (Ore)",
+   "key": "items_commodities_torite_ore"
+  },
+  {
+   "name": "Tritium",
+   "key": "items_commodities_tritium"
+  },
+  {
+   "name": "Tundra Kopion Horn",
+   "key": "items_commodities_kopionhorn_tundra"
+  },
+  {
+   "name": "Tundra Quasi Grazer Egg",
+   "key": "items_commodities_quasigrazeregg_tundra"
+  },
+  {
+   "name": "Tungsten",
+   "key": "items_commodities_tungsten"
+  },
+  {
+   "name": "Tungsten (Ore)",
+   "key": "items_commodities_tungsten_ore"
+  },
+  {
+   "name": "Uncut SLAM",
+   "key": "items_commodities_uncutslam"
+  },
+  {
+   "name": "Uranium",
+   "key": "items_commodities_uranium"
+  },
+  {
+   "name": "Valakkar Fang",
+   "key": "items_commodities_valakkarfang"
+  },
+  {
+   "name": "Valakkar Fang (Adult)",
+   "key": "items_commodities_valakkarfang_adult"
+  },
+  {
+   "name": "Valakkar Fang (Apex)",
+   "key": "items_commodities_valakkarfang_apex"
+  },
+  {
+   "name": "Valakkar Fang (Juvenile)",
+   "key": "items_commodities_valakkarfang_juvenile"
+  },
+  {
+   "name": "Vent Slug",
+   "key": "items_commodities_ventslug"
+  },
+  {
+   "name": "Virus Cultures",
+   "key": "items_commodities_viruscultures,P"
+  },
+  {
+   "name": "Waste",
+   "key": "items_commodities_waste"
+  },
+  {
+   "name": "WiDoW",
+   "key": "items_commodities_widow"
+  },
+  {
+   "name": "Wuotan Seed",
+   "key": "items_commodities_wuotanseed"
+  },
+  {
+   "name": "Xa'Pyen",
+   "key": "items_commodities_xapyen"
+  },
+  {
+   "name": "Xenon",
+   "key": "items_commodities_xenon"
+  },
+  {
+   "name": "Year of the Dog Envelope",
+   "key": "items_commodities_special_lunar_envelope_1_dog_a"
+  },
+  {
+   "name": "Year of the Horse Envelope",
+   "key": "items_commodities_special_lunar_envelope"
+  },
+  {
+   "name": "Year of the Monkey Envelope",
+   "key": "items_commodities_special_lunar_envelope_1_monkey_a"
+  },
+  {
+   "name": "Year of the Pig Envelope",
+   "key": "items_commodities_special_lunar_envelope_1_pig_a"
+  },
+  {
+   "name": "Year of the Ram Envelope",
+   "key": "items_commodities_special_lunar_envelope_1_ram_a"
+  },
+  {
+   "name": "Year of the Rat Envelope",
+   "key": "items_commodities_special_lunar_envelope_1_rat_a"
+  },
+  {
+   "name": "Year of the Rooster Envelope",
+   "key": "items_commodities_special_lunar_envelope_1_rooster_a"
+  },
+  {
+   "name": "Yormandi Eye",
+   "key": "items_commodities_yormandi_eye"
+  },
+  {
+   "name": "Yormandi Tongue",
+   "key": "items_commodities_yormandi_tongue"
+  },
+  {
+   "name": "Zeta-Prolanide",
+   "key": "items_commodities_zetaprolanide"
+  },
+  {
+   "name": "Zip",
+   "key": "items_commodities_zip"
+  }
+ ]
+}

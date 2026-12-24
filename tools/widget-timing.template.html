@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hardpoint: are file widgets smooth on this machine?</title>
+  <style>
+    @font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; src: url(data:font/woff2;base64,{{FONT500}}) format("woff2"); }
+    @font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; src: url(data:font/woff2;base64,{{FONT600}}) format("woff2"); }
+    :root { --bg: #0b0f14; --panel: #121821; --panel-2: #18202b; --surface: #121821; --fg: #d7e2ee; --dim: #8796a8; --faint: #4c5868; --value: #e8f1fb; --accent: #4fd1c5;
+      --line: #2a3644; --ok: #4fd1a5; --warn: #f2b84b; --bad: #f2555a; --bar: #4fd1c5; --lamp-on-fg: #4fd1c5; --lamp-on-bg: #12403d; --lamp-off-bg: #1a222c;
+      --m-warn-fg: #f2b84b; --m-bad-fg: #f2555a; --m-nd-fg: #6b7889; --radius: 4px; --pad: 9px; --fs-label: 11px; --weight-value: 600; --weight-label: 500; --tracking: .06em; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 14px system-ui, sans-serif; }
+    header { padding: 12px 14px; display: grid; gap: 6px; border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 16px; }
+    #verdict { font: 600 28px "Barlow Semi Condensed", system-ui, sans-serif; letter-spacing: .04em; }
+    #verdict.ok { color: var(--ok); } #verdict.bad { color: var(--bad); } #verdict.wait { color: var(--dim); }
+    #why, #numbers, #device, .rule { font-variant-numeric: tabular-nums; }
+    .rule, #device { color: var(--dim); font-size: 13px; }
+    button { justify-self: start; font: inherit; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
+    button[hidden] { display: none; }
+    #board { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+    .tile { position: relative; }
+    .w { position: absolute; inset: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    text { font-family: "Barlow Semi Condensed", system-ui, sans-serif; fill: var(--fg); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Are widgets from files smooth on this machine?</h1>
+    <div id="verdict" class="wait">Measuring...</div>
+    <div id="why">Keep this window in front and leave the mouse still for {{SECONDS}} seconds.</div>
+    <div id="numbers"></div>
+    <div class="rule">The rule: SMOOTH when 95 in 100 screen frames arrive within 20 ms and 95 in 100 widget draws take
+      under 8 ms. All {{COUNT}} widgets draw up to 30 times a second whether they are on screen or not (the dashboard skips widgets
+      off screen; this test does not), so a small screen still measures the full drawing cost. The browser paints only what
+      is on screen, so the screen frames leave out the paint of widgets scrolled away.</div>
+    <div id="device"></div>
+    <button id="again" type="button" hidden>Run again</button>
+  </header>
+  <div id="board"></div>
+  <script>{{GAUGES}}</script>
+  <script>{{ENGINE}}</script>
+  <script>
+    "use strict";
+    // Built from Hardpoint {{COMMIT}}: the engine and the built-in widget files are inlined, so the page needs no network.
+    const SECONDS = Number(new URLSearchParams(location.search).get("s")) || {{SECONDS}};
+    const CELL = 48;
+    const FS = { label: 11, small: 12, value: 15, big: 22 };
+    const SET = {{SET}};
+    const IMAGES = {{IMAGES}};
+    const DEFS = {{DEFS}};
+    const RULE = { frameP95: 20, engineP95: 8 };
+    HP_WIDGETS.loop.options.drawHidden = true;
+
+    /** Synthetic telemetry that changes every frame, so every widget redraws every frame. */
+    function valsAt(t) {
+      const bpm = 72 + 40 * Math.sin(t / 3);
+      return {
+        values: {
+          "actor.heart_rate": { text: `${bpm.toFixed(0)} bpm`, tone: "ok" },
+          "ship.heading": { text: String((t * 23) % 360), tone: "info" },
+          "ship.shields": { text: "", tone: "ok", fraction: 0.5 + 0.5 * Math.sin(t) },
+          "app.link": { text: "LIVE", tone: "ok", on: true }, "app.in_ship": { text: "IN SHIP", tone: "ok", on: true },
+          "ship.name": { text: "Cutlass Black", tone: "info" }, "actor.locomotion": { text: "seated", tone: "info" },
+          "actor.health": { text: `${Math.round(60 + 40 * Math.sin(t / 2))} %`, tone: "ok", fraction: 0.6 + 0.4 * Math.sin(t / 2) },
+          "actor.body_temperature": { text: "37.1 °C", tone: "ok" }, "actor.life": { text: "UP", tone: "ok" },
+        },
+        modes: { master_mode: { freshness: "fresh", position: Math.floor(t / 2) % 2 ? "nav" : "scm" }, operator_mode: { freshness: "fresh", position: ["qtm", "flt"][Math.floor(t / 3) % 2] }, "power.thrusters": { freshness: "fresh", position: Math.floor(t / 2) % 2 ? "on" : "off" } },
+        shieldFaces: [0, 1, 2, 3].map((i) => ({ fraction: 0.5 + 0.5 * Math.sin(t + i) })),
+        weapons: { countermeasures: [{ type: "DECOY", amount: Math.floor(t) % 9 }, { type: "NOISE", amount: 4 }] },
+      };
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const views = [];
+    for (const [name, count, w, h] of SET) {
+      const c = HP_WIDGETS.compile(DEFS[name]);
+      if (c.errors) throw new Error(`${name}: ${JSON.stringify(c.errors)}`);
+      for (let i = 0; i < count; i++) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.style.width = `${w * CELL - 6}px`;
+        tile.style.height = `${h * CELL - 6}px`;
+        $("board").appendChild(tile);
+        const view = HP_WIDGETS.mount(c.widget, { icon: () => null, image: (n, f) => IMAGES[f], send: (p, done) => done(true) });
+        tile.appendChild(view.el);
+        views.push({ view, layout: { W: w * CELL - 6, H: h * CELL - 6, cell: CELL, pad: 9, fs: FS, mono: false, label: "" } });
+      }
+    }
+
+    function device() {
+      const s = window.screen;
+      return [
+        `Browser: ${navigator.userAgent}`,
+        `Screen ${s.width} x ${s.height}, window ${innerWidth} x ${innerHeight}, devicePixelRatio ${devicePixelRatio}, ${navigator.hardwareConcurrency || "unknown"} logical processors`,
+      ];
+    }
+
+    function measure() {
+      const stats = HP_WIDGETS.loop.stats;
+      const frames = [];
+      let last = 0, start = 0, fewestShown = views.length, hidden = false, pressTick = -1;
+      $("verdict").className = "wait";
+      $("verdict").textContent = "Measuring...";
+      $("numbers").textContent = "";
+      $("again").hidden = true;
+      const onHide = () => { if (document.hidden) hidden = true; };
+      document.addEventListener("visibilitychange", onHide);
+      function feed(now) {
+        const vals = valsAt(now / 1000);
+        for (const v of views) v.view.update(vals, v.layout);
+        // Push buttons are pressed every 2 s, as a player would, so their timed steps draw too.
+        if (Math.floor(now / 2000) !== pressTick) {
+          pressTick = Math.floor(now / 2000);
+          for (const v of views) {
+            if (!v.view.inst.widget.press.some((P) => P.id === "push")) continue;
+            HP_WIDGETS.pressArea(v.view.inst, "push", now / 1000);
+            v.view.dirty = true;
+          }
+        }
+        if (!start) { start = now; stats.samples.length = 0; stats.frames = 0; stats.ms = 0; stats.worst = 0; }
+        else {
+          frames.push(now - last);
+          fewestShown = Math.min(fewestShown, views.filter((v) => v.view.visible !== false).length);
+        }
+        last = now;
+        if (now - start < SECONDS * 1000) requestAnimationFrame(feed);
+        else { document.removeEventListener("visibilitychange", onHide); done(); }
+      }
+      function done() {
+        const sorted = [...frames].sort((a, b) => a - b);
+        const eng = [...stats.samples].sort((a, b) => a - b);
+        const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+        const p95 = (a) => a[Math.min(a.length - 1, Math.floor(a.length * 0.95))];
+        const r = {
+          frameMeanMs: mean(frames), frameP95Ms: p95(sorted), engineMeanMs: mean(eng), engineP95Ms: p95(eng), engineWorstMs: eng[eng.length - 1],
+          screenFrames: frames.length, draws: eng.length, fewestShown, hidden,
+        };
+        const reasons = [];
+        if (hidden) reasons.push("the window or tab was hidden during the run; keep it in front and run again");
+        const valid = reasons.length === 0;
+        if (r.frameP95Ms > RULE.frameP95) reasons.push(`screen frames p95 ${r.frameP95Ms.toFixed(1)} ms is over ${RULE.frameP95} ms`);
+        if (r.engineP95Ms > RULE.engineP95) reasons.push(`widget draws p95 ${r.engineP95Ms.toFixed(2)} ms is over ${RULE.engineP95} ms`);
+        const smooth = reasons.length === 0;
+        $("verdict").className = smooth ? "ok" : "bad";
+        $("verdict").textContent = !valid ? "NOT MEASURED" : smooth ? "SMOOTH" : "NOT SMOOTH";
+        $("why").textContent = smooth ? `All ${views.length} widgets drew within the rule.` : `Why: ${reasons.join("; ")}.`;
+        $("numbers").textContent =
+          `Screen frames: ${r.frameMeanMs.toFixed(1)} ms mean, ${r.frameP95Ms.toFixed(1)} ms p95 (${r.screenFrames} frames). ` +
+          `Widget draws, all ${views.length} together (${fewestShown} on screen): ${r.engineMeanMs.toFixed(2)} ms mean, ${r.engineP95Ms.toFixed(2)} ms p95, ${r.engineWorstMs.toFixed(1)} ms worst (${r.draws} draws in ${SECONDS} s).`;
+        $("again").hidden = false;
+        window.__timing = { smooth, valid, ...r, userAgent: navigator.userAgent };
+      }
+      requestAnimationFrame(feed);
+    }
+
+    $("device").textContent = device().join(". ");
+    $("again").addEventListener("click", measure);
+    measure();
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+ "format": 3,
+ "widgets": {
+  "power.thrusters": {
+   "name": "Thrusters power",
+   "category": "Power",
+   "tip": "Thruster power as the game reports it. Thrusters on, off and toggle are its presses.",
+   "data": "power.thrusters",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "push": {
+     "type": "push-round-latching",
+     "text": {
+      "1": "THR"
+     }
+    },
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "on-button": {
+     "type": "power-thrusters-on-button"
+    },
+    "off-button": {
+     "type": "power-thrusters-off-button"
+    },
+    "rocker-window": {
+     "type": "power-thrusters-rocker-window"
+    },
+    "rocker": {
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "name": "Rocker, two way, vertical"
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_power_toggle_thrusters"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_power_toggle_thrusters"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {}
+   },
+   "default": "button"
+  }
+ }
+}

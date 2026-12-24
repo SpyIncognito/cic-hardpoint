@@ -1,0 +1,25 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.session",
+    "name": "Session",
+    "group": "Panels",
+    "tip": "The game link, your ship, how you are moving, your crew role and seat.",
+    "type": "panel:session",
+    "data": {
+      "link": "app.link",
+      "in_ship": "app.in_ship",
+      "ship_name": "ship.name",
+      "locomotion": "actor.locomotion",
+      "crew_role": "actor.crew_role",
+      "seat": "actor.seat"
+    },
+    "default": "rows",
+    "looks": {
+      "rows": {
+        "use": "session-rows"
+      },
+      "*": {}
+    }
+  }
+}

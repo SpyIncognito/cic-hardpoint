@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 
 /// 2 since fleet-proto 0.4.0: the unit tree and member ids replace wings, groups and keys.
 pub const PROTOCOL_MAJOR: u32 = 2;
-pub const PROTOCOL_MINOR: u32 = 0;
+/// 3 since fleet-proto 0.7.0: card extras and the `extras` capability.
+pub const PROTOCOL_MINOR: u32 = 3;
 
 /// Capabilities a side may offer. A side ignores ones it does not know.
 pub mod capability {
@@ -27,6 +28,22 @@ pub mod capability {
     /// Signs the identity transcript with the TLS session's exported keying material appended
     /// ([`crate::identity::TlsBinding`]). Hardpoint refuses a server without it.
     pub const TLS_BINDING: &str = "tls-binding";
+    /// Takes `crewKey` and `crew` lines (fleet-proto 0.5.0). A side sends a crew line only over
+    /// a connection where both offered it.
+    pub const CREW: &str = "crew";
+    /// Takes the contract board's messages (fleet-proto 0.6.0): `contractShare`,
+    /// `contractProgress`, `contractUnshare`, `contractRemoved`. A CIC relay offers it; a
+    /// peer-to-peer host does not, so the board is CIC only.
+    pub const CONTRACTS: &str = "contracts";
+    /// Takes `ask`, `askReply` and `askAnswer` (fleet-proto 0.6.0).
+    pub const ASK: &str = "ask";
+    /// Takes `contractRefused` (fleet-proto 0.6.1), with `contracts`. A relay sends it only where
+    /// the hello lists this; elsewhere a refused share is dropped without a word, as before.
+    pub const SHARE_REFUSED: &str = "share-refused";
+    /// Carries card extras (fleet-proto 0.7.0): a server with it relays them, and lists in the
+    /// roster which members take them. A side without it drops them, so a sender's selector
+    /// can say a ticked extra will not be shown.
+    pub const EXTRAS: &str = "extras";
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -128,7 +145,7 @@ mod tests {
             "{text}"
         );
         assert!(
-            text.contains(&format!("{}.0", PROTOCOL_MAJOR + 1)),
+            text.contains(&format!("{}.{PROTOCOL_MINOR}", PROTOCOL_MAJOR + 1)),
             "{text}"
         );
     }

@@ -1,0 +1,462 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "status-grid-tiles": {
+        "name": "Tile grid",
+        "tip": "The assists, HUD and gunnery settings the game reports, then the ten caution lights, one tile each. Where the tile is too small for all 22, it shows as many as fit, in order.",
+        "fits": [
+          "panel:status-grid"
+        ],
+        "size": [
+          8,
+          6
+        ],
+        "min": [
+          8,
+          4
+        ],
+        "tables": {
+          "across": [
+            [
+              0.2,
+              2
+            ],
+            [
+              0.3,
+              2
+            ],
+            [
+              0.4,
+              2
+            ],
+            [
+              0.5,
+              2
+            ],
+            [
+              0.6,
+              2
+            ],
+            [
+              0.8,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1.2,
+              3
+            ],
+            [
+              1.5,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2.5,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              14,
+              8
+            ],
+            [
+              20,
+              11
+            ],
+            [
+              30,
+              11
+            ]
+          ]
+        },
+        "let": {
+          "gap": 4,
+          "top": "pad + fsLabel + 6",
+          "aw": "W - 2 * pad",
+          "ah": "H - top - pad",
+          "most_cols": "max(1, floor((aw + gap) / (40 + gap)))",
+          "most_rows": "max(1, floor((ah + gap) / (40 + gap)))",
+          "cols": "clamp(max(round(curve(across, aw / max(1, ah))), ceil(22 / most_rows)), 1, min(22, most_cols))",
+          "rows": "min(ceil(22 / cols), most_rows)",
+          "room": "cols * rows",
+          "tw": "floor((aw - gap * (cols - 1)) / cols)",
+          "th": "floor((ah - gap * (rows - 1)) / rows)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Status", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(0, cols) * (tw + gap)",
+            "y": "top + floor(0 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'COUPLED'"
+            ],
+            "icon": "coupled",
+            "meaning": "known(slot.coupled.value) ? (slot.coupled.value == 'off' ? 'on' : 'off') : missing",
+            "show": "0 < room",
+            "short": "'CPLD'"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(1, cols) * (tw + gap)",
+            "y": "top + floor(1 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'ESP'"
+            ],
+            "icon": "esp",
+            "meaning": "known(slot.esp.value) ? (slot.esp.value == 'on' ? 'on' : 'off') : missing",
+            "show": "1 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(2, cols) * (tw + gap)",
+            "y": "top + floor(2 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'G-SAFE'"
+            ],
+            "icon": "g-safe",
+            "meaning": "known(slot.gsafe.value) ? (slot.gsafe.value == 'on' ? 'on' : 'off') : missing",
+            "show": "2 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(3, cols) * (tw + gap)",
+            "y": "top + floor(3 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'CRUISE'"
+            ],
+            "icon": "cruise",
+            "meaning": "known(slot.cruise.value) ? (slot.cruise.value == 'on' ? 'on' : 'off') : missing",
+            "show": "3 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(4, cols) * (tw + gap)",
+            "y": "top + floor(4 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'LIMITER'"
+            ],
+            "icon": "speed-limiter",
+            "meaning": "known(slot.speed_limiter.value) ? (slot.speed_limiter.value == 'on' ? 'on' : 'off') : missing",
+            "show": "4 < room",
+            "short": "'LIMIT'"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(5, cols) * (tw + gap)",
+            "y": "top + floor(5 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'PROX AST'"
+            ],
+            "icon": "proximity",
+            "meaning": "known(slot.proximity.value) ? (slot.proximity.value == 'on' ? 'on' : 'off') : missing",
+            "show": "5 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(6, cols) * (tw + gap)",
+            "y": "top + floor(6 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'GRAV C'"
+            ],
+            "icon": "gravity-comp",
+            "meaning": "known(slot.gravity_compensation.value) ? (slot.gravity_compensation.value == 'on' ? 'on' : 'off') : missing",
+            "show": "6 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(7, cols) * (tw + gap)",
+            "y": "top + floor(7 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'LT AMP'"
+            ],
+            "icon": "light-amp",
+            "meaning": "known(slot.light_amp.value) ? (slot.light_amp.value == 'on' ? 'on' : 'off') : missing",
+            "show": "7 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(8, cols) * (tw + gap)",
+            "y": "top + floor(8 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'ADV HUD'"
+            ],
+            "icon": "hud-advanced",
+            "meaning": "known(slot.advanced_hud.value) ? (slot.advanced_hud.value ? 'on' : 'off') : missing",
+            "show": "8 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(9, cols) * (tw + gap)",
+            "y": "top + floor(9 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'LABELS'"
+            ],
+            "icon": "hud-labels",
+            "meaning": "known(slot.labels.value) ? (slot.labels.value ? 'on' : 'off') : missing",
+            "show": "9 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(10, cols) * (tw + gap)",
+            "y": "top + floor(10 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'GIMBAL'"
+            ],
+            "icon": "gimbal-lock",
+            "meaning": "known(slot.gimbals_locked.value) ? (slot.gimbals_locked.value == 'on' ? 'on' : 'off') : missing",
+            "show": "10 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(11, cols) * (tw + gap)",
+            "y": "top + floor(11 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'STAGGER'"
+            ],
+            "icon": "staggered-fire",
+            "meaning": "known(slot.staggered_fire.value) ? (slot.staggered_fire.value == 'on' ? 'on' : 'off') : missing",
+            "show": "11 < room",
+            "short": "'STAG'"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(12, cols) * (tw + gap)",
+            "y": "top + floor(12 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'PWR'"
+            ],
+            "icon": "power",
+            "meaning": "known(slot.c_pwr.lamp) ? (slot.c_pwr.lamp == 'on' ? 'on' : slot.c_pwr.lamp == 'minor' or slot.c_pwr.lamp == 'minor-flash' ? 'warn' : slot.c_pwr.lamp == 'major' or slot.c_pwr.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "12 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(13, cols) * (tw + gap)",
+            "y": "top + floor(13 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'WPN'"
+            ],
+            "icon": "precision-lines",
+            "meaning": "known(slot.c_wpn.lamp) ? (slot.c_wpn.lamp == 'on' ? 'on' : slot.c_wpn.lamp == 'minor' or slot.c_wpn.lamp == 'minor-flash' ? 'warn' : slot.c_wpn.lamp == 'major' or slot.c_wpn.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "13 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(14, cols) * (tw + gap)",
+            "y": "top + floor(14 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'THR'"
+            ],
+            "icon": "boost",
+            "meaning": "known(slot.c_thr.lamp) ? (slot.c_thr.lamp == 'on' ? 'on' : slot.c_thr.lamp == 'minor' or slot.c_thr.lamp == 'minor-flash' ? 'warn' : slot.c_thr.lamp == 'major' or slot.c_thr.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "14 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(15, cols) * (tw + gap)",
+            "y": "top + floor(15 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'SHLD'"
+            ],
+            "icon": "shields",
+            "meaning": "known(slot.c_shld.lamp) ? (slot.c_shld.lamp == 'on' ? 'on' : slot.c_shld.lamp == 'minor' or slot.c_shld.lamp == 'minor-flash' ? 'warn' : slot.c_shld.lamp == 'major' or slot.c_shld.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "15 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(16, cols) * (tw + gap)",
+            "y": "top + floor(16 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'COOL'"
+            ],
+            "icon": "cooler",
+            "meaning": "known(slot.c_cool.lamp) ? (slot.c_cool.lamp == 'on' ? 'on' : slot.c_cool.lamp == 'minor' or slot.c_cool.lamp == 'minor-flash' ? 'warn' : slot.c_cool.lamp == 'major' or slot.c_cool.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "16 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(17, cols) * (tw + gap)",
+            "y": "top + floor(17 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'QDRV'"
+            ],
+            "icon": "quantum",
+            "meaning": "known(slot.c_qdrv.lamp) ? (slot.c_qdrv.lamp == 'on' ? 'on' : slot.c_qdrv.lamp == 'minor' or slot.c_qdrv.lamp == 'minor-flash' ? 'warn' : slot.c_qdrv.lamp == 'major' or slot.c_qdrv.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "17 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(18, cols) * (tw + gap)",
+            "y": "top + floor(18 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'RADR'"
+            ],
+            "icon": "radar",
+            "meaning": "known(slot.c_radr.lamp) ? (slot.c_radr.lamp == 'on' ? 'on' : slot.c_radr.lamp == 'minor' or slot.c_radr.lamp == 'minor-flash' ? 'warn' : slot.c_radr.lamp == 'major' or slot.c_radr.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "18 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(19, cols) * (tw + gap)",
+            "y": "top + floor(19 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'PROX'"
+            ],
+            "icon": "proximity",
+            "meaning": "known(slot.c_prox.lamp) ? (slot.c_prox.lamp == 'on' ? 'on' : slot.c_prox.lamp == 'minor' or slot.c_prox.lamp == 'minor-flash' ? 'warn' : slot.c_prox.lamp == 'major' or slot.c_prox.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "19 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(20, cols) * (tw + gap)",
+            "y": "top + floor(20 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'HIT'"
+            ],
+            "icon": "caution",
+            "meaning": "known(slot.c_hit.lamp) ? (slot.c_hit.lamp == 'on' ? 'on' : slot.c_hit.lamp == 'minor' or slot.c_hit.lamp == 'minor-flash' ? 'warn' : slot.c_hit.lamp == 'major' or slot.c_hit.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "20 < room"
+          },
+          {
+            "type": "key",
+            "x": "pad + mod(21, cols) * (tw + gap)",
+            "y": "top + floor(21 / cols) * (th + gap)",
+            "w": "tw",
+            "h": "th",
+            "words": [
+              "'MISL'"
+            ],
+            "icon": "missile",
+            "meaning": "known(slot.c_misl.lamp) ? (slot.c_misl.lamp == 'on' ? 'on' : slot.c_misl.lamp == 'minor' or slot.c_misl.lamp == 'minor-flash' ? 'warn' : slot.c_misl.lamp == 'major' or slot.c_misl.lamp == 'major-flash' ? 'bad' : 'off') : missing",
+            "show": "21 < room"
+          }
+        ]
+      }
+    }
+  },
+  "widget": {
+    "id": "panel.status-grid",
+    "name": "Status grid",
+    "group": "Panels",
+    "tip": "Assists, HUD and gunnery settings and the ten caution lights as one grid of tiles.",
+    "type": "panel:status-grid",
+    "data": {
+      "coupled": "decoupled",
+      "esp": "esp",
+      "gsafe": "gsafe",
+      "cruise": "flight.cruise",
+      "speed_limiter": "flight.speed_limiter",
+      "proximity": "proximity",
+      "gravity_compensation": "flight.gravity_compensation",
+      "light_amp": "light_amp",
+      "advanced_hud": "hud.advanced_scm",
+      "labels": "hud.advanced_labels",
+      "gimbals_locked": "weapons.gimbals_locked",
+      "staggered_fire": "weapons.staggered_fire",
+      "c_pwr": "caution.pwr",
+      "c_wpn": "caution.wpn",
+      "c_thr": "caution.thr",
+      "c_shld": "caution.shld",
+      "c_cool": "caution.cool",
+      "c_qdrv": "caution.qdrv",
+      "c_radr": "caution.radr",
+      "c_prox": "caution.prox",
+      "c_hit": "caution.hit",
+      "c_misl": "caution.misl"
+    },
+    "default": "tiles",
+    "looks": {
+      "tiles": {
+        "use": "status-grid-tiles"
+      },
+      "*": {}
+    }
+  }
+}

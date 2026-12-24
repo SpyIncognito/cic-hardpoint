@@ -1,0 +1,32 @@
+{
+ "format": 3,
+ "widgets": {
+  "seq.my_launch": {
+   "name": "My launch",
+   "category": "Sequences",
+   "theme": "default",
+   "tip": "Runs My launch.",
+   "default": "push-button-sequence",
+   "types": {
+    "push-button-sequence": {
+     "states": {
+      "pressed": {
+       "steps": [
+        "v_flightready",
+        {
+         "pause": 2
+        },
+        {
+         "set": "master_mode.scm"
+        },
+        {
+         "set": "gear.off"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

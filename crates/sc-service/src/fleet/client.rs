@@ -15,8 +15,11 @@
 //! offline; a refusal (wrong key, bad code, a spent token, a different protocol major) is not
 //! retried until the player connects again. Neither the join code nor the connection token is
 //! ever written to disk: each is held in memory until spent, and a later run reconnects by key.
+//!
+//! Crew lines ([`super::crew`]) go only over a connection where both sides offered `crew`: a
+//! peer-to-peer host or a CIC relay whose welcome lists it. A relay that does not list it gets
+//! nothing of a shared ship.
 
-use std::collections::HashSet;
 use std::future::Future;
 use std::io;
 use std::pin::Pin;
@@ -33,7 +36,7 @@ use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
 
-use fleet_proto::card::{FIELDS, card_fields, is_handle};
+use fleet_proto::card::{FIELDS, MAX_EXTRAS, card_fields, is_handle};
 use fleet_proto::consent::filter_card;
 use fleet_proto::hello::capability;
 use fleet_proto::identity::{ClientHandshake, TLS_BINDING_LABEL, TLS_BINDING_LEN, TlsBinding};
@@ -46,8 +49,10 @@ use fleet_proto::{
 };
 use sc_core::ControlCore;
 
-use super::card::{LifeTracker, Sender, build_card, health_fraction};
+use super::board::FleetBoard;
+use super::card::{LifeTracker, PlayerLife, Sender, build_card_for, offered_extras};
 use super::cic::portal_of;
+use super::crew::FleetCrew;
 use super::hub::{EventRef, FleetHub, FleetRef, LinkInfo, LinkState};
 use super::store::{ConsentStore, FleetsStore, JoinedFleet};
 
@@ -285,6 +290,9 @@ pub struct FleetClient {
     connector: Arc<dyn Connector>,
     link: Mutex<LinkInfo>,
     running: Mutex<Option<Running>>,
+    crew: Arc<FleetCrew>,
+    board: Arc<FleetBoard>,
+    life: PlayerLife,
 }
 
 impl FleetClient {
@@ -298,7 +306,10 @@ impl FleetClient {
     ) -> Arc<Self> {
         let client = Arc::new(Self {
             hub,
+            life: PlayerLife::new(&core),
             core,
+            crew: Arc::new(FleetCrew::new(&identity)),
+            board: Arc::default(),
             identity,
             fleets,
             consent,
@@ -308,6 +319,22 @@ impl FleetClient {
         });
         client.publish(|_| {});
         client
+    }
+
+    /// This player's life on this PC, for the dashboard. A fleet card never reads it: each
+    /// connection follows its own from the moment sharing begins.
+    pub fn life(&self) -> &PlayerLife {
+        &self.life
+    }
+
+    /// Shared ships and crews, peer to peer.
+    pub fn crew(&self) -> &Arc<FleetCrew> {
+        &self.crew
+    }
+
+    /// The contract board, on a CIC relay that takes it.
+    pub fn board(&self) -> &Arc<FleetBoard> {
+        &self.board
     }
 
     pub fn public_key(&self) -> PublicKey {
@@ -329,6 +356,7 @@ impl FleetClient {
             .filter(|f| consent.allows(f.id))
             .map(|f| f.id)
             .collect();
+        link.consent_extra = consent.extra().map(str::to_owned).collect();
         self.hub.set_link(link.clone());
     }
 
@@ -484,17 +512,33 @@ impl FleetClient {
         });
     }
 
-    /// Sets what this player agrees to send, from a page's list of field ids.
+    /// Sets what this player agrees to send, from a page's list of ids: fixed fields, and values
+    /// the catalog offers for sharing (its `"shareable": true` entries).
     pub fn set_consent(&self, raw: Option<&Value>) -> Result<(), Vec<String>> {
         let Some(items) = raw.and_then(Value::as_array) else {
             return Err(vec!["fields must be a list of field ids".to_owned()]);
         };
+        let offered = offered_extras(&self.hub.catalog());
+        let known =
+            |id: &str| FIELDS.iter().any(|f| f.id == id) || offered.iter().any(|e| e.id == id);
         let mut consent = SendConsent::none();
-        let problems: Vec<String> = items
-            .iter()
-            .filter(|item| !item.as_str().is_some_and(|id| consent.set(id, true)))
-            .map(|item| format!("unknown field {item}"))
-            .collect();
+        let mut full = 0;
+        let mut problems: Vec<String> = Vec::new();
+        for item in items {
+            match item.as_str() {
+                Some(id) if known(id) => {
+                    if !consent.set(id, true) {
+                        full += 1;
+                    }
+                }
+                _ => problems.push(format!("unknown field {item}")),
+            }
+        }
+        if full > 0 {
+            problems.push(format!(
+                "At most {MAX_EXTRAS} other values can be sent; {full} more ticked. Untick some first."
+            ));
+        }
         if !problems.is_empty() {
             return Err(problems);
         }
@@ -512,11 +556,18 @@ impl FleetClient {
             .or_else(|| self.fleets.get().fleets.first().map(|f| f.handle.clone()))
             .unwrap_or_else(|| "You".to_owned());
         let life = LifeTracker::default();
-        self.card(
-            &handle,
-            &life,
-            &Subscription::of(FIELDS.iter().map(|f| f.id)),
-        )
+        let consent = self.consent.get();
+        let every = FIELDS.iter().map(|f| f.id).chain(consent.extra());
+        self.card(&handle, &life, &Subscription::of(every))
+    }
+
+    fn read_life(&self, life: &PlayerLife) -> LifeTracker {
+        let state = self
+            .core
+            .state()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        life.read(&state)
     }
 
     /// Builds this player's card from the game state, then drops everything outside the consent
@@ -528,13 +579,13 @@ impl FleetClient {
             handle: handle.to_owned(),
             consent: consent.clone(),
         };
-        let fields: HashSet<&'static str> = wanted.fields.iter().copied().collect();
         let state = self
             .core
             .state()
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let mut card = build_card(&state, life, now_ms(), &sender, &fields);
+        let cat = self.hub.catalog();
+        let mut card = build_card_for(&state, life, now_ms(), &sender, wanted, &cat);
         drop(state);
         filter_card(&mut card, &consent, wanted);
         card
@@ -563,6 +614,9 @@ impl FleetClient {
             let end = self
                 .connect_once(&mut target, &mut stop, &mut commands)
                 .await;
+            // Shared ships live with the session: kept while it is tried again, gone after.
+            self.crew.ended(matches!(end, End::Lost { .. }));
+            self.board.ended();
             match end {
                 End::Stopped(_) => return,
                 End::Refused { reason, hint, code } => {
@@ -631,6 +685,9 @@ impl FleetClient {
             binding,
             commands,
             buf: Vec::new(),
+            crew: None,
+            board: None,
+            server_extras: false,
         }
         .run(&mut reader, &mut writer, stop)
         .await;
@@ -647,6 +704,20 @@ impl FleetClient {
         let _ = timeout(Duration::from_secs(1), writer.shutdown()).await;
         end
     }
+}
+
+/// Whether a ticked extra reaches the others: a host that relays extras, and every other member
+/// connected on a Hardpoint that reads them (`me`: this player's ids).
+pub fn carries_extras(
+    server_extras: bool,
+    roster: &[fleet_proto::RosterEntry],
+    me: &[&str],
+) -> bool {
+    server_extras
+        && roster
+            .iter()
+            .filter(|m| m.connected() && !me.contains(&m.member.as_str()))
+            .all(|m| m.extras)
 }
 
 fn check_handle(raw: &str) -> Result<String, String> {
@@ -711,6 +782,20 @@ struct Session<'a> {
     binding: Option<TlsBinding>,
     commands: &'a mut mpsc::UnboundedReceiver<Command>,
     buf: Vec<u8>,
+    /// Crew lines to send, while both sides take them.
+    crew: Option<mpsc::UnboundedReceiver<Message>>,
+    /// Board and ask messages to send, while the server takes `contracts`.
+    board: Option<mpsc::UnboundedReceiver<Message>>,
+    /// A peer-to-peer host that relays card extras. A CIC relay carries its fixed list only.
+    server_extras: bool,
+}
+
+/// The next crew line to send; never, without crew lines.
+async fn next_crew(crew: &mut Option<mpsc::UnboundedReceiver<Message>>) -> Option<Message> {
+    match crew {
+        Some(rx) => rx.recv().await,
+        None => std::future::pending().await,
+    }
 }
 
 /// The event this connection is attached to, from `joined`.
@@ -878,7 +963,15 @@ impl Session<'_> {
         W: AsyncWrite + Unpin,
     {
         let client = self.client;
-        let ours = Hello::new(SOFTWARE, CAPABILITIES);
+        let mut capabilities = CAPABILITIES.to_vec();
+        capabilities.extend([
+            capability::CREW,
+            capability::CONTRACTS,
+            capability::ASK,
+            capability::SHARE_REFUSED,
+            capability::EXTRAS,
+        ]);
+        let ours = Hello::new(SOFTWARE, &capabilities);
         let nonce = Nonce::random().map_err(|e| lost(e, false))?;
         let hello = Message::ClientHello {
             hello: ours.clone(),
@@ -926,6 +1019,8 @@ impl Session<'_> {
             return Err(lost("the server did not welcome this member", false));
         };
         let offers = |c: &str| capabilities.iter().any(|x| x == c);
+        self.server_extras = !self.target.fleet.hosted && offers(capability::EXTRAS);
+        let server_extras = self.server_extras;
         let attached = if self.target.fleet.hosted {
             if !offers(capability::CONNECT) {
                 return Err(refused(
@@ -1009,6 +1104,27 @@ impl Session<'_> {
         if !same_event {
             client.hub.clear_event();
         }
+        let me = client.hub.member();
+        let out = offers(capability::CREW).then(|| {
+            let (tx, rx) = mpsc::unbounded_channel();
+            self.crew = Some(rx);
+            tx
+        });
+        if self.target.fleet.hosted && out.is_none() {
+            client.crew.hosted();
+        } else if let Some(announce) = client.crew.joined(&joined.id, &me, out) {
+            write_message(writer, &announce)
+                .await
+                .map_err(|e| net(&e, false))?;
+        }
+        let board_out = offers(capability::CONTRACTS).then(|| {
+            let (tx, rx) = mpsc::unbounded_channel();
+            self.board = Some(rx);
+            tx
+        });
+        client
+            .board
+            .joined(self.target.fleet.hosted, board_out, offers(capability::ASK));
         let fleet = fleet_ref(&self.target.fleet);
         client.publish(|l| {
             l.state = LinkState::Online;
@@ -1024,6 +1140,8 @@ impl Session<'_> {
             l.choices = None;
             l.retry_ms = None;
             l.attempt = 0;
+            l.carries_extras = server_extras;
+            l.asked_extra.clear();
         });
         Ok(every)
     }
@@ -1044,13 +1162,8 @@ impl Session<'_> {
         let member = client.hub.member();
         // While connected, follow the game and track this player's state from its events.
         let _following = client.core.follow();
-        let life = Arc::new(Mutex::new(LifeTracker::default()));
-        let _frames = {
-            let life = Arc::clone(&life);
-            client
-                .core
-                .on_frame(move |frame| lock(&life).observe_frame(frame, now_ms()))
-        };
+        // Starts clean, so the first card never carries a downed or a death from before sharing.
+        let shared_life = PlayerLife::new(&client.core);
         // What the server asks of this sender; every card field until it says.
         let mut wanted = Subscription::of(card_fields().map(|f| f.id));
         let mut subscribed: Option<Subscription> = None;
@@ -1061,6 +1174,16 @@ impl Session<'_> {
                 how = stopped(stop) => return End::Stopped(how),
                 Some(Command::Choose(_)) = self.commands.recv() => {
                     tracing::debug!("[fleet] an event choice after joining; ignored");
+                }
+                Some(line) = next_crew(&mut self.crew) => {
+                    if let Err(e) = write_message(writer, &line).await {
+                        return net(&e, true);
+                    }
+                }
+                Some(line) = next_crew(&mut self.board) => {
+                    if let Err(e) = write_message(writer, &line).await {
+                        return net(&e, true);
+                    }
                 }
                 read = read_message(reader, &mut self.buf) => {
                     let message = match read {
@@ -1086,7 +1209,13 @@ impl Session<'_> {
                                 tracing::warn!("[fleet] structure refused: {}", problems.join("; "));
                             }
                         }
-                        Message::Subscribe { subscription } => wanted = subscription,
+                        Message::Subscribe { subscription } => {
+                            let asked: Vec<String> = subscription.extra.iter().cloned().collect();
+                            if lock(&client.link).asked_extra != asked {
+                                client.publish(|l| l.asked_extra = asked);
+                            }
+                            wanted = subscription;
+                        }
                         Message::Joined { event, name, handle, unit, .. } => {
                             if lock(&client.link).event.as_ref().is_none_or(|e| e.id != event) {
                                 client.hub.clear_event();
@@ -1101,8 +1230,13 @@ impl Session<'_> {
                             });
                         }
                         Message::Roster { you, members } => {
+                            let carries = carries_extras(self.server_extras, &members, &[&member, &key]);
+                            client.crew.set_roster(&members);
                             client.hub.set_roster(members);
-                            client.publish(|l| l.grants = you);
+                            client.publish(|l| {
+                                l.grants = you;
+                                l.carries_extras = carries;
+                            });
                         }
                         Message::ChangeRefused { reason } => {
                             tracing::debug!("[fleet] a change refused, though none was asked: {reason}");
@@ -1113,8 +1247,26 @@ impl Session<'_> {
                         Message::Change { .. } => {
                             tracing::debug!("[fleet] a structure change; waiting for the structure");
                         }
+                        Message::Crew(part) => {
+                            if self.crew.is_some() {
+                                client.crew.receive(&part);
+                            }
+                        }
+                        Message::CrewKey(_) => {}
+                        m @ (Message::ContractShare(_)
+                        | Message::ContractUnshare { .. }
+                        | Message::ContractRemoved { .. }
+                        | Message::ContractRefused { .. }
+                        | Message::Ask { .. }
+                        | Message::AskAnswer { .. }) => {
+                            if !client.board.receive(m) {
+                                tracing::debug!("[fleet] a board message without the capability; ignored");
+                            }
+                        }
                         Message::Refused { reason, code } => return server_refusal(reason, code),
                         Message::Bye { reason } => {
+                            // The server ended the session on purpose: nothing shared outlives it.
+                            client.crew.ended(false);
                             return lost(format!("the server closed the connection {reason}").trim().to_owned(), true);
                         }
                         other => {
@@ -1133,14 +1285,7 @@ impl Session<'_> {
                         subscribed = Some(sub);
                     }
                     let handle = lock(&client.link).handle.clone().unwrap_or_else(|| self.target.fleet.handle.clone());
-                    let card = {
-                        let mut tracker = lock(&life);
-                        let health = health_fraction(
-                            &client.core.state().lock().unwrap_or_else(PoisonError::into_inner),
-                        );
-                        tracker.observe_health(health, now_ms());
-                        client.card(&handle, &tracker, &wanted)
-                    };
+                    let card = client.card(&handle, &client.read_life(&shared_life), &wanted);
                     // The others know this card by the member id, so the panel does too.
                     client.hub.receive(Card { member: member.clone(), ..card.clone() });
                     if let Err(e) = write_message(writer, &Message::Card { card }).await {

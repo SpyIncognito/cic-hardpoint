@@ -1,0 +1,29 @@
+{
+  "format": 2,
+  "widgets": [
+    {
+      "id": "seq.flight_ready", "name": "Flight ready", "group": "Sequences",
+      "tip": "Runs Flight ready: flight ready, a pause while the ship powers up, door locks on, lights on.",
+      "type": "sequence", "data": { "sequence": "flight_ready" }, "default": "key",
+      "looks": { "key": { "use": "sequence-key" }, "push": { "use": "push-round" }, "*": {} }
+    },
+    {
+      "id": "seq.landing_prep", "name": "Landing prep", "group": "Sequences",
+      "tip": "Runs Landing prep: SCM, gear down, proximity assist on, lights on.",
+      "type": "sequence", "data": { "sequence": "landing_prep" }, "default": "key",
+      "looks": { "key": { "use": "sequence-key" }, "push": { "use": "push-round" }, "*": {} }
+    },
+    {
+      "id": "seq.combat_ready", "name": "Combat ready", "group": "Sequences",
+      "tip": "Runs Combat ready: SCM, shield power on, weapon power on.",
+      "type": "sequence", "data": { "sequence": "combat_ready" }, "default": "key",
+      "looks": { "key": { "use": "sequence-key" }, "push": { "use": "push-round" }, "*": {} }
+    },
+    {
+      "id": "seq.shutdown", "name": "Shutdown", "group": "Sequences",
+      "tip": "Runs Shutdown: lights off. Power off is in the confirm group, so it is its own hold key, never a step.",
+      "type": "sequence", "data": { "sequence": "shutdown" }, "default": "key",
+      "looks": { "key": { "use": "sequence-key" }, "push": { "use": "push-round" }, "*": {} }
+    }
+  ]
+}

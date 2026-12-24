@@ -5,15 +5,21 @@
 //! The MFD pages (`/mfd`, `/mip`) are not ported: the dashboard replaces them.
 
 pub mod app_settings;
+pub mod build_info;
 pub mod bus;
 pub mod bus_fleet;
 pub mod busfile;
+pub mod cargo;
+pub mod contracts;
 pub mod dashboard;
+pub mod debug;
 pub mod fleet;
+pub mod game_connection;
 pub mod json;
 pub mod pages;
 pub mod paths;
 pub mod portal;
+pub mod ports_sent;
 pub mod relay;
 mod service;
 pub mod ship;
@@ -22,5 +28,6 @@ pub mod time_settings;
 mod time_zones;
 pub mod tls;
 pub mod token;
+pub mod widgets;
 
 pub use service::{DEFAULT_PORT, Service, ServiceOptions};

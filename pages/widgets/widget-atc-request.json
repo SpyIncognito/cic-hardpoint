@@ -1,0 +1,444 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "v_atc_request",
+    "name": "Request ATC",
+    "group": "Flight",
+    "tip": "Requests landing or launch from ATC. The game does not report the answer.",
+    "type": "action",
+    "data": {
+      "action": "v_atc_request"
+    },
+    "default": "atc-framed",
+    "looks": {
+      "action-button": {
+        "use": "action-button"
+      },
+      "atc-framed": {
+        "use": "atc-framed"
+      },
+      "atc-teal": {
+        "use": "atc-teal"
+      },
+      "atc-line": {
+        "use": "atc-line"
+      },
+      "push-round": {
+        "use": "push-round",
+        "press": "single"
+      },
+      "push-square": {
+        "use": "push-square",
+        "press": "single"
+      },
+      "push-square-atc": {
+        "type": "single",
+        "name": "Push, ATC key",
+        "tip": "Requests landing or launch from ATC. Push button, square key, its word under. The edge lights when pressed; red when the game refuses.",
+        "fits": [
+          "action"
+        ],
+        "needs": {
+          "actions": [
+            "v_atc_request",
+            "v_atc_loading_area_request"
+          ]
+        },
+        "size": [
+          2,
+          2
+        ],
+        "state": "nd ? 'nd' : ''",
+        "image": "not nd and known(slot.on) and slot.on ? 'cap-down' : 'cap-up'",
+        "let": {
+          "sm": "textStep == 48",
+          "p": "sm ? 4 : 6",
+          "e7": "sm ? 5 : 7",
+          "fsLeg": "sm ? 10.5 : 13",
+          "edgeW": "sm ? 1.6 : 2",
+          "gap": "sm ? 3 : 4",
+          "plW": "W - 2 * p",
+          "plH": "H - 2 * p",
+          "top": "p + e7",
+          "ax": "p + (sm ? 6 : 8)",
+          "aw": "plW - 2 * (sm ? 6 : 8)",
+          "ah": "p + plH - e7 - (fsLeg + e7) - top",
+          "ww": "min(aw, ah)",
+          "hh": "min(aw, ah)",
+          "wx": "ax + (aw - ww) / 2",
+          "wy": "top + (ah - hh) / 2",
+          "cx": "wx + ww / 2",
+          "cy": "wy + hh / 2",
+          "wellTop": "wy",
+          "ci": "gap + edgeW + 1",
+          "capW": "ww - 2 * ci",
+          "capH": "hh - 2 * ci",
+          "nd": "not (known(live) and live)",
+          "legendNd": "fsLabel * 1.1 + 9 + fsLeg * 0.75 <= p + 2 * e7 + fsLeg",
+          "st": "nd ? 'nd' : step == 'pressed' or step == 'sent' or step == 'refused' ? step : ''",
+          "down": "st == 'pressed'",
+          "lit": "down or st == 'sent'",
+          "flood": "smooth(down ? 1 : st == 'sent' ? 0.28 : 0, 0.15)",
+          "run": "smooth(lit ? 1 : 0, 0.08)",
+          "glow": "smooth(down ? 1 : st == 'sent' ? 0.7 : 0, 0.2)",
+          "sink": "smooth(down ? 0.96 : 1, 0.04)",
+          "fsCap": "sm ? 14 : 21"
+        },
+        "textBoxes": [
+          {"id": "word", "name": "Button text", "hint": "The words on the cap.", "value": "slot.word", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "rect",
+            "x": "p",
+            "y": "p",
+            "w": "plW",
+            "h": "plH",
+            "rx": "radius * 0.8",
+            "fill": "'metal'",
+            "stroke": "'bg'",
+            "strokeWidth": 1,
+            "opacity": "nd ? 0.55 : 1"
+          },
+          {
+            "type": "circle",
+            "show": "not sm",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 3,
+              "step": 1
+            },
+            "cx": "mod(i, 2) == 0 ? p + 4 : p + plW - 4",
+            "cy": "i < 2 ? p + 4 : p + plH - 4",
+            "r": 1.6,
+            "fill": "'proud'",
+            "stroke": "'bg'",
+            "strokeWidth": 0.8
+          },
+          {
+            "type": "rect",
+            "x": "wx + 0",
+            "y": "wy + 0",
+            "w": "ww - 2 * 0",
+            "h": "hh - 2 * 0",
+            "rx": "radius * 1.4",
+            "fill": "'well'"
+          },
+          {
+            "type": "group",
+            "name": "cap-up",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "fill": "'none'",
+                "rx": "radius * 1.1",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "lit or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "rx": "radius * 1.1",
+                "show": "glow > 0.01 and run > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "glow",
+                "dash": "run",
+                "dashOffset": 0
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - sink)",
+                "y": "cy * (1 - sink) + (down ? 1.5 : 0)",
+                "scale": "sink",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'lamp-on'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood * 0.75"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'flood'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood"
+                  },
+                  {
+                    "type": "line",
+                    "x1": "wx + ci + 3",
+                    "y1": "wy + ci + 1.5",
+                    "x2": "wx + ww - ci - 3",
+                    "y2": "wy + ci + 1.5",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.16
+                  },
+                  {
+                    "type": "icon",
+                    "name": "atc",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : down ? 'bg' : ''",
+                    "show": "st != 'pressed' and st != 'refused'"
+                  },
+                  {
+                    "type": "icon",
+                    "name": "atc-loading",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : down ? 'bg' : ''",
+                    "show": "st == 'pressed'"
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : down ? 'bg' : ''",
+                    "show": "st == 'refused'"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "box.word",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "lit ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "cap-down",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "fill": "'none'",
+                "rx": "radius * 1.1",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "(not nd) or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "rx": "radius * 1.1",
+                "show": "(nd ? 0 : 1) > 0.01 and (nd ? 0 : 1) > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "(nd ? 0 : 1)",
+                "dash": "(nd ? 0 : 1)",
+                "dashOffset": 0
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - (nd ? 1 : 0.96))",
+                "y": "cy * (1 - (nd ? 1 : 0.96)) + ((not nd) ? 1.5 : 0)",
+                "scale": "(nd ? 1 : 0.96)",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'lamp-on'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1) * 0.75"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'flood'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1)"
+                  },
+                  {
+                    "type": "line",
+                    "x1": "wx + ci + 3",
+                    "y1": "wy + ci + 1.5",
+                    "x2": "wx + ww - ci - 3",
+                    "y2": "wy + ci + 1.5",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.16
+                  },
+                  {
+                    "type": "icon",
+                    "name": "atc",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : (not nd) ? 'bg' : ''",
+                    "show": "st != 'pressed' and st != 'refused'"
+                  },
+                  {
+                    "type": "icon",
+                    "name": "atc-loading",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : (not nd) ? 'bg' : ''",
+                    "show": "st == 'pressed'"
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : (not nd) ? 'bg' : ''",
+                    "show": "st == 'refused'"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "box.word",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "(not nd) ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          }
+        ],
+        "press": [
+          {
+            "id": "push",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "show": "not nd",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 520,
+              "sent": 1000,
+              "refused": 2200
+            },
+            "tip": "Requests landing or launch from ATC"
+          }
+        ]
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "press": "single"
+      },
+      "*": {}
+    }
+  }
+}

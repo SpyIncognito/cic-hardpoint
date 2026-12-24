@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hardpoint: widget frame time</title>
+  <style>
+    @font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; src: url(vendor/barlow-semi-condensed/barlow-semi-condensed-latin-500-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; src: url(vendor/barlow-semi-condensed/barlow-semi-condensed-latin-600-normal.woff2) format("woff2"); }
+    /* Theme tokens as the dark built-in theme sets them, enough for the file widgets to draw. */
+    :root { --bg: #0b0f14; --panel: #121821; --panel-2: #18202b; --surface: #121821; --fg: #d7e2ee; --dim: #8796a8; --faint: #4c5868; --value: #e8f1fb; --accent: #4fd1c5;
+      --line: #2a3644; --ok: #4fd1a5; --warn: #f2b84b; --bad: #f2555a; --bar: #4fd1c5; --lamp-on-fg: #4fd1c5; --lamp-on-bg: #12403d; --lamp-off-bg: #1a222c;
+      --m-warn-fg: #f2b84b; --m-bad-fg: #f2555a; --m-nd-fg: #6b7889; --radius: 4px; --pad: 9px; --fs-label: 11px; --weight-value: 600; --weight-label: 500; --tracking: .06em; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 13px system-ui, sans-serif; }
+    header { padding: 8px 12px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+    #out { font-variant-numeric: tabular-nums; }
+    #board { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+    .tile { position: relative; }
+    .w { position: absolute; inset: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .nd-strip { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: var(--fs-label); color: var(--m-nd-fg); }
+    .nd-strip[hidden] { display: none; }
+    text { font-family: "Barlow Semi Condensed", system-ui, sans-serif; fill: var(--fg); }
+  </style>
+</head>
+<body>
+  <header>
+    <b>20 animated widgets from files, 48 px cells</b>
+    <span id="out">Measuring for 10 s...</span>
+  </header>
+  <div id="board"></div>
+  <script nonce="__NONCE__" src="gauges.js"></script>
+  <script nonce="__NONCE__" src="widget-engine.js"></script>
+  <script nonce="__NONCE__">
+    "use strict";
+    // Open from the service, or from the pages folder over any local web server. ?s=<seconds> sets the run.
+    const SECONDS = Number(new URLSearchParams(location.search).get("s")) || 10;
+    const CELL = 48;
+    const FS = { label: 11, small: 12, value: 15, big: 22 };
+    const SET = [["pulse", 10, 4, 3], ["heading-tape", 6, 8, 2], ["combat-shields", 4, 6, 6]];
+
+    async function definitions() {
+      const out = {};
+      for (const [name] of SET) out[name] = await (await fetch(`widgets/${name}.json`)).json();
+      return out;
+    }
+
+    /** Synthetic telemetry that changes every frame, so every widget redraws every frame. */
+    function valsAt(t) {
+      const bpm = 72 + 40 * Math.sin(t / 3);
+      return {
+        values: {
+          "actor.heart_rate": { text: `${bpm.toFixed(0)} bpm`, tone: "ok" },
+          "ship.heading": { text: String((t * 23) % 360), tone: "info" },
+          "ship.shields": { text: "", tone: "ok", fraction: 0.5 + 0.5 * Math.sin(t) },
+        },
+        shieldFaces: [0, 1, 2, 3].map((i) => ({ fraction: 0.5 + 0.5 * Math.sin(t + i) })),
+        weapons: { countermeasures: [{ type: "DECOY", amount: Math.floor(t) % 9 }, { type: "NOISE", amount: 4 }] },
+      };
+    }
+
+    (async () => {
+      const defs = await definitions();
+      const board = document.getElementById("board");
+      const views = [];
+      for (const [name, count, w, h] of SET) {
+        const c = HP_WIDGETS.compile(defs[name]);
+        if (c.errors) throw new Error(`${name}: ${JSON.stringify(c.errors)}`);
+        for (let i = 0; i < count; i++) {
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.style.width = `${w * CELL - 6}px`;
+          tile.style.height = `${h * CELL - 6}px`;
+          board.appendChild(tile);
+          const view = HP_WIDGETS.mount(c.widget, { icon: () => null, send: () => {} });
+          tile.appendChild(view.el);
+          views.push({ view, layout: { W: w * CELL - 6, H: h * CELL - 6, cell: CELL, pad: 9, fs: FS, mono: false, label: "" } });
+        }
+      }
+      const stats = HP_WIDGETS.loop.stats;
+      const frames = [];
+      let last = 0, start = 0;
+      function feed(now) {
+        const t = now / 1000;
+        const vals = valsAt(t);
+        for (const v of views) v.view.update(vals, v.layout);
+        if (!start) { start = now; stats.samples.length = 0; stats.frames = 0; stats.ms = 0; stats.worst = 0; }
+        else frames.push(now - last);
+        last = now;
+        if (now - start < SECONDS * 1000) requestAnimationFrame(feed);
+        else done();
+      }
+      function done() {
+        const sorted = [...frames].sort((a, b) => a - b);
+        const eng = [...stats.samples].sort((a, b) => a - b);
+        const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+        const p95 = (a) => a[Math.min(a.length - 1, Math.floor(a.length * 0.95))];
+        const result = {
+          widgets: views.length, seconds: SECONDS, rafFrames: frames.length, engineFrames: eng.length,
+          frameMeanMs: mean(frames), frameP95Ms: p95(sorted), engineMeanMs: mean(eng), engineP95Ms: p95(eng), engineWorstMs: eng[eng.length - 1],
+          userAgent: navigator.userAgent,
+        };
+        window.__timing = result;
+        document.getElementById("out").textContent =
+          `${result.widgets} widgets, ${SECONDS} s: frame ${result.frameMeanMs.toFixed(1)} ms mean, ${result.frameP95Ms.toFixed(1)} ms p95; ` +
+          `engine ${result.engineMeanMs.toFixed(2)} ms per frame mean, ${result.engineP95Ms.toFixed(2)} ms p95 (${result.engineFrames} engine frames, capped at 30 a second)`;
+      }
+      requestAnimationFrame(feed);
+    })().catch((e) => { document.getElementById("out").textContent = `Failed: ${e.message}`; window.__timing = { error: e.message }; });
+  </script>
+</body>
+</html>

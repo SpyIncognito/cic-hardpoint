@@ -53,6 +53,15 @@ async function waitFor(check, timeoutMs = 4000) {
   }
 }
 
+/** Each page load gets its own script nonce, in the policy and on every script tag. Pictures come
+ * from the service, data: URLs and blob: URLs only. */
+function assertScriptPolicy(res, html, path) {
+  const policy = res.headers.get('content-security-policy');
+  const m = /^script-src 'nonce-([0-9a-f]{32,})'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'$/.exec(policy);
+  assert.ok(m, `${path}: ${policy}`);
+  assert.ok(html.includes(`nonce="${m[1]}"`) && !html.includes('__NONCE__'), path);
+}
+
 function capture(name, text) {
   if (!CAPTURE) return;
   mkdirSync(CAPTURE, { recursive: true });
@@ -76,7 +85,8 @@ const ACTIONS = ['v_lights', 'v_lights_on', 'v_lights_off', 'v_power_set_off', '
 /** A telemetry server that streams the ship every 50 ms and applies the actions it gets. */
 async function startGame() {
   // `weapons`: a weapons section sent beside the vehicle when set.
-  const game = { ship: freshShip(), weapons: undefined, triggers: [] };
+  // `onFoot`: the player is out of a ship's seat, so only the actor section is sent.
+  const game = { ship: freshShip(), weapons: undefined, onFoot: false, triggers: [] };
   const apply = (name) => {
     const s = game.ship;
     if (name === 'v_lights_on') s.lights_enabled = true;
@@ -88,7 +98,8 @@ async function startGame() {
   const server = new grpc.Server();
   server.addService(loadTelemetryService().service, {
     TelemetryStream(call) {
-      const timer = setInterval(() => !call.cancelled && call.write({ vehicle: { state: game.ship }, ...(game.weapons ? { weapons: game.weapons } : {}) }), 50);
+      const frame = () => (game.onFoot ? { actor: { vitals: { heart_rate: 72 } } } : { vehicle: { state: game.ship }, ...(game.weapons ? { weapons: game.weapons } : {}) });
+      const timer = setInterval(() => !call.cancelled && call.write(frame()), 50);
       call.on('cancelled', () => clearInterval(timer));
       call.on('close', () => clearInterval(timer));
     },
@@ -264,7 +275,8 @@ describe(`bus (${KIND})`, () => {
     await waitFor(() => (ATTACHED ? raw.received.length > 0 : raw.received.some((m) => m.type === 'state')));
     const [welcome] = raw.received;
     assert.equal(welcome.type, 'welcome');
-    assert.deepEqual(Object.keys(welcome), ['type', 'sections', 'link', 'running']);
+    assert.deepEqual(Object.keys(welcome), ['type', 'sections', 'link', 'running', 'confirmGroup', 'reviewedActions', 'holdActions']);
+    assert.ok(welcome.confirmGroup.includes('v_self_destruct') && welcome.reviewedActions.includes('v_lights') && welcome.holdActions.includes('v_self_destruct'));
     assert.ok(Array.isArray(welcome.sections));
     assert.ok(['live', 'waiting', 'idle'].includes(welcome.link));
     assert.equal(welcome.running, null);
@@ -282,6 +294,7 @@ describe(`bus (${KIND})`, () => {
     const n = S.game.triggers.length;
     const r = async (c) => (await raw.call(c)).result;
     assert.deepEqual(await r({ op: 'press', action: 'spaceship_radar.v_invoke_ping' }), { ok: true, status: 'done' });
+    // Hold is the action's: a plain press of an action set to hold is refused, from the bus too.
     assert.equal((await r({ op: 'press', action: 'v_self_destruct' })).status, 'needs-confirm');
     assert.deepEqual(await r({ op: 'set', toggle: 'lights', to: 'on' }), { ok: true, status: 'done' });
     assert.deepEqual(await r({ op: 'setMode', to: 'NAV' }), { ok: true, status: 'already' });
@@ -297,7 +310,7 @@ describe(`bus (${KIND})`, () => {
     assert.match((await raw.call({ op: 'explode' })).error, /unknown op/);
     assert.match((await raw.call({ op: 'press' })).error, /action must be a string/);
     assert.equal((await raw.call({ op: 'abort' })).result, false);
-    assert.ok((await raw.call({ op: 'actions' })).result.every((a) => typeof a.name === 'string'));
+    assert.ok((await raw.call({ op: 'actions' })).result.every((a) => typeof a.name === 'string' && typeof a.needsHold === 'boolean'));
     raw.ws.close();
   });
 
@@ -315,7 +328,7 @@ describe(`bus (${KIND})`, () => {
       'The name must be 1 to 40 characters',
       'A sequence needs at least one step',
     ]);
-    assert.match((await r({ op: 'sequences.save', sequence: { id: 'x', name: 'X', steps: [{ kind: 'action', action: 'v_self_destruct' }] } })).join(), /hold to confirm/);
+    assert.match((await r({ op: 'sequences.save', sequence: { id: 'x', name: 'X', steps: [{ kind: 'action', action: 'v_self_destruct' }] } })).join(), /is set to hold/);
     assert.match((await raw.call({ op: 'sequences.save', sequence: 'nope' })).error, /sequence must be an object/);
     assert.equal((await r({ op: 'sequences.duplicate', id: 'landing_prep' })).id, 'landing_prep-copy');
     assert.equal(await r({ op: 'sequences.duplicate', id: 'nope' }), null);
@@ -342,6 +355,33 @@ describe(`bus (${KIND})`, () => {
     await raw.call({ op: 'sequences.remove', id: 'contract-run' });
     S.game.ship.master_mode.mode = 'VEHICLE_MASTER_MODE_NAVIGATION';
     raw.ws.close();
+  });
+
+  // inSeat holds on the bus and the portal as on a widget press: out of the seat,
+  // a set and a sequence whose steps need the seat are refused before anything is sent.
+  it('out of the seat, set, runSequence and run are refused by their actions', needsGame, async () => {
+    const raw = rawBus();
+    await raw.opened;
+    raw.hello();
+    const p = await page();
+    S.game.onFoot = true;
+    try {
+      await waitFor(() => raw.received.some((m) => m.type === 'state' && m.frame.actor && !m.frame.vehicle));
+      // The ship's last report goes stale (3 s) before the player counts as out of the seat.
+      await wait(3500);
+      const n = S.game.triggers.length;
+      const r = async (c) => (await raw.call(c)).result;
+      const seat = /^Only in a ship's seat/;
+      assert.match((await r({ op: 'set', toggle: 'lights', to: 'on' })).message, seat);
+      assert.match((await r({ op: 'runSequence', id: 'landing_prep' })).message, seat);
+      assert.match((await p.call({ type: 'run', sequence: 'landing_prep' })).result.message, seat);
+      assert.deepEqual(triggersSince(n), []);
+    } finally {
+      S.game.onFoot = false;
+      await wait(500);
+      raw.ws.close();
+      p.ws.close();
+    }
   });
 
   // The contract asks only that the connection closes. The code is 1009 when the client gets the
@@ -373,7 +413,7 @@ describe(`portal (${KIND})`, () => {
       assert.ok(html.includes(S.token) && html.includes('Hardpoint Portal') && !html.includes('__TOKEN__'), path);
       assert.equal(res.headers.get('cache-control'), 'no-store');
       assert.equal(res.headers.get('x-frame-options'), 'DENY');
-      assert.equal(res.headers.get('content-security-policy'), "frame-ancestors 'none'");
+      assertScriptPolicy(res, html, path);
       assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
     }
   });
@@ -402,7 +442,7 @@ describe(`portal (${KIND})`, () => {
     const keys = ['link', 'inShip', 'ship', 'flight', 'power', 'toggles', 'masterMode', 'shields', 'hull', 'fuel', 'cautions', 'weapons', 'vitals', 'running'];
     assert.deepEqual(Object.keys(p.last('status').status), keys);
     const catalog = p.last('catalog');
-    assert.deepEqual(Object.keys(catalog), ['type', 'gameActions', 'fromGame', 'toggles', 'values', 'sequences', 'defaults']);
+    assert.deepEqual(Object.keys(catalog), ['type', 'actions', 'gameActions', 'fromGame', 'toggles', 'values', 'sequences', 'defaults']);
     assert.ok(catalog.toggles.some((t) => t.id === 'lights') && catalog.values.some((v) => v.id === 'ship.speed'));
     if (!ATTACHED) {
       await waitFor(() => p.last('status').status.inShip === true);
@@ -422,19 +462,18 @@ describe(`portal (${KIND})`, () => {
     p.ws.close();
   });
 
-  it('runs set, press and mode through the core; a press without a hold is refused with a notice', needsGame, async () => {
+  it('runs set, press and mode through the core; a plain press of an action set to hold is refused', needsGame, async () => {
     S.game.ship = freshShip();
     const p = await page();
     await waitFor(() => p.last('status')?.status.inShip === true);
     const n = S.game.triggers.length;
     const set = p.call({ type: 'set', toggle: 'lights', to: 'off' });
-    const press = p.call({ type: 'press', action: 'v_power_set_off' });
+    const press = p.call({ type: 'press', action: 'v_self_destruct' });
     const mode = p.call({ type: 'mode', to: 'SCM' });
     const results = await Promise.all([set, press, mode]);
     assert.deepEqual(results.map((r) => r.result.status), ['done', 'needs-confirm', 'done']);
     assert.ok(results.every((r) => r.actor === 'portal'));
     assert.deepEqual(triggersSince(n), ['v_lights_off', 'v_master_mode_set_scm']);
-    await waitFor(() => p.messages.some((m) => m.type === 'notice' && m.tone === 'bad' && String(m.text).includes('hold')));
     S.game.ship = freshShip();
     p.ws.close();
   });
@@ -478,7 +517,7 @@ describe(`portal (${KIND})`, () => {
     const catalogs = () => p.messages.filter((m) => m.type === 'catalog').length;
     const before = catalogs();
     assert.deepEqual((await p.call({ type: 'seq.save', sequence: { id: 'mine', name: 'Mine', steps: [{ kind: 'pause', seconds: 2 }, { kind: 'action', action: 'v_lights' }] } })).result, []);
-    assert.match((await p.call({ type: 'seq.save', sequence: { id: 'bad', name: 'Bad', steps: [{ kind: 'action', action: 'v_self_destruct' }] } })).result.join(), /hold to confirm/);
+    assert.match((await p.call({ type: 'seq.save', sequence: { id: 'bad', name: 'Bad', steps: [{ kind: 'action', action: 'v_self_destruct' }] } })).result.join(), /is set to hold/);
     await waitFor(() => catalogs() >= before + 2);
     assert.ok(p.last('catalog').sequences.some((s) => s.id === 'mine'));
     assert.equal((await p.call({ type: 'seq.duplicate', sequence: 'mine' })).result.id, 'mine-copy');
@@ -507,21 +546,30 @@ describe(`portal (${KIND})`, () => {
 // ---------------------------------------------------------------- 2a. dashboard
 
 const action = (id, x, actionId, look = 'square') => ({ id, kind: 'action', x, y: 0, w: 2, h: 2, bind: { kind: 'action', id: actionId }, look });
-const lamp = (id, x, y, extra = {}) => ({ id, kind: 'lamp', x, y, w: 2, h: 1, bind: { kind: 'value', id: 'caution.pwr' }, look: 'square', ...extra });
+// A lamp on a value whose kind stays native: a caution lamp opens as its widget (retire-p1.json).
+// Inverted, so no retire row takes it and the old kind's own checks run.
+const lamp = (id, x, y, extra = {}) => ({ id, kind: 'lamp', x, y, w: 2, h: 1, bind: { kind: 'value', id: 'ship.landed', invert: true }, look: 'square', ...extra });
 /** Why a keybind part of an older dashboard is refused or left out (Rust service). */
 const GONE = (what) => `the ${what} was removed, the app is API only (keybinds stay on the Stream Deck plugin)`;
-const tab = (widgets, extra = {}) => ({ id: 'test', name: 'Test', rows: 14, widgets, ...extra });
-// Frozen from the retired TS service's STARTER_TAB, which the Rust starter tab matches.
-const STARTER_TAB = JSON.parse(readFileSync(join(HERE, 'fixtures/starter-tab.json'), 'utf8'));
+// Since 0.3 the service sets rows from the widgets (PROTOCOL.md section 2a); a sent value is not read.
+const fittedRows = (widgets) => Math.min(48, Math.max(4, ...widgets.map((w) => w.y + w.h)));
+const tab = (widgets, extra = {}) => ({ id: 'test', name: 'Test', rows: fittedRows(widgets), widgets, ...extra });
+// The layout that ships, read from the file the service embeds: a new install's generic
+// dashboard. Its first tab is the starter tab. A tab theme that restates the dashboard's is left
+// out, as the service reads the file.
+const SHIPPED_FILE = JSON.parse(readFileSync(join(ROOT, 'crates/sc-service/src/dashboard/default-layout.json'), 'utf8')).dashboards[0];
+const SHIPPED = { ...SHIPPED_FILE, tabs: SHIPPED_FILE.tabs.map(({ theme, ...t }) => (theme && theme !== SHIPPED_FILE.theme ? { ...t, theme } : t)) };
+const STARTER_TAB = SHIPPED.tabs[0];
 const STARTER = () => structuredClone(STARTER_TAB);
 
 describe(`dashboard (${KIND})`, () => {
   it('serves /dash and the vendored grid library, and nothing outside public/vendor', async () => {
     for (const path of ['/dash', '/dash?tab=main']) {
       const res = await fetch(`${S.url}${path}`);
-      assert.ok((await res.text()).includes(S.token), path);
+      const html = await res.text();
+      assert.ok(html.includes(S.token), path);
       assert.equal(res.headers.get('x-frame-options'), 'DENY');
-      assert.equal(res.headers.get('content-security-policy'), "frame-ancestors 'none'");
+      assertScriptPolicy(res, html, path);
       assert.equal(res.headers.get('cache-control'), 'no-store');
     }
     const js = await fetch(`${S.url}/vendor/gridstack/gridstack-all.js`);
@@ -534,14 +582,31 @@ describe(`dashboard (${KIND})`, () => {
     }
   });
 
-  it('starts with the starter tab, identical to the frozen TS STARTER_TAB', needsGame, async () => {
+  it('starts with the layout that ships, unsaved, for the page to fit to its window once', needsGame, async () => {
     const p = await page('dash');
     const { result } = await p.call({ type: 'dash.get' });
-    assert.deepEqual(result, { schemaVersion: 1, tabs: [STARTER_TAB] });
+    // The layout that ships holds widgets and looks: version 5 (0.4.2).
+    assert.deepEqual(result, { schemaVersion: 5, theme: SHIPPED.theme, tabs: SHIPPED.tabs });
+    await waitFor(() => p.last('dashboard'));
+    assert.equal(p.last('dashboard').firstRun, true);
     const exported = (await p.call({ type: 'dash.export' })).result;
-    assert.equal(exported.name, 'sc-dashboard.json');
-    assert.equal(exported.text, JSON.stringify({ schemaVersion: 1, tabs: [STARTER_TAB] }, null, 2));
+    assert.equal(exported.name, 'Hardpoint dashboard - Generic.json');
+    const { version, commit, builtAt } = p.last('dashboard').build;
+    assert.equal(exported.text, JSON.stringify({ schemaVersion: 5, build: { version, commit, builtAt }, theme: SHIPPED.theme, tabs: SHIPPED.tabs }, null, 2));
     capture('export.json', exported.text);
+    p.ws.close();
+  });
+
+  it('a sequence never holds: the dashboard push names no held sequence, and a saved hold key is dropped', async () => {
+    const p = await page('dash');
+    await p.call({ type: 'dash.get' });
+    await waitFor(() => p.last('dashboard'));
+    assert.equal('holdSequences' in p.last('dashboard'), false);
+    const steps = [{ kind: 'action', action: 'v_lights' }];
+    assert.deepEqual((await p.call({ type: 'seq.save', sequence: { id: 'held-seq', name: 'Held', hold: true, steps } })).result, []);
+    await waitFor(() => p.last('catalog') && p.last('catalog').sequences.some((q) => q.id === 'held-seq'));
+    assert.equal('hold' in p.last('catalog').sequences.find((q) => q.id === 'held-seq'), false);
+    assert.equal((await p.call({ type: 'seq.remove', sequence: 'held-seq' })).result, true);
     p.ws.close();
   });
 
@@ -550,7 +615,7 @@ describe(`dashboard (${KIND})`, () => {
     await wait(300);
     assert.equal(p.messages.some((m) => m.type === 'values' || m.type === 'dashboard'), false);
     const { result } = await p.call({ type: 'dash.get' });
-    assert.equal(result.schemaVersion, 1);
+    assert.equal(result.schemaVersion, 5);
     await waitFor(() => p.last('dashboard') && p.last('values'));
     const d = p.last('dashboard');
     // Later drafts add fields; these are the D1 to D3 ones.
@@ -561,7 +626,8 @@ describe(`dashboard (${KIND})`, () => {
       { columns: 24, minRows: 4, maxRows: 48, tabs: 20, widgets: 200, label: 40, displayLabel: 100, gamepadId: 200, bezelButtons: 64, buttonIndex: 127 },
     );
     assert.equal(d.holdMs, 1500);
-    assert.deepEqual(d.lookOnlyFor, { lever: 'gear' });
+    assert.equal(d.starterTab, SHIPPED.tabs[0].name, 'Reset starter tab names the tab it puts back');
+    assert.deepEqual(d.lookOnlyFor, { lever: 'gear', 'gear-tile': 'gear', doors: 'door_locks' });
     assert.deepEqual(d.leverSize, { w: 2, h: 4 });
     const { name, looks, binds, size, min } = d.kinds.lamp;
     assert.deepEqual({ name, looks, binds, size, min }, { name: 'Lamp', looks: ['square', 'round'], binds: ['value', 'toggle'], size: { w: 2, h: 1 }, min: { w: 1, h: 1 } });
@@ -576,10 +642,11 @@ describe(`dashboard (${KIND})`, () => {
         [['config'], { w: 6, h: 9 }, { w: 4, h: 4 }],
       ],
     );
-    assert.deepEqual([d.kinds.toggle.looks, d.kinds.sequence.looks], [['button', 'switch', 'lever'], ['push', 'square', 'round']]);
+    assert.deepEqual([d.kinds.toggle.looks, d.kinds.sequence.looks], [['button', 'switch', 'lever', 'gear-tile', 'doors'], ['push', 'square', 'round']]);
     assert.ok(d.confirmGroup.includes('v_power_set_off') && d.lampValues.includes('caution.pwr') && !d.lampValues.includes('ship.speed'));
     const v = p.last('values');
-    assert.deepEqual(Object.keys(v), ['type', 'link', 'inShip', 'running', 'values', 'toggles', 'shieldFaces', 'weapons', 'config', 'ship', 'support']);
+    // lists: the catalog lists the game sends (the shield faces since 0.4.2), left out when none is fresh.
+    assert.deepEqual(Object.keys(v).filter((k) => k !== 'lists'), ['type', 'link', 'inShip', 'outOfSeat', 'running', 'values', 'toggles', 'modes', 'shieldFaces', 'weapons', 'config', 'presses', 'holds', 'ship', 'support']);
     if (!ATTACHED) {
       await waitFor(() => p.last('values').inShip === true && p.last('values').values['caution.cool'].lamp !== 'unknown');
       const w = p.last('values');
@@ -587,6 +654,7 @@ describe(`dashboard (${KIND})`, () => {
       assert.equal(w.values['ship.name'].text, 'Test ship');
       assert.deepEqual(['caution.pwr', 'caution.cool', 'caution.shld', 'caution.wpn'].map((id) => w.values[id].lamp), ['nominal', 'major-flash', 'minor', 'unknown']);
       assert.equal(w.values['caution.cool'].text, 'WARNING');
+      assert.deepEqual(w.lists['shields.faces'].map((f) => Math.round(f.value * 100)), [90, 50, 20, 100], 'the shield faces list the Shields panel reads (floats as the game sends them)');
       assert.deepEqual([w.toggles.gear.on, w.toggles.gear.state, w.toggles.gear.lamp], [true, 'DOWN', 'on']);
       assert.deepEqual([w.toggles.decoupled.on, w.toggles.decoupled.lamp], [false, 'off']);
       assert.deepEqual([w.toggles.vtol.state, w.toggles.vtol.lamp], ['\u2014', 'unknown']);
@@ -605,18 +673,24 @@ describe(`dashboard (${KIND})`, () => {
     assert.equal(await bad({ kind: 'value', id: 'ship.warp_core' }), 'Tab "Test", widget 1 ("x"): unknown value "ship.warp_core"');
     assert.match(await bad({ kind: 'value', id: 'ship.speed' }), /a lamp shows a caution or an on\/off value, not "ship.speed"/);
     assert.match(await bad({ kind: 'toggle', id: 'cloak' }), /unknown toggle "cloak"/);
-    assert.match(await bad({ kind: 'action', id: 'v_self_destruct_now' }, 'action'), /unknown game action/);
+    // An action the game does not list is kept and sent as written (decision C); only the id's form is checked.
+    assert.match(await bad({ kind: 'action', id: 'v self destruct now' }, 'action'), /unknown game action/);
     assert.match(await bad({ kind: 'action', id: 'javascript:alert(1)' }, 'action'), /unknown game action/);
     assert.match(await bad({ kind: 'sequence', id: 'nope' }, 'sequence'), /unknown sequence "nope"/);
     assert.match(await bad({ kind: 'keybind', fn: 'pips.engines.up' }, 'action'), /cannot bind to "keybind"/);
     assert.match(await bad({ kind: 'action', id: 'v_lights' }, 'readout', 'number'), /a readout cannot bind to "action"/);
-    assert.match(await bad({ kind: 'value', id: 'caution.pwr', url: 'http://x' }), /bind field "url" is not allowed/);
-    assert.match(await bad({ kind: 'value', id: 'caution.pwr', invert: 'yes' }), /invert must be true or false/);
-    assert.match((await save(tab([lamp('a', 23, 0)]))).join(), /it does not fit the 24 x 14 grid/);
+    assert.match(await bad({ kind: 'value', id: 'ship.landed', invert: true, url: 'http://x' }), /bind field "url" is not allowed/);
+    // Old forms with a plain bind open through retire rows; an inverted action has none, so it reaches the check.
+    assert.match(await bad({ kind: 'action', id: 'v_lights', invert: true }, 'action'), /invert must be true or false, on a value or toggle/);
+    assert.match((await save(tab([lamp('a', 23, 0)]))).join(), /it does not fit the 24 x 48 grid/);
+    assert.match((await save(tab([lamp('a', 0, 47, { h: 2 })]))).join(), /it does not fit the 24 x 48 grid/);
     assert.match((await save(tab([lamp('a', 0, 0, { w: 1.5 })]))).join(), /does not fit/);
     assert.match((await save(tab([lamp('a', 0, 0), lamp('b', 1, 0)]))).join(), /overlaps another widget/);
     assert.match((await save(tab([lamp('a', 0, 0), lamp('a', 4, 0)]))).join(), /its id is used twice/);
-    assert.match((await save(tab([], { rows: 100 }))).join(), /rows must be a whole number from 4 to 48/);
+    // A saved rows value is neither read nor refused: rows follow the widgets.
+    assert.deepEqual(await save(tab([lamp('a', 0, 20)], { id: 'rows', rows: 100 })), []);
+    await waitFor(() => p.last('dashboard')?.dashboard.tabs.find((t) => t.id === 'rows')?.rows === 21);
+    assert.deepEqual((await p.call({ type: 'dash.removeTab', tab: 'rows' })).result, { problems: [] });
     assert.match((await save(tab([lamp('a', 0, 0, { label: '<img src=x onerror=alert(1)>' })]))).join(), /its label must be plain text/);
     assert.match((await save(tab([lamp('a', 0, 0, { label: 'x'.repeat(41) })]))).join(), /at most 40 characters/);
     assert.match((await save(tab([], { name: '<b>Main</b>' }))).join(), /the name must be plain text/);
@@ -627,7 +701,7 @@ describe(`dashboard (${KIND})`, () => {
     assert.match((await save(tab([{ ...lamp('Bad Id', 0, 0) }]))).join(), /its id must be 1 to 40 lower-case letters/);
     assert.deepEqual(await save('nope'), ['It is not a tab']);
     const many = Array.from({ length: 205 }, (_, i) => lamp(`w${i}`, (i % 12) * 2, Math.floor(i / 12)));
-    assert.match((await save(tab(many, { rows: 48 }))).join(), /at most 200 widgets per tab/);
+    assert.match((await save(tab(many))).join(), /at most 200 widgets per tab/);
     await waitFor(() => p.messages.some((m) => m.type === 'notice' && String(m.text).includes('unknown value')));
     p.ws.close();
   });
@@ -640,24 +714,27 @@ describe(`dashboard (${KIND})`, () => {
     assert.equal((await a.call({ type: 'dash.resetStarter' })).result.problems.length, 0);
     const added = (await a.call({ type: 'dash.addTab', name: ' Combat ' })).result;
     assert.deepEqual(added.problems, []);
-    assert.deepEqual({ ...added.tab, id: undefined }, { id: undefined, name: 'Combat', rows: 14, widgets: [] });
+    assert.deepEqual({ ...added.tab, id: undefined }, { id: undefined, name: 'Combat', rows: 4, widgets: [] });
     const id = added.tab.id;
     assert.deepEqual((await a.call({ type: 'dash.saveTab', tab: { id, name: 'Combat', rows: 14, widgets: [action('x', 0, 'v_lights')] } })).result, []);
     const copy = (await a.call({ type: 'dash.duplicateTab', tab: 'main' })).result.tab;
-    assert.deepEqual([copy.id, copy.name], ['main-copy', 'Main copy']);
+    assert.deepEqual([copy.id, copy.name], ['main-copy', `${STARTER_TAB.name} copy`]);
     assert.deepEqual((await a.call({ type: 'dash.moveTab', tab: id, to: 0 })).result, { problems: [] });
     assert.deepEqual((await a.call({ type: 'dash.moveTab', tab: id, to: 9 })).result, { problems: ['No such tab position'] });
     assert.deepEqual((await a.call({ type: 'dash.removeTab', tab: 'main-copy' })).result, { problems: [] });
     assert.deepEqual((await a.call({ type: 'dash.removeTab', tab: 'nope' })).result, { problems: ['No tab "nope"'] });
     await wait(150);
     const seen = b.last('dashboard').dashboard.tabs;
-    assert.deepEqual(seen.map((t) => t.id), [id, 'main']);
+    const shippedIds = SHIPPED.tabs.map((t) => t.id);
+    assert.deepEqual(seen.map((t) => t.id), [id, ...shippedIds]);
     assert.equal(seen[0].widgets.length, 1);
     if (!ATTACHED) {
       const file = generic(JSON.parse(readFileSync(join(S.server.settings, 'dashboards.json'), 'utf8')));
-      assert.deepEqual(file.tabs.map((t) => t.id), [id, 'main']);
+      assert.deepEqual(file.tabs.map((t) => t.id), [id, ...shippedIds]);
     }
-    assert.deepEqual((await a.call({ type: 'dash.removeTab', tab: id })).result, { problems: [] });
+    assert.equal(b.last('dashboard').firstRun, false, 'a saved dashboard is never fitted');
+    // The cases after this one start from the starter tab alone.
+    for (const other of [id, ...shippedIds.slice(1)]) assert.deepEqual((await a.call({ type: 'dash.removeTab', tab: other })).result, { problems: [] });
     assert.deepEqual((await a.call({ type: 'dash.removeTab', tab: 'main' })).result, { problems: ['The last tab cannot be removed'] });
     a.ws.close();
     b.ws.close();
@@ -667,7 +744,7 @@ describe(`dashboard (${KIND})`, () => {
     const p = await page('dash');
     await p.call({ type: 'dash.get' });
     const exported = (await p.call({ type: 'dash.export' })).result;
-    assert.equal(JSON.parse(exported.text).schemaVersion, 1);
+    assert.equal(JSON.parse(exported.text).schemaVersion, 5);
 
     const file = JSON.stringify({
       schemaVersion: 1,
@@ -680,9 +757,9 @@ describe(`dashboard (${KIND})`, () => {
 
     const shown = (await p.call({ type: 'dash.import', text: file })).result;
     assert.equal(shown.applied, false);
-    const d1 = ({ ok, tabs, widgets, skipped, unknownKinds, confirmButtons }) => ({ ok, tabs, widgets, skipped, unknownKinds, confirmButtons });
-    assert.deepEqual(d1(shown.summary), { ok: true, tabs: 1, widgets: 1, skipped: ['Tab "Shared", widget 2 ("odd"): skipped, unknown widget kind "gearLever"'], unknownKinds: ['gearLever'], confirmButtons: 1 });
-    assert.deepEqual(Object.keys(shown.summary), ['ok', 'tabs', 'widgets', 'skipped', 'unknownKinds', 'confirmButtons', 'bezelButtons', 'confirmBezelButtons']);
+    const d1 = ({ ok, tabs, widgets, skipped, unknownKinds, holdButtons }) => ({ ok, tabs, widgets, skipped, unknownKinds, holdButtons });
+    assert.deepEqual(d1(shown.summary), { ok: true, tabs: 1, widgets: 1, skipped: ['Tab "Shared", widget 2 ("odd"): skipped, unknown widget kind "gearLever"'], unknownKinds: ['gearLever'], holdButtons: 1 });
+    assert.deepEqual(Object.keys(shown.summary), ['ok', 'tabs', 'widgets', 'skipped', 'unknownKinds', 'holdButtons', 'bezelButtons', 'holdBezelButtons']);
     assert.equal((await p.call({ type: 'dash.import', text: file.replace('Shared', 'Other') })).result.applied, false);
     assert.equal((await p.call({ type: 'dash.import', text: file, confirm: true })).result.applied, false, 'another file was shown since');
     await p.call({ type: 'dash.import', text: file });
@@ -690,17 +767,17 @@ describe(`dashboard (${KIND})`, () => {
     await wait(150);
     assert.deepEqual(p.last('dashboard').dashboard.tabs.map((t) => t.id), ['shared']);
 
-    const newer = (await p.call({ type: 'dash.import', text: JSON.stringify({ schemaVersion: 3, theme: 'x', tabs: [tab([])] }) })).result.summary;
-    assert.equal(newer.newerVersion, 3);
+    const newer = (await p.call({ type: 'dash.import', text: JSON.stringify({ schemaVersion: 9, theme: 'x', tabs: [tab([])] }) })).result.summary;
+    assert.equal(newer.newerVersion, 9);
     // `theme` is read as a theme name (section 2a).
     assert.deepEqual(newer.skipped, ['Dashboard theme left out, unknown theme "x"']);
     const junk = (await p.call({ type: 'dash.import', text: '{not json' })).result;
     assert.equal(junk.applied, false);
-    assert.deepEqual({ ...d1(junk.summary), problem: junk.summary.problem }, { ok: false, tabs: 0, widgets: 0, skipped: [], unknownKinds: [], confirmButtons: 0, problem: 'This is not a dashboard file (no schema version)' });
+    assert.deepEqual({ ...d1(junk.summary), problem: junk.summary.problem }, { ok: false, tabs: 0, widgets: 0, skipped: [], unknownKinds: [], holdButtons: 0, problem: 'This is not a dashboard file (no schema version)' });
     assert.equal((await p.call({ type: 'dash.import', text: JSON.stringify({ schemaVersion: 1 }) })).result.summary.problem, 'This dashboard file has no tabs');
     assert.equal((await p.call({ type: 'dash.import', text: JSON.stringify({ schemaVersion: 1, tabs: [{ id: 'x' }] }) })).result.summary.problem, 'No tab in this file could be read');
     const big = (await p.call({ type: 'dash.import', text: 'x'.repeat(512 * 1024 + 1) })).result;
-    assert.deepEqual(big.summary, { ok: false, tabs: 0, widgets: 0, skipped: [], unknownKinds: [], confirmButtons: 0, bezelButtons: 0, confirmBezelButtons: 0, problem: 'The file must be text of at most 512 KiB' });
+    assert.deepEqual(big.summary, { ok: false, tabs: 0, widgets: 0, skipped: [], unknownKinds: [], holdButtons: 0, bezelButtons: 0, holdBezelButtons: 0, problem: 'The file must be text of at most 512 KiB' });
 
     await p.call({ type: 'dash.import', text: exported.text });
     assert.equal((await p.call({ type: 'dash.import', text: exported.text, confirm: true })).result.applied, true);
@@ -743,28 +820,43 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
     ];
     assert.deepEqual(await save(tab(d2, { id: 'd2', name: 'D2' })), []);
     await waitFor(() => p.last('dashboard')?.dashboard.tabs.some((t) => t.id === 'd2'));
-    assert.deepEqual(p.last('dashboard').dashboard.tabs.find((t) => t.id === 'd2'), tab(d2, { id: 'd2', name: 'D2' }));
+    // The gear lever is Landing gear's lever look now (0.4.2): it is kept as that widget and look.
+    // Landing prep's push is its sequence widget's push (retire-sequences.json).
+    // The power columns and configuration list are their panels' looks, and the Lights action the
+    // Lights switch's action button (retire-p1.json).
+    const moved = { gear: { id: 'gear', kind: 'widget', widget: 'gear', x: 6, y: 4, w: 2, h: 4, look: 'lever' },
+      pb: { id: 'pb', kind: 'widget', widget: 'seq.landing_prep', x: 10, y: 4, w: 2, h: 2, look: 'push' },
+      pw: { id: 'pw', kind: 'widget', widget: 'panel.power', x: 6, y: 0, w: 6, h: 4, look: 'columns' },
+      cf: { id: 'cf', kind: 'widget', widget: 'panel.configuration', x: 20, y: 0, w: 4, h: 4, look: 'list' },
+      rb: { id: 'rb', kind: 'widget', widget: 'lights', x: 12, y: 4, w: 2, h: 2, look: 'action-button', boxes: { title: { text: 'Lights' } } },
+      // The weapons panel is the Weapons list's rows and the fuel bars the Fuel panel's (retire-p2.json).
+      sh: { id: 'sh', kind: 'widget', widget: 'panel.shields', x: 0, y: 0, w: 6, h: 6, look: 'plan' },
+      wp: { id: 'wp', kind: 'widget', widget: 'list.weapons', x: 12, y: 0, w: 6, h: 4, look: 'rows' },
+      fu: { id: 'fu', kind: 'widget', widget: 'panel.fuel', x: 18, y: 0, w: 2, h: 3, look: 'bars' } };
+    const kept = d2.map((w) => moved[w.id] || w);
+    assert.deepEqual(p.last('dashboard').dashboard.tabs.find((t) => t.id === 'd2'), tab(kept, { id: 'd2', name: 'D2' }));
 
     const one = async (w) => save(tab([{ id: 'x', x: 0, y: 0, ...w }]));
     const at = 'Tab "Test", widget 1 ("x"): ';
     const cases = [
-      [{ kind: 'shields', w: 5, h: 6, bind: { kind: 'shields' }, look: 'outline' }, 'the shield faces widget is at least 6 x 6 cells'],
-      [{ kind: 'power', w: 6, h: 3, bind: { kind: 'power' }, look: 'columns' }, 'the power widget is at least 6 x 4 cells'],
-      [{ kind: 'weapons', w: 5, h: 4, bind: { kind: 'weapons' }, look: 'list' }, 'the weapons widget is at least 6 x 4 cells'],
-      [{ kind: 'fuel', w: 1, h: 3, bind: { kind: 'fuel' }, look: 'bars' }, 'the fuel widget is at least 2 x 3 cells'],
-      [{ kind: 'config', w: 4, h: 3, bind: { kind: 'config' }, look: 'list' }, 'the configuration widget is at least 4 x 4 cells'],
-      [{ kind: 'shields', w: 6, h: 6, bind: { kind: 'power' }, look: 'outline' }, 'a shield faces cannot bind to "power"'],
       [{ kind: 'weapons', w: 6, h: 4, bind: { kind: 'value', id: 'weapons.preset' }, look: 'list' }, 'a weapons cannot bind to "value"'],
       [{ kind: 'fuel', w: 2, h: 3, bind: { kind: 'fuel' }, look: 'outline' }, 'look "outline" is not one of bars'],
       [{ kind: 'toggle', w: 2, h: 4, bind: { kind: 'toggle', id: 'vtol' }, look: 'lever' }, 'the lever look is for the gear toggle only'],
-      [{ kind: 'action', w: 2, h: 2, bind: { kind: 'action', id: 'v_lights' }, look: 'push' }, 'look "push" is not one of square, round'],
-      [{ kind: 'toggle', w: 2, h: 2, bind: { kind: 'toggle', id: 'gear' }, look: 'constructor' }, 'look "constructor" is not one of button, switch, lever'],
-      [{ kind: 'config', w: 4, h: 4, bind: { kind: 'config', url: 'x' }, look: 'list' }, 'bind field "url" is not allowed'],
+      [{ kind: 'action', w: 2, h: 2, bind: { kind: 'action', id: 'mobiglas' }, look: 'push' }, 'look "push" is not one of square, round, atc-framed, atc-teal, atc-line'],
+      [{ kind: 'toggle', w: 2, h: 2, bind: { kind: 'toggle', id: 'gear' }, look: 'constructor' }, 'look "constructor" is not one of button, switch, lever, gear-tile, doors'],
+      [{ kind: 'lamp', w: 2, h: 1, bind: { kind: 'toggle', id: 'gear', invert: true, url: 'x' }, look: 'square' }, 'bind field "url" is not allowed'],
     ];
     for (const [w, reason] of cases) assert.deepEqual(await one(w), [at + reason], reason);
+    // A converted kind opens as its panel widget's look under its old minimum too, its old bind
+    // not kept: the look's size is the page's (retire-p1.json, retire-p2.json, retire-shields.json).
+    for (const w of [{ kind: 'power', w: 6, h: 3, bind: { kind: 'power' }, look: 'columns' }, { kind: 'config', w: 4, h: 3, bind: { kind: 'config', url: 'x' }, look: 'list' },
+      { kind: 'weapons', w: 5, h: 4, bind: { kind: 'weapons' }, look: 'list' }, { kind: 'fuel', w: 1, h: 3, bind: { kind: 'fuel' }, look: 'bars' },
+      { kind: 'shields', w: 5, h: 6, bind: { kind: 'shields' }, look: 'outline' }, { kind: 'shields', w: 6, h: 6, bind: { kind: 'power' }, look: 'outline' }]) {
+      assert.deepEqual(await one(w), [], w.kind);
+    }
     // Both reasons, in order: a look of another kind is refused, and the lever is still the gear's.
-    assert.deepEqual(await one({ kind: 'action', w: 3, h: 3, bind: { kind: 'action', id: 'v_lights' }, look: 'lever' }), [`${at}look "lever" is not one of square, round`, `${at}the lever look is for the gear toggle only`]);
-    assert.deepEqual(await one({ kind: 'shields', x: 20, w: 6, h: 6, bind: { kind: 'shields' }, look: 'outline' }), [`${at}it does not fit the 24 x 14 grid`]);
+    assert.deepEqual(await one({ kind: 'action', w: 3, h: 3, bind: { kind: 'action', id: 'mobiglas' }, look: 'lever' }), [`${at}look "lever" is not one of square, round, atc-framed, atc-teal, atc-line`, `${at}the lever look is for the gear toggle only`]);
+    assert.deepEqual(await one({ kind: 'shields', x: 20, w: 6, h: 6, bind: { kind: 'shields' }, look: 'outline' }), [`${at}it does not fit the 24 x 48 grid`]);
     assert.deepEqual((await p.call({ type: 'dash.removeTab', tab: 'd2' })).result, { problems: [] });
     p.ws.close();
   });
@@ -799,7 +891,7 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
       [bezel([btn(3, lights, { label: '<b>x</b>' })]), 'Tab "Test", bezel: button 1 (index 3): its label must be plain text (no < or >)'],
       [bezel([btn(3, lights, { label: 'x'.repeat(41) })]), 'Tab "Test", bezel: button 1 (index 3): its label must be at most 40 characters'],
       [bezel([btn(3, lights, { onpress: 'x' })]), 'Tab "Test", bezel: button 1 (index 3): field "onpress" is not allowed'],
-      [bezel([btn(3, { kind: 'action', id: 'v_self_destruct_now' })]), 'Tab "Test", bezel: button 1 (index 3): unknown game action "v_self_destruct_now"'],
+      [bezel([btn(3, { kind: 'action', id: 'v self destruct now' })]), 'Tab "Test", bezel: button 1 (index 3): unknown game action "v self destruct now"'],
       [bezel([btn(3, { kind: 'sequence', id: 'nope' })]), 'Tab "Test", bezel: button 1 (index 3): unknown sequence "nope"'],
       [bezel([btn(3, { kind: 'toggle', id: 'cloak' })]), 'Tab "Test", bezel: button 1 (index 3): unknown toggle "cloak"'],
       [bezel([btn(3, { kind: 'toggle', id: 'gear', to: 'up' })]), 'Tab "Test", bezel: button 1 (index 3): to must be on or off, on a toggle'],
@@ -848,12 +940,11 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
         'Tab "A", bezel ignored field "extra"',
         'Tab "A", bezel 3 buttons over the cap of 64 left out',
         'Tab "A", bezel button 2 (index 1): ignored "colour"',
-        'Tab "A", bezel button 4 (index 3): skipped, unknown game action "v_not_real"',
         'Tab "A", bezel button 5 (index 200): skipped, the button index must be a whole number from 0 to 127',
         'Tab "B": display placement left out, the display name must be plain text (no < or >)',
         'Tab "B": bezel mapping left out, the controller id must be 1 to 200 characters',
       ],
-      unknownKinds: [], confirmButtons: 0, bezelButtons: 62, confirmBezelButtons: 2,
+      unknownKinds: [], holdButtons: 0, bezelButtons: 63, holdBezelButtons: 2,
     });
     p.ws.close();
   });
@@ -872,15 +963,17 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
     assert.deepEqual(set, { problems: [], tab: { ...STARTER(), bezel } });
     // Set after the bezel, the placement is written after it, as the TS object keeps it.
     const placed = await r({ type: 'dash.setPlacement', tab: 'main', placement: { displayLabel: ' MIP left ', fullscreen: true } });
-    assert.deepEqual(Object.keys(placed.tab), ['id', 'name', 'rows', 'widgets', 'bezel', 'placement']);
+    // A tab's own theme is written last.
+    const ownTheme = 'theme' in STARTER_TAB ? ['theme'] : [];
+    assert.deepEqual(Object.keys(placed.tab), ['id', 'name', 'rows', 'widgets', 'bezel', 'placement', ...ownTheme]);
     assert.deepEqual(placed.tab.placement, { displayLabel: 'MIP left', fullscreen: true });
     assert.deepEqual(await r({ type: 'dash.setPlacement', tab: 'main', placement: { displayLabel: 'MIP', fullscreen: true, index: 1 } }), { problems: ['placement field "index" is not allowed'] });
     assert.deepEqual(await r({ type: 'dash.setPlacement', tab: 'main' }), { problems: ['the placement is not a display placement'] });
     assert.deepEqual(await r({ type: 'dash.setPlacement', tab: 'main', placement: { displayLabel: '', fullscreen: 1 } }), { problems: ['the display name must be 1 to 100 characters', 'full screen must be true or false'] });
     assert.deepEqual(await r({ type: 'dash.setPlacement', tab: 'nope', placement: null }), { problems: ['No tab "nope"'] });
     assert.deepEqual(await r({ type: 'dash.setBezel', tab: 'nope', bezel: null }), { problems: ['No tab "nope"'] });
-    assert.deepEqual(await r({ type: 'dash.setBezel', tab: 'main', bezel: { gamepadId: PAD, buttons: [btn(0, { kind: 'action', id: 'v_not_real' })] } }), { problems: ['button 1 (index 0): unknown game action "v_not_real"'] });
-    await waitFor(() => a.messages.some((m) => m.type === 'notice' && String(m.text).includes('v_not_real')));
+    assert.deepEqual(await r({ type: 'dash.setBezel', tab: 'main', bezel: { gamepadId: PAD, buttons: [btn(0, { kind: 'action', id: 'v not real' })] } }), { problems: ['button 1 (index 0): unknown game action "v not real"'] });
+    await waitFor(() => a.messages.some((m) => m.type === 'notice' && String(m.text).includes('v not real')));
 
     await wait(150);
     const pushed = b.last('dashboard');
@@ -896,7 +989,7 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
     assert.deepEqual(await r({ type: 'dash.saveTab', tab: { ...STARTER(), name: 'Renamed', bezel: { gamepadId: 'old', buttons: [] } } }), []);
     const saved = (await r({ type: 'dash.get' })).tabs[0];
     assert.deepEqual(saved, { ...STARTER(), name: 'Renamed', placement: placed.tab.placement, bezel });
-    assert.deepEqual(Object.keys(saved), ['id', 'name', 'rows', 'widgets', 'placement', 'bezel']);
+    assert.deepEqual(Object.keys(saved), ['id', 'name', 'rows', 'widgets', 'placement', 'bezel', ...ownTheme]);
     // A new tab saved with them keeps them.
     assert.deepEqual(await r({ type: 'dash.saveTab', tab: tab([], { id: 'new', name: 'New', placement: { displayLabel: 'Left', fullscreen: false }, bezel }) }), []);
     assert.deepEqual((await r({ type: 'dash.get' })).tabs.find((t) => t.id === 'new'), tab([], { id: 'new', name: 'New', placement: { displayLabel: 'Left', fullscreen: false }, bezel }));
@@ -906,7 +999,7 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
 
     const exported = (await r({ type: 'dash.export' })).text;
     const counted = (await r({ type: 'dash.import', text: exported })).summary;
-    assert.deepEqual([counted.bezelButtons, counted.confirmBezelButtons, counted.skipped], [9, 3, []]);
+    assert.deepEqual([counted.bezelButtons, counted.holdBezelButtons, counted.skipped], [9, 3, []]);
 
     assert.deepEqual((await r({ type: 'dash.setPlacement', tab: 'main', placement: null })).tab, { ...STARTER(), name: 'Renamed', bezel });
     assert.deepEqual((await r({ type: 'dash.setBezel', tab: 'main', bezel: null })).tab, { ...STARTER(), name: 'Renamed' });
@@ -985,7 +1078,7 @@ describe(`dashboard D2 and D3 (${KIND})`, () => {
 // ---------------------------------------------------------------- themes
 
 describe(`themes (${KIND})`, () => {
-  const THEME_KEYS = ['builtIn', 'user', 'defaultTheme', 'colorTokens', 'bases', 'fonts', 'bars', 'limits'];
+  const THEME_KEYS = ['builtIn', 'user', 'files', 'unread', 'defaultTheme', 'colorTokens', 'bases', 'fontRoles', 'bars', 'limits'];
   const themesFile = () => join(S.server.settings, 'themes.json');
 
   it('serves the built-in theme colours in /dash and the vendored font', themesOnly, async () => {
@@ -1008,10 +1101,10 @@ describe(`themes (${KIND})`, () => {
     const push = p.last('themes');
     assert.deepEqual(Object.keys(push), ['type', ...THEME_KEYS]);
     assert.deepEqual(push.builtIn.map((t) => t.id), ['rsi', 'drake']);
-    assert.deepEqual(Object.keys(push.builtIn[0]), ['id', 'name', 'base', 'colors', 'bars', 'leadingZeros', 'font']);
+    assert.deepEqual(Object.keys(push.builtIn[0]), ['id', 'name', 'base', 'colors', 'bars', 'leadingZeros', 'faces', 'fonts', 'sizes']);
     assert.deepEqual(Object.keys(push.builtIn[0].colors), push.colorTokens);
     assert.ok(Object.values(push.builtIn[1].colors).every((c) => /^#[0-9a-f]{6}$/.test(c)));
-    assert.deepEqual([push.defaultTheme, push.bases, push.fonts, push.bars, push.limits], ['rsi', ['rsi', 'drake'], ['condensed', 'mono', 'sans'], ['segmented', 'solid'], { themes: 20, name: 40 }]);
+    assert.deepEqual([push.defaultTheme, push.bases, push.fontRoles, push.bars, push.limits], ['rsi', ['rsi', 'drake'], ['text', 'ui'], ['segmented', 'solid'], { themes: 20, name: 40 }]);
     const { type, ...model } = push;
     assert.deepEqual((await p.call({ type: 'theme.list' })).result, model);
     p.ws.close();
@@ -1075,7 +1168,8 @@ describe(`themes (${KIND})`, () => {
     assert.equal(p.last('dashboard').dashboard.theme, 'drake');
     assert.deepEqual((await p.call({ type: 'dash.removeTab', tab: 'themed' })).result, { problems: [] });
     assert.deepEqual((await p.call({ type: 'dash.setTheme', theme: null })).result, { problems: [] });
-    await waitFor(() => !('theme' in p.last('dashboard').dashboard));
+    // Since r19 null stores rsi, so the stored theme is the one shown.
+    await waitFor(() => p.last('dashboard').dashboard.theme === 'rsi');
     p.ws.close();
   });
 
@@ -1126,7 +1220,7 @@ describe(`keybind functions are gone (${KIND})`, () => {
 
   it('a client that says keys is welcomed as any other and never sent a keybind; a page keybind is an unknown message', notAttached, async () => {
     const keys = await keyClient(['keys', 'something-newer']);
-    assert.deepEqual(Object.keys(keys.received[0]), ['type', 'sections', 'link', 'running']);
+    assert.deepEqual(Object.keys(keys.received[0]), ['type', 'sections', 'link', 'running', 'confirmGroup', 'reviewedActions', 'holdActions']);
     const p = await page('dash');
     const answer = await p.call({ type: 'keybind', fn: 'pips-reset' });
     assert.equal(answer.result ?? null, null);
@@ -1140,11 +1234,12 @@ describe(`keybind functions are gone (${KIND})`, () => {
   it('the dashboard push has no keybind table or kind, the power and shields kinds keep only API looks, and values carry no keys', notAttached, async () => {
     const p = await page('dash');
     await p.call({ type: 'dash.get' });
-    await waitFor(() => p.last('values'));
+    await waitFor(() => p.last('dashboard') && p.last('values'));
     const d = p.last('dashboard');
     assert.equal('keybinds' in d, false);
     assert.equal('keybind' in d.kinds, false);
-    assert.deepEqual([d.kinds.power.looks, d.kinds.shields.looks], [['columns'], ['outline']]);
+    assert.deepEqual([d.kinds.power.looks, d.kinds.shields.looks], [['columns', 'pip-stack'], ['outline', 'combat', 'ring', 'facebars']]);
+    assert.equal(d.kinds.power.looks.includes('pips') || d.kinds.shields.looks.includes('controls'), false);
     assert.equal('keys' in p.last('values'), false);
     p.ws.close();
   });
@@ -1211,7 +1306,7 @@ describe(`ship-aware controls and dashboards (${KIND})`, () => {
       await p.call({ type: 'dash.get' });
       await waitFor(() => p.last('values') && p.last('values').ship, 4000);
       const v = p.last('values');
-      assert.deepEqual(v.ship, { manufacturer: 'Drake Interplanetary', model: 'Corsair', className: 'DRAK_Corsair', key: 'Drake Interplanetary / Corsair', dashboard: null });
+      assert.deepEqual(v.ship, { manufacturer: 'Drake Interplanetary', model: 'Corsair', className: 'DRAK_Corsair', name: 'Test ship', derivedName: 'Test ship', key: 'Drake Interplanetary / Corsair', dashboard: null });
       // The fake ship's ifcs_coupled carries no enabled: the game says it is not available.
       assert.deepEqual(v.support.coupled, { state: 'unavailable', reason: 'not available' });
       assert.deepEqual(v.support.decoupled, v.support.coupled);
@@ -1221,17 +1316,17 @@ describe(`ship-aware controls and dashboards (${KIND})`, () => {
 
       const made = (await p.call({ type: 'dash.createForShip' })).result;
       assert.deepEqual(made.problems, []);
-      assert.deepEqual(made.dashboard, { id: 'drak_corsair', name: 'Drake Interplanetary Corsair', ship: { manufacturer: 'Drake Interplanetary', model: 'Corsair', className: 'DRAK_Corsair' }, theme: 'drake', generic: false, tabs: 1 });
+      assert.deepEqual(made.dashboard, { id: 'drak_corsair', name: 'Drake Corsair', ship: { manufacturer: 'Drake Interplanetary', model: 'Corsair', className: 'DRAK_Corsair' }, shipName: 'Drake Corsair', theme: 'drake', generic: false, tabs: 1 });
       await waitFor(() => p.last('dashboard').board.id === 'drak_corsair');
       const push = p.last('dashboard');
       assert.equal(push.pinned, true);
       assert.equal(push.dashboard.theme, 'drake');
-      assert.deepEqual(push.dashboard.tabs.map((t) => [t.id, t.name]), [['drak_corsair-main', 'Main']]);
+      assert.deepEqual(push.dashboard.tabs.map((t) => [t.id, t.name]), [['drak_corsair-main', STARTER_TAB.name]]);
       assert.deepEqual(push.generic.tabs.map((t) => t.id), ['main']);
       await waitFor(() => p.last('values').ship.dashboard === 'drak_corsair');
 
       const dup = (await p.call({ type: 'dash.duplicate', dashboard: 'drak_corsair' })).result;
-      assert.equal(dup.dashboard.name, 'Drake Interplanetary Corsair copy');
+      assert.equal(dup.dashboard.name, 'Drake Corsair copy');
       assert.deepEqual((await p.call({ type: 'dash.rename', dashboard: dup.dashboard.id, name: 'Cargo run' })).result.dashboard.name, 'Cargo run');
       assert.deepEqual((await p.call({ type: 'dash.rename', dashboard: dup.dashboard.id, name: '<b>' })).result.problems, ['The name must be plain text (no < or >)']);
       await waitFor(() => p.last('notice'));
@@ -1245,9 +1340,20 @@ describe(`ship-aware controls and dashboards (${KIND})`, () => {
 
       const onDisk = file();
       assert.deepEqual(Object.keys(onDisk), ['schemaVersion', 'active', 'switchOnShipChange', 'dashboards']);
-      assert.equal(onDisk.schemaVersion, 2);
-      // The export stays one dashboard, version 1.
-      assert.equal(JSON.parse((await p.call({ type: 'dash.export' })).result.text).schemaVersion, 1);
+      assert.equal(onDisk.schemaVersion, 5);
+      // The export stays one dashboard; the layout that ships holds widgets and looks, so version 5.
+      assert.equal(JSON.parse((await p.call({ type: 'dash.export' })).result.text).schemaVersion, 5);
+      // From the layout that ships, at the cell size the page fitted to its window; a copy of a
+      // saved dashboard keeps that dashboard's size.
+      const shipped = (await p.call({ type: 'dash.createForShip', from: 'default-layout', cell: 48 })).result;
+      assert.deepEqual([shipped.problems, shipped.dashboard.tabs], [[], SHIPPED.tabs.length]);
+      await waitFor(() => p.last('dashboard').board.id === shipped.dashboard.id && p.last('dashboard').dashboard.cell === 48);
+      assert.deepEqual(p.last('dashboard').dashboard.tabs.map((t) => t.name), SHIPPED.tabs.map((t) => t.name));
+      assert.deepEqual(p.last('dashboard').generic.tabs.map((t) => t.id), ['main'], 'the generic dashboard is left alone');
+      const copied = (await p.call({ type: 'dash.createForShip', from: 'generic', cell: 48 })).result;
+      await waitFor(() => p.last('dashboard').board.id === copied.dashboard.id);
+      assert.equal(p.last('dashboard').dashboard.cell, undefined);
+      for (const made of [shipped, copied]) assert.deepEqual((await p.call({ type: 'dash.remove', dashboard: made.dashboard.id })).result.problems, []);
       assert.deepEqual((await p.call({ type: 'support.reset', className: 'DRAK_Corsair' })).result, { problems: [], removed: 1 });
       assert.deepEqual((await p.call({ type: 'dash.remove', dashboard: 'drak_corsair' })).result.problems, []);
       assert.deepEqual((await p.call({ type: 'dash.setSwitch', on: false })).result.problems, []);

@@ -1,0 +1,217 @@
+{
+ "format": 1,
+ "id": "session",
+ "version": "1.0.0",
+ "name": "Session",
+ "tip": "The game link, your ship, and how you are moving: role and seat, as the game reports them.",
+ "size": {
+  "w": 4,
+  "h": 3
+ },
+ "binds": {
+  "link": {
+   "value": "app.link",
+   "as": "text"
+  },
+  "live": {
+   "value": "app.link",
+   "as": "on"
+  },
+  "inShip": {
+   "value": "app.in_ship",
+   "as": "on"
+  },
+  "shipName": {
+   "value": "ship.name",
+   "as": "text"
+  },
+  "locomotion": {
+   "value": "actor.locomotion",
+   "as": "text"
+  },
+  "crewRole": {
+   "value": "actor.crew_role",
+   "as": "text"
+  },
+  "seatName": {
+   "value": "actor.seat",
+   "as": "text"
+  }
+ },
+ "state": "known(link) ? '' : 'nd'",
+ "let": {
+  "linkText": "known(link) ? (link == 'IDLE' ? 'OFF' : link) : '--'",
+  "tele": "upper(linkText)",
+  "teleDim": "not (known(live) and live)",
+  "ship": "not known(inShip) ? '--' : inShip ? (known(shipName) ? upper(words(shipName)) : '--') : 'NONE'",
+  "loco": "known(locomotion) ? upper(words(locomotion)) : '--'",
+  "role": "known(crewRole) ? upper(words(crewRole)) : '--'",
+  "seat": "known(seatName) ? upper(words(seatName)) : '--'",
+  "top": "pad + fsLabel + 6 + 2",
+  "rh": "(H - top - pad) / 5",
+  "size": "clamp(rh * 0.3, fsSmall, fsValue)"
+ },
+ "layers": [
+  {
+   "type": "text",
+   "role": "'title'",
+   "size": "fsLabel",
+   "x": "pad",
+   "y": "pad + fsLabel",
+   "text": "titlePre + (label != '' ? label : 'Session')",
+   "fit": {
+    "width": "W - 2 * pad"
+   }
+  },
+  {
+   "type": "line",
+   "stroke": "'line'",
+   "strokeWidth": 1,
+   "dashes": "'rule'",
+   "x1": "pad",
+   "y1": "top + 0 * rh + rh - 1",
+   "x2": "W - pad",
+   "y2": "top + 0 * rh + rh - 1"
+  },
+  {
+   "type": "text",
+   "role": "'label'",
+   "size": "fsLabel",
+   "x": "pad",
+   "y": "top + 0 * rh + rh / 2 + fsLabel * 0.36",
+   "text": "'TELEMETRY'"
+  },
+  {
+   "type": "text",
+   "role": "teleDim ? 'label' : 'value'",
+   "size": "teleDim ? fsLabel : size",
+   "anchor": "'end'",
+   "x": "W - pad",
+   "y": "top + 0 * rh + rh / 2 + size * 0.36",
+   "text": "tele",
+   "fit": {
+    "width": "W - 2 * pad - textw('TELEMETRY', fsLabel) - 10"
+   }
+  },
+  {
+   "type": "line",
+   "stroke": "'line'",
+   "strokeWidth": 1,
+   "dashes": "'rule'",
+   "x1": "pad",
+   "y1": "top + 1 * rh + rh - 1",
+   "x2": "W - pad",
+   "y2": "top + 1 * rh + rh - 1"
+  },
+  {
+   "type": "text",
+   "role": "'label'",
+   "size": "fsLabel",
+   "x": "pad",
+   "y": "top + 1 * rh + rh / 2 + fsLabel * 0.36",
+   "text": "'SHIP'"
+  },
+  {
+   "type": "text",
+   "role": "false ? 'label' : 'value'",
+   "size": "size",
+   "anchor": "'end'",
+   "x": "W - pad",
+   "y": "top + 1 * rh + rh / 2 + size * 0.36",
+   "text": "ship",
+   "fit": {
+    "width": "W - 2 * pad - textw('SHIP', fsLabel) - 10"
+   }
+  },
+  {
+   "type": "line",
+   "stroke": "'line'",
+   "strokeWidth": 1,
+   "dashes": "'rule'",
+   "x1": "pad",
+   "y1": "top + 2 * rh + rh - 1",
+   "x2": "W - pad",
+   "y2": "top + 2 * rh + rh - 1"
+  },
+  {
+   "type": "text",
+   "role": "'label'",
+   "size": "fsLabel",
+   "x": "pad",
+   "y": "top + 2 * rh + rh / 2 + fsLabel * 0.36",
+   "text": "'STATE'"
+  },
+  {
+   "type": "text",
+   "role": "false ? 'label' : 'value'",
+   "size": "size",
+   "anchor": "'end'",
+   "x": "W - pad",
+   "y": "top + 2 * rh + rh / 2 + size * 0.36",
+   "text": "loco",
+   "fit": {
+    "width": "W - 2 * pad - textw('STATE', fsLabel) - 10"
+   }
+  },
+  {
+   "type": "line",
+   "stroke": "'line'",
+   "strokeWidth": 1,
+   "dashes": "'rule'",
+   "x1": "pad",
+   "y1": "top + 3 * rh + rh - 1",
+   "x2": "W - pad",
+   "y2": "top + 3 * rh + rh - 1"
+  },
+  {
+   "type": "text",
+   "role": "'label'",
+   "size": "fsLabel",
+   "x": "pad",
+   "y": "top + 3 * rh + rh / 2 + fsLabel * 0.36",
+   "text": "'ROLE'"
+  },
+  {
+   "type": "text",
+   "role": "false ? 'label' : 'value'",
+   "size": "size",
+   "anchor": "'end'",
+   "x": "W - pad",
+   "y": "top + 3 * rh + rh / 2 + size * 0.36",
+   "text": "role",
+   "fit": {
+    "width": "W - 2 * pad - textw('ROLE', fsLabel) - 10"
+   }
+  },
+  {
+   "type": "line",
+   "stroke": "'line'",
+   "strokeWidth": 1,
+   "dashes": "'rule'",
+   "x1": "pad",
+   "y1": "top + 4 * rh + rh - 1",
+   "x2": "W - pad",
+   "y2": "top + 4 * rh + rh - 1"
+  },
+  {
+   "type": "text",
+   "role": "'label'",
+   "size": "fsLabel",
+   "x": "pad",
+   "y": "top + 4 * rh + rh / 2 + fsLabel * 0.36",
+   "text": "'SEAT'"
+  },
+  {
+   "type": "text",
+   "role": "false ? 'label' : 'value'",
+   "size": "size",
+   "anchor": "'end'",
+   "x": "W - pad",
+   "y": "top + 4 * rh + rh / 2 + size * 0.36",
+   "text": "seat",
+   "fit": {
+    "width": "W - 2 * pad - textw('SEAT', fsLabel) - 10"
+   }
+  }
+ ]
+}

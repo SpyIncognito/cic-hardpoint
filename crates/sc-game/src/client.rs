@@ -1,5 +1,8 @@
 use std::{sync::Mutex, time::Duration};
 
+use serde::Serialize;
+use tokio::sync::watch;
+
 use futures_util::stream;
 use http::uri::PathAndQuery;
 use prost_reflect::DynamicMessage;
@@ -7,11 +10,13 @@ use serde_json::{Value as Json, json};
 use tonic::{
     Code, Status, Streaming,
     client::Grpc,
+    metadata::{Ascii, MetadataValue},
     transport::{Channel, Endpoint},
 };
 
 use crate::{
     lock,
+    passphrase::Passphrase,
     schema::{self, DynamicCodec},
     types::{
         BoxFuture, FrameStream, GameAction, GameApi, StreamError, TriggerResult, TriggerStatus,
@@ -24,6 +29,10 @@ pub struct GameClientOptions {
     pub address: String,
     pub list_timeout: Duration,
     pub trigger_timeout: Duration,
+    /// Sent as `authorization: Bearer <passphrase>` on every call, and nowhere else.
+    pub passphrase: Option<Passphrase>,
+    /// How long to wait for the game's PC to take the connection.
+    pub connect_timeout: Duration,
 }
 
 impl Default for GameClientOptions {
@@ -32,8 +41,37 @@ impl Default for GameClientOptions {
             address: schema::DEFAULT_ADDRESS.to_owned(),
             list_timeout: Duration::from_millis(1500),
             trigger_timeout: Duration::from_millis(2000),
+            passphrase: None,
+            connect_timeout: Duration::from_secs(3),
         }
     }
+}
+
+/// Why the game is not answering, as far as the client can tell. Never carries the passphrase.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ConnectionProblem {
+    /// Nothing took the connection at the address, or it timed out: the game is not running, its
+    /// telemetry is off, or (at another PC's address) it accepts connections from its own PC only.
+    NotListening,
+    /// The game has no passphrase yet (`UNAVAILABLE`).
+    NoPassphraseYet,
+    /// The game refused the passphrase, or none was given (`UNAUTHENTICATED`). The client stops
+    /// trying until it is given a passphrase again.
+    WrongPassphrase,
+    /// The game is refusing every call for a moment after wrong passphrases
+    /// (`RESOURCE_EXHAUSTED`). Not a wrong passphrase: the client waits and tries again.
+    LockedOut,
+}
+
+/// After a burst of wrong passphrases the game refuses every call for up to one second (Star
+/// Citizen SDK docs); waiting longer than that before the next try.
+pub const LOCKOUT_WAIT: Duration = Duration::from_millis(1200);
+
+/// The connection's current settings, swapped as a whole by [`GameClient::reconnect`].
+struct Connection {
+    grpc: Grpc<Channel>,
+    passphrase: Option<Passphrase>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -46,9 +84,14 @@ pub struct InvalidAddress {
 /// The live game over gRPC (plain HTTP/2). The connection is made on first use and remade by
 /// tonic as needed, so a client can be created before the game runs.
 pub struct GameClient {
-    grpc: Mutex<Option<Grpc<Channel>>>,
+    connection: Mutex<Option<Connection>>,
     list_timeout: Duration,
     trigger_timeout: Duration,
+    connect_timeout: Duration,
+    /// The last problem seen, cleared by the next answer from the game.
+    problem: watch::Sender<Option<ConnectionProblem>>,
+    /// Bumped by [`GameClient::reconnect`], which ends the streams opened before.
+    generation: watch::Sender<u64>,
 }
 
 const STATUS_PREFIX: &str = "TRIGGER_GAME_ACTION_STATUS_";
@@ -56,18 +99,51 @@ const STATUS_PREFIX: &str = "TRIGGER_GAME_ACTION_STATUS_";
 impl GameClient {
     /// Must be called inside a tokio runtime.
     pub fn new(options: GameClientOptions) -> Result<Self, InvalidAddress> {
-        let endpoint =
-            Endpoint::from_shared(format!("http://{}", options.address)).map_err(|error| {
-                InvalidAddress {
-                    address: options.address.clone(),
-                    reason: error.to_string(),
-                }
-            })?;
+        let grpc = channel(&options.address, options.connect_timeout)?;
         Ok(Self {
-            grpc: Mutex::new(Some(Grpc::new(endpoint.connect_lazy()))),
+            connection: Mutex::new(Some(Connection {
+                grpc,
+                passphrase: options.passphrase,
+            })),
             list_timeout: options.list_timeout,
             trigger_timeout: options.trigger_timeout,
+            connect_timeout: options.connect_timeout,
+            problem: watch::channel(None).0,
+            generation: watch::channel(0).0,
         })
+    }
+
+    /// Point the client at another address or passphrase. Open streams end, so the link
+    /// reopens them with the new settings; a refused passphrase is tried again.
+    pub fn reconnect(
+        &self,
+        address: &str,
+        passphrase: Option<Passphrase>,
+    ) -> Result<(), InvalidAddress> {
+        let grpc = channel(address, self.connect_timeout)?;
+        *lock(&self.connection) = Some(Connection { grpc, passphrase });
+        self.problem.send_replace(None);
+        self.generation.send_modify(|g| *g += 1);
+        Ok(())
+    }
+
+    /// The last problem reaching the game, `None` once it answers.
+    pub fn problem(&self) -> Option<ConnectionProblem> {
+        *self.problem.borrow()
+    }
+
+    pub fn on_problem(&self) -> watch::Receiver<Option<ConnectionProblem>> {
+        self.problem.subscribe()
+    }
+
+    /// Records the outcome of a call; the status as given.
+    fn note(&self, outcome: Result<(), &Status>) {
+        let problem = outcome.err().and_then(classify);
+        self.problem.send_if_modified(|p| {
+            let changed = *p != problem;
+            *p = problem;
+            changed
+        });
     }
 
     /// A client for the game on this machine at the default address.
@@ -75,10 +151,26 @@ impl GameClient {
         Self::new(GameClientOptions::default()).expect("the default address is valid")
     }
 
-    fn grpc(&self) -> Result<Grpc<Channel>, Status> {
-        lock(&self.grpc)
-            .clone()
-            .ok_or_else(|| Status::unavailable("game client closed"))
+    /// The channel and the `authorization` header, or why no call is made: closed, or a
+    /// refused passphrase not yet replaced (so wrong tries do not keep the game locked).
+    fn call_parts(&self) -> Result<(Grpc<Channel>, Option<MetadataValue<Ascii>>), Status> {
+        if self.problem() == Some(ConnectionProblem::WrongPassphrase) {
+            return Err(Status::unauthenticated(
+                "the game refused the passphrase; enter it again in Settings > Game connection",
+            ));
+        }
+        let connection = lock(&self.connection);
+        let connection = connection
+            .as_ref()
+            .ok_or_else(|| Status::unavailable("game client closed"))?;
+        let header = match &connection.passphrase {
+            Some(p) => Some(
+                MetadataValue::try_from(p.bearer())
+                    .map_err(|_| Status::invalid_argument("the passphrase cannot be sent"))?,
+            ),
+            None => None,
+        };
+        Ok((connection.grpc.clone(), header))
     }
 
     async fn unary(
@@ -88,48 +180,77 @@ impl GameClient {
         response: &str,
         timeout: Duration,
     ) -> Result<Json, Status> {
-        let mut grpc = self.grpc()?;
+        let (mut grpc, header) = self.call_parts()?;
         let codec = DynamicCodec::new(schema::message(response));
         let call = async move {
             // A transport that is not ready means the game is not there to answer.
-            grpc.ready()
-                .await
-                .map_err(|error| Status::unavailable(error.to_string()))?;
+            grpc.ready().await.map_err(not_listening)?;
             let mut request = tonic::Request::new(request);
             request.set_timeout(timeout);
+            authorize(&mut request, header);
             grpc.unary(request, PathAndQuery::from_static(path), codec)
                 .await
         };
         // grpc-timeout asks the server to give up; this makes sure the client does too.
         let response = tokio::time::timeout(timeout, call)
             .await
-            .map_err(|_| Status::deadline_exceeded("the game did not answer in time"))??;
-        Ok(schema::to_json(response.get_ref()))
+            .map_err(|_| Status::deadline_exceeded("the game did not answer in time"))
+            .and_then(|r| r);
+        self.note(response.as_ref().map(|_| ()));
+        Ok(schema::to_json(response?.get_ref()))
     }
 }
 
 impl GameApi for GameClient {
     fn open_stream(&self) -> FrameStream {
-        let start = StreamState::Connecting(self.grpc());
-        Box::pin(stream::unfold(start, |state| async move {
-            let mut streaming = match state {
-                StreamState::Connecting(grpc) => match open_telemetry(grpc).await {
-                    Ok(streaming) => streaming,
-                    Err(status) => {
-                        return Some((Err(StreamError::from(status)), StreamState::Done));
+        let start = StreamState::Connecting(self.call_parts());
+        let mut reconnected = self.generation.subscribe();
+        reconnected.mark_unchanged();
+        let problem = self.problem.clone();
+        let note = move |outcome: Result<(), &Status>| {
+            let p = outcome.err().and_then(classify);
+            problem.send_if_modified(|was| std::mem::replace(was, p) != p);
+        };
+        Box::pin(stream::unfold(
+            (start, reconnected, note),
+            |(state, mut reconnected, note)| async move {
+                let mut streaming = match state {
+                    StreamState::Connecting(parts) => match open_telemetry(parts).await {
+                        Ok(streaming) => streaming,
+                        Err(status) => {
+                            note(Err(&status));
+                            if status.code() == Code::ResourceExhausted {
+                                tokio::time::sleep(LOCKOUT_WAIT).await;
+                            }
+                            let item = Err(StreamError::from(status));
+                            return Some((item, (StreamState::Done, reconnected, note)));
+                        }
+                    },
+                    StreamState::Open(streaming) => streaming,
+                    StreamState::Done => return None,
+                };
+                let message = tokio::select! {
+                    message = streaming.message() => message,
+                    _ = reconnected.changed() => {
+                        let item = Err(StreamError::new("the game connection settings changed"));
+                        return Some((item, (StreamState::Done, reconnected, note)));
                     }
-                },
-                StreamState::Open(streaming) => streaming,
-                StreamState::Done => return None,
-            };
-            match streaming.message().await {
-                Ok(Some(message)) => {
-                    Some((Ok(schema::to_json(&message)), StreamState::Open(streaming)))
+                };
+                match message {
+                    Ok(Some(message)) => {
+                        note(Ok(()));
+                        let next = (StreamState::Open(streaming), reconnected, note);
+                        Some((Ok(schema::to_json(&message)), next))
+                    }
+                    Ok(None) => None,
+                    Err(status) => {
+                        note(Err(&status));
+                        let item = Err(StreamError::from(status));
+                        Some((item, (StreamState::Done, reconnected, note)))
+                    }
                 }
-                Ok(None) => None,
-                Err(status) => Some((Err(StreamError::from(status)), StreamState::Done)),
-            }
-        }))
+            },
+        ))
     }
 
     fn list_actions(&self) -> BoxFuture<'_, Vec<GameAction>> {
@@ -194,26 +315,67 @@ impl GameApi for GameClient {
 
     /// Later calls fail as unreachable; streams already open run until cancelled, as in grpc-js.
     fn close(&self) {
-        lock(&self.grpc).take();
+        lock(&self.connection).take();
     }
 }
 
+type CallParts = (Grpc<Channel>, Option<MetadataValue<Ascii>>);
+
 enum StreamState {
-    Connecting(Result<Grpc<Channel>, Status>),
+    Connecting(Result<CallParts, Status>),
     Open(Streaming<DynamicMessage>),
     Done,
 }
 
+fn channel(address: &str, connect_timeout: Duration) -> Result<Grpc<Channel>, InvalidAddress> {
+    let endpoint =
+        Endpoint::from_shared(format!("http://{address}")).map_err(|error| InvalidAddress {
+            address: address.to_owned(),
+            reason: error.to_string(),
+        })?;
+    Ok(Grpc::new(
+        endpoint.connect_timeout(connect_timeout).connect_lazy(),
+    ))
+}
+
+/// The one place the passphrase leaves the client: the game's own call.
+fn authorize<T>(request: &mut tonic::Request<T>, header: Option<MetadataValue<Ascii>>) {
+    if let Some(header) = header {
+        request.metadata_mut().insert("authorization", header);
+    }
+}
+
+/// Marks a failure to reach the game at all, as opposed to the game's own answer.
+const NOT_LISTENING: &str = "the game did not take the connection";
+
+fn not_listening(error: impl std::fmt::Display) -> Status {
+    Status::unavailable(format!("{NOT_LISTENING} ({error})"))
+}
+
+/// What a failed call says about the connection. A transport failure (no answer at the address)
+/// comes with a source error or our own marker; the game's own UNAVAILABLE has neither.
+fn classify(status: &Status) -> Option<ConnectionProblem> {
+    let transport =
+        std::error::Error::source(status).is_some() || status.message().starts_with(NOT_LISTENING);
+    match status.code() {
+        Code::Unauthenticated => Some(ConnectionProblem::WrongPassphrase),
+        Code::ResourceExhausted => Some(ConnectionProblem::LockedOut),
+        Code::Unavailable if transport => Some(ConnectionProblem::NotListening),
+        Code::Unavailable => Some(ConnectionProblem::NoPassphraseYet),
+        Code::DeadlineExceeded | Code::Cancelled => Some(ConnectionProblem::NotListening),
+        _ => None,
+    }
+}
+
 async fn open_telemetry(
-    grpc: Result<Grpc<Channel>, Status>,
+    parts: Result<CallParts, Status>,
 ) -> Result<Streaming<DynamicMessage>, Status> {
-    let mut grpc = grpc?;
-    grpc.ready()
-        .await
-        .map_err(|error| Status::unavailable(error.to_string()))?;
-    let request = tonic::Request::new(DynamicMessage::new(schema::message(
+    let (mut grpc, header) = parts?;
+    grpc.ready().await.map_err(not_listening)?;
+    let mut request = tonic::Request::new(DynamicMessage::new(schema::message(
         "TelemetryStreamRequest",
     )));
+    authorize(&mut request, header);
     let codec = DynamicCodec::new(schema::message("TelemetryStreamResponse"));
     let response = grpc
         .server_streaming(

@@ -22,7 +22,15 @@ use crate::json::to_js_value;
 /// An action older than this when it reaches the game PC is not run.
 pub const STALE_AFTER_MS: i64 = 1000;
 /// The messages a companion's page stamps with `sentAt` and the game PC checks for lag.
-pub const TIMED: &[&str] = &["press", "hold.start", "set", "mode", "run"];
+pub const TIMED: &[&str] = &[
+    "press",
+    "hold.start",
+    "set",
+    "mode",
+    "position",
+    "widget.press",
+    "run",
+];
 
 /// The relay link's share of the rules: one action cap for all its pages, and the companion's
 /// clock as measured by ping and pong.
@@ -99,9 +107,31 @@ impl Policy {
                 "Hosting is set on the game PC itself"
             ] }));
         }
+        // Debug logging stays on the machine it records (spec section 4).
+        if kind.starts_with("debug.") {
+            return Some(json!({ "problems": [
+                "Debug logging is set on the game PC itself"
+            ] }));
+        }
         if kind.starts_with("relay.") {
             return Some(json!({ "problems": [
                 "Relay pairing is set on each machine itself"
+            ] }));
+        }
+        if kind == "contract.inputs.set" {
+            return Some(json!({ "problems": [
+                "The game log and capture settings are set on the game PC itself"
+            ] }));
+        }
+        // The picture path is the game PC's only: no image crosses the relay.
+        if kind == "contract.readPicture" {
+            return Some(json!({ "problems": [
+                "Pictures are read on the game PC only; capture there, or paste the text here"
+            ] }));
+        }
+        if kind == "game.set" || kind == "game.find" {
+            return Some(json!({ "problems": [
+                "The game connection is set on the game PC itself"
             ] }));
         }
         if TIMED.contains(&kind) {
@@ -154,6 +184,10 @@ mod tests {
             "relay.unpair",
             "fleet.host.start",
             "fleet.host.kick",
+            "contract.inputs.set",
+            "debug.get",
+            "debug.set",
+            "contract.readPicture",
         ] {
             let refused = policy.refusal(kind, &json!({}), 0).unwrap();
             assert_eq!(refused["problems"].as_array().unwrap().len(), 1, "{kind}");
@@ -165,6 +199,9 @@ mod tests {
             "fleet.consent",
             "fleet.layout.get",
             "fleet.layout.save",
+            "contract.capture",
+            "contract.parseText",
+            "contract.inputs.get",
         ] {
             assert_eq!(policy.refusal(kind, &json!({}), 0), None, "{kind}");
         }

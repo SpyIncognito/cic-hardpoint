@@ -1,4 +1,5 @@
 //! A fake game telemetry server over real gRPC, scripted per test.
+#![allow(dead_code)]
 
 use std::{
     convert::Infallible,
@@ -43,6 +44,12 @@ pub struct FakeServerOptions {
     pub after_frames: AfterFrames,
     pub actions: Vec<Json>,
     pub trigger: Option<TriggerFn>,
+    /// When set, every call must send `authorization: Bearer <this>` (else UNAUTHENTICATED).
+    pub passphrase: Option<String>,
+    /// Answers for the first calls, in order, before the normal ones.
+    pub refuse_first: Vec<tonic::Code>,
+    /// Where to listen; 127.0.0.1 on a free port by default.
+    pub bind: Option<String>,
 }
 
 pub fn respond_with(response: Json) -> TriggerFn {
@@ -67,6 +74,11 @@ impl FakeServer {
     pub fn cancelled_streams(&self) -> usize {
         self.shared.cancelled.load(Ordering::SeqCst)
     }
+
+    /// The `authorization` header of every call, in order.
+    pub fn auth_headers(&self) -> Vec<Option<String>> {
+        self.shared.auth_headers.lock().unwrap().clone()
+    }
 }
 
 impl Drop for FakeServer {
@@ -79,15 +91,23 @@ struct Shared {
     options: FakeServerOptions,
     trigger_calls: Mutex<Vec<Json>>,
     cancelled: AtomicUsize,
+    auth_headers: Mutex<Vec<Option<String>>>,
+    refusals: Mutex<std::collections::VecDeque<tonic::Code>>,
 }
 
 pub async fn start_fake_server(options: FakeServerOptions) -> FakeServer {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let bind = options
+        .bind
+        .clone()
+        .unwrap_or_else(|| "127.0.0.1:0".to_owned());
+    let listener = TcpListener::bind(bind).await.unwrap();
     let address = listener.local_addr().unwrap().to_string();
     let shared = Arc::new(Shared {
+        refusals: Mutex::new(options.refuse_first.iter().copied().collect()),
         options,
         trigger_calls: Mutex::new(Vec::new()),
         cancelled: AtomicUsize::new(0),
+        auth_headers: Mutex::new(Vec::new()),
     });
     let service = FakeService(shared.clone());
     let task = tokio::spawn(async move {
@@ -130,6 +150,23 @@ impl tower::Service<http::Request<Body>> for FakeService {
         let shared = self.0.clone();
         Box::pin(async move {
             let path = request.uri().path().to_owned();
+            let header = request
+                .headers()
+                .get("authorization")
+                .and_then(|h| h.to_str().ok())
+                .map(str::to_owned);
+            shared.auth_headers.lock().unwrap().push(header.clone());
+            if let Some(code) = shared.refusals.lock().unwrap().pop_front() {
+                return Ok(Status::new(code, "scripted refusal").into_http());
+            }
+            if let Some(passphrase) = &shared.options.passphrase
+                && header.as_deref() != Some(format!("Bearer {passphrase}").as_str())
+            {
+                return Ok(Status::unauthenticated(
+                    "Missing or wrong telemetry passphrase. Send 'authorization: Bearer <passphrase>'.",
+                )
+                .into_http());
+            }
             let response = match path.as_str() {
                 schema::TELEMETRY_STREAM_PATH => {
                     let mut grpc = grpc_for("TelemetryStreamRequest");

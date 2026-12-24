@@ -1,0 +1,26 @@
+{
+ "format": 3,
+ "widgets": {
+  "x.mfd_settings": {
+   "name": "Settings",
+   "category": "Panels",
+   "theme": "default",
+   "tip": "Flight settings on a ring of buttons, each lit from the game.",
+   "data": {
+    "s_l1": "proximity",
+    "s_l2": "flight.gravity_compensation",
+    "s_l3": "esp",
+    "s_l4": "gsafe",
+    "s_l5": "decoupled",
+    "s_r1": "flight.speed_limiter",
+    "s_r2": "flight.cruise",
+    "s_r3": "light_amp",
+    "s_r4": "weapons.gimbals_locked",
+    "s_r5": "weapons.precision_lines"
+   },
+   "types": {
+    "x-mfd": {}
+   }
+  }
+ }
+}

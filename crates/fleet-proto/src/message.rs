@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::card::Card;
 use crate::consent::Subscription;
+use crate::contracts::{AskerAnswer, ContractProgress, ContractShare, OwnerAnswer, ShareRefusal};
+use crate::crew::{CrewKey, CrewPart};
 use crate::hello::Hello;
 use crate::identity::{Challenge, Nonce, PublicKey, Signature};
 use crate::roles::{Grant, Role};
@@ -37,6 +39,13 @@ pub struct RosterEntry {
     /// The fleet key, only while connected.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<PublicKey>,
+    /// The member's crew key, only while connected with the `crew` capability (0.5.0): their
+    /// Hardpoint takes crew messages. Checked against `key` before use.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crew: Option<CrewKey>,
+    /// Connected with the `extras` capability (0.7.0): their Hardpoint reads card extras.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub extras: bool,
 }
 
 impl RosterEntry {
@@ -220,6 +229,54 @@ pub enum Message {
     ChangeRefused {
         reason: String,
     },
+    /// Client, with the `crew` capability, after `joined`: its crew key for this connection
+    /// (0.5.0). The server puts it in the roster.
+    CrewKey(CrewKey),
+    /// A crew line (0.5.0), only between sides that both offered `crew`: the server delivers it
+    /// to the named members' connections only, never to anyone else.
+    Crew(CrewPart),
+    /// The contract board (0.6.0), only over a connection whose welcome lists `contracts`: an
+    /// owner's whole contract, on Share to CIC and Update CIC; from the relay, one per share on
+    /// the board, stamped with its owner.
+    ContractShare(ContractShare),
+    /// Owner to relay, with `contracts`: marks for steps the row already has.
+    ContractProgress(ContractProgress),
+    /// With `contracts`: the owner stops sharing; from the relay, the row is gone.
+    ContractUnshare {
+        share: String,
+    },
+    /// Relay to the owner only, with `contracts`: an admin or the admiral removed the share.
+    ContractRemoved {
+        share: String,
+    },
+    /// Relay to the owner only, with `share-refused` (0.6.1): a new share was not put on the
+    /// board, and why.
+    ContractRefused {
+        share: String,
+        reason: ShareRefusal,
+    },
+    /// With `ask`: an asker asks for `share`; from the relay to the owner, with its `id`, the
+    /// asker's handle and how long it stays open.
+    #[serde(rename_all = "camelCase")]
+    Ask {
+        share: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        for_ms: Option<u64>,
+    },
+    /// Owner to relay, with `ask`: the answer to ask `id`.
+    AskReply {
+        id: String,
+        answer: OwnerAnswer,
+    },
+    /// Relay to that asker only, with `ask`.
+    AskAnswer {
+        share: String,
+        answer: AskerAnswer,
+    },
     /// Either side, closing politely.
     Bye {
         #[serde(default)]
@@ -281,7 +338,7 @@ mod tests {
         let card = Card {
             schema: CARD_SCHEMA,
             member: id.public().to_string(),
-            handle: "Vega".to_owned(),
+            handle: "Lark".to_owned(),
             sharing: Sharing {
                 ship: true,
                 ..Sharing::default()
@@ -289,6 +346,7 @@ mod tests {
             state: None,
             fields: Fields(vec![("ship.hull", FieldValue::text("90%", Tone::Ok))]),
             source: None,
+            extra: Default::default(),
         };
         for m in [
             Message::ClientHello {
@@ -308,7 +366,7 @@ mod tests {
             },
             Message::Join {
                 code: Some("abc".to_owned()),
-                handle: "Vega".to_owned(),
+                handle: "Lark".to_owned(),
             },
             Message::Connect {
                 token: Some("t".repeat(43)),
@@ -321,10 +379,12 @@ mod tests {
                 }],
                 members: vec![RosterEntry {
                     member: "u-1".to_owned(),
-                    handle: Some("Vega".to_owned()),
+                    handle: Some("Lark".to_owned()),
                     role: Some(Role::SquadronCommander),
                     unit: Some("red-1".to_owned()),
                     key: Some(id.public()),
+                    crew: None,
+                    extras: false,
                 }],
             },
             Message::ChangeRefused {
@@ -350,11 +410,11 @@ mod tests {
     fn join_leaves_out_a_spent_code_and_joined_defaults_the_rate() {
         let rejoin = Message::Join {
             code: None,
-            handle: "Vega".to_owned(),
+            handle: "Lark".to_owned(),
         };
         assert_eq!(
             String::from_utf8(rejoin.encode()).unwrap(),
-            "{\"type\":\"join\",\"handle\":\"Vega\"}\n"
+            "{\"type\":\"join\",\"handle\":\"Lark\"}\n"
         );
         let Message::Joined {
             grants,
@@ -368,7 +428,7 @@ mod tests {
         };
         assert!(grants.is_empty());
         assert_eq!((card_every_ms, member, unit), (None, None, None));
-        exact(r#"{"type":"join","code":"ABCD-EFGH-JKLM","handle":"Vega"}"#);
+        exact(r#"{"type":"join","code":"ABCD-EFGH-JKLM","handle":"Lark"}"#);
     }
 
     #[test]
@@ -410,7 +470,7 @@ mod tests {
         );
 
         let joined = exact(
-            r#"{"type":"joined","event":"op-1","name":"Op One","member":"u-7","handle":"Vega","unit":"red-2","grants":[{"role":"pilot","scope":{"kind":"unit","id":"red-2"}}],"cardEveryMs":500}"#,
+            r#"{"type":"joined","event":"op-1","name":"Op One","member":"u-7","handle":"Lark","unit":"red-2","grants":[{"role":"pilot","scope":{"kind":"unit","id":"red-2"}}],"cardEveryMs":500}"#,
         );
         let Message::Joined { member, unit, .. } = joined else {
             panic!("not joined");

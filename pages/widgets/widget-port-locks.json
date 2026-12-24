@@ -1,0 +1,206 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "v_lock_all_ports",
+    "name": "Port locks",
+    "group": "Ship",
+    "tip": "Locks and unlocks all ports. The game does not report whether they are locked, so a look shows the last command sent.",
+    "type": "action",
+    "data": {
+      "action": "v_lock_all_ports"
+    },
+    "default": "switch",
+    "looks": {
+      "switch": {
+        "type": "rocker-2",
+        "name": "Lock and unlock",
+        "tip": "Lock and Unlock keys, and a light with the last command sent. The game does not report whether the ports are locked.",
+        "fits": [
+          "action"
+        ],
+        "size": [
+          5,
+          2
+        ],
+        "min": [
+          4,
+          2
+        ],
+        "let": {
+          "gap": "cell <= 48 ? 4 : 6",
+          "top": "pad + fsLabel + 6",
+          "IW": "W - 2 * pad",
+          "rowH": "H - pad - top",
+          "wide": "IW >= 290",
+          "keyW": "wide ? floor((IW - 2 * gap) / 3.3) : floor((IW - gap) / 2)",
+          "keyH": "wide ? rowH : floor((rowH - gap) * 0.58)",
+          "lightX": "wide ? pad + 2 * (keyW + gap) : pad",
+          "lightY": "wide ? top : top + keyH + gap",
+          "lightW": "wide ? IW - 2 * (keyW + gap) : IW",
+          "lightH": "wide ? rowH : rowH - keyH - gap"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "key",
+            "press": "lock",
+            "x": "pad",
+            "y": "top",
+            "w": "keyW",
+            "h": "keyH",
+            "meaning": "'off'",
+            "wordsWhenSmall": "keep",
+            "words": [
+              "'LOCK'"
+            ]
+          },
+          {
+            "type": "key",
+            "press": "unlock",
+            "x": "pad + keyW + gap",
+            "y": "top",
+            "w": "keyW",
+            "h": "keyH",
+            "meaning": "'off'",
+            "wordsWhenSmall": "keep",
+            "words": [
+              "'UNLOCK'"
+            ]
+          },
+          {
+            "type": "group",
+            "name": "rock-centre",
+            "layers": [
+              {
+                "type": "key",
+                "x": "lightX",
+                "y": "lightY",
+                "w": "lightW",
+                "h": "lightH",
+                "meaning": "'off'",
+                "words": [
+                  "'LAST SENT'"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "rock-left",
+            "layers": [
+              {
+                "type": "key",
+                "x": "lightX",
+                "y": "lightY",
+                "w": "lightW",
+                "h": "lightH",
+                "meaning": "'arm'",
+                "words": [
+                  "lightH >= 40 ? 'LAST SENT' : ''",
+                  "'LOCKED'"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "rock-right",
+            "layers": [
+              {
+                "type": "key",
+                "x": "lightX",
+                "y": "lightY",
+                "w": "lightW",
+                "h": "lightH",
+                "meaning": "'arm'",
+                "words": [
+                  "lightH >= 40 ? 'LAST SENT' : ''",
+                  "'UNLOCKED'"
+                ]
+              }
+            ]
+          }
+        ],
+        "press": [
+          {
+            "id": "lock",
+            "x": "pad",
+            "y": "top",
+            "w": "keyW",
+            "h": "keyH",
+            "send": {
+              "slot": "action"
+            },
+            "tip": "Locks all ports"
+          },
+          {
+            "id": "unlock",
+            "x": "pad + keyW + gap",
+            "y": "top",
+            "w": "keyW",
+            "h": "keyH",
+            "send": {
+              "slot": "action"
+            },
+            "tip": "Unlocks all ports"
+          }
+        ],
+        "fill": {
+          "left": "v_lock_all_ports",
+          "right": "v_unlock_all_ports"
+        }
+      },
+      "action-button": {
+        "use": "action-button",
+        "name": "Lock ports key"
+      },
+      "lock-push": {
+        "use": "push-square",
+        "name": "Push, lock ports",
+        "press": "single",
+        "fill": {
+          "action": "v_lock_all_ports"
+        },
+        "textBoxes": {
+          "word": {"text": "LOCK PORTS"}
+        }
+      },
+      "unlock-push": {
+        "use": "push-square",
+        "name": "Push, unlock ports",
+        "press": "single",
+        "fill": {
+          "action": "v_unlock_all_ports"
+        },
+        "textBoxes": {
+          "word": {"text": "UNLOCK"}
+        }
+      },
+      "toggle-push": {
+        "use": "push-square",
+        "name": "Push, toggle port locks",
+        "press": "single",
+        "fill": {
+          "action": "v_toggle_all_portlocks"
+        },
+        "textBoxes": {
+          "word": {"text": "PORT LOCKS"}
+        }
+      },
+      "*": {}
+    }
+  }
+}

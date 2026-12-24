@@ -1,0 +1,42 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.status-grid": {
+   "name": "Status grid",
+   "category": "Panels",
+   "tip": "Assists, HUD and gunnery settings and the ten caution lights as one grid of tiles.",
+   "data": {
+    "coupled": "decoupled",
+    "esp": "esp",
+    "gsafe": "gsafe",
+    "cruise": "flight.cruise",
+    "speed_limiter": "flight.speed_limiter",
+    "proximity": "proximity",
+    "gravity_compensation": "flight.gravity_compensation",
+    "light_amp": "light_amp",
+    "advanced_hud": "hud.advanced_scm",
+    "labels": "hud.advanced_labels",
+    "gimbals_locked": "weapons.gimbals_locked",
+    "staggered_fire": "weapons.staggered_fire",
+    "c_pwr": "caution.pwr",
+    "c_wpn": "caution.wpn",
+    "c_thr": "caution.thr",
+    "c_shld": "caution.shld",
+    "c_cool": "caution.cool",
+    "c_qdrv": "caution.qdrv",
+    "c_radr": "caution.radr",
+    "c_prox": "caution.prox",
+    "c_hit": "caution.hit",
+    "c_misl": "caution.misl"
+   },
+   "theme": "default",
+   "types": {
+    "tiles": {
+     "type": "status-grid-tiles"
+    },
+    "*": {}
+   },
+   "default": "tiles"
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "body-temp-column",
+  "version": "1.0.0",
+  "name": "Body temperature column",
+  "tip": "Body temperature as a column on the app's own scale, with its caution and danger bands.",
+  "size": { "w": 2, "h": 4 },
+  "binds": {
+    "x": { "value": "actor.body_temperature" },
+    "tone": { "value": "actor.body_temperature", "as": "tone" },
+    "text": { "value": "actor.body_temperature", "as": "scaled" },
+    "s": { "value": "actor.body_temperature", "as": "scale" }
+  },
+  "state": "known(x) ? (tone == 'warn' or tone == 'bad' ? tone : '') : 'nd'",
+  "let": {
+    "t": "known(x) ? tone : 'unknown'",
+    "lo": "at(s, 0, 'from')",
+    "hi": "at(s, 0, 'to')",
+    "f": "known(x) ? clamp((x - lo) / (hi - lo), 0, 1) : 0",
+    "top": "pad + fsLabel + 6",
+    "vy": "top + fsValue",
+    "bt": "vy + 8",
+    "bb": "H - pad - (state == 'nd' ? fsLabel + 6 : 0) - 2",
+    "bh": "bb - bt",
+    "bw": "clamp(W * 0.2, 12, 28)",
+    "bx": "W / 2 - bw / 2",
+    "segs": "max(5, round(bh / 12))",
+    "segStep": "bh / segs",
+    "lit": "round(f * segs)",
+    "offFill": "t == 'unknown' ? 'none' : 'bar-off'",
+    "offStroke": "t == 'unknown' ? 'faint' : 'none'",
+    "onFill": "t == 'warn' or t == 'bad' ? t : 'bar'"
+  },
+  "layers": [
+    { "type": "text", "role": "'title'", "size": "fsLabel", "x": "pad", "y": "pad + fsLabel", "text": "titlePre + (label != '' ? label : 'Body temp')", "fit": { "width": "W - 2 * pad" } },
+    { "type": "text", "role": "'value'", "tone": "t", "size": "fsValue", "anchor": "'middle'", "x": "W / 2", "y": "vy", "text": "known(x) ? text + '°' : '--'" },
+    { "type": "group", "show": "bars == 'plain'", "layers": [
+      { "type": "rect", "x": "bx", "y": "bt", "w": "bw", "h": "bh", "fill": "offFill", "stroke": "offStroke", "dashes": "'dashed'" },
+      { "type": "rect", "show": "f > 0", "x": "bx", "y": "bt + bh * (1 - f)", "w": "bw", "h": "bh * f", "fill": "onFill" }
+    ] },
+    { "type": "rect", "show": "bars == 'segmented'", "repeat": { "as": "i", "from": 0, "to": "segs - 1", "step": 1 },
+      "x": "bx", "y": "bt + bh - (i + 1) * segStep + 1", "w": "bw", "h": "segStep - 2",
+      "fill": "i < lit ? onFill : offFill", "stroke": "i < lit ? 'none' : offStroke", "dashes": "'dashed'" },
+    { "type": "line", "repeat": { "each": "s", "as": "b" }, "show": "b.tone != ''", "strokeWidth": 4, "stroke": "b.tone",
+      "x1": "bx + bw + 5", "x2": "bx + bw + 5",
+      "y1": "bt + bh * (1 - (min(b.to, hi) - lo) / (hi - lo))", "y2": "bt + bh * (1 - (max(b.from, lo) - lo) / (hi - lo))" },
+    { "type": "text", "role": "'label'", "size": "fsLabel", "anchor": "'end'", "x": "bx - 5", "y": "bt + fsLabel * 0.8", "text": "fmt(hi, 0)" },
+    { "type": "text", "role": "'label'", "size": "fsLabel", "anchor": "'end'", "x": "bx - 5", "y": "bb", "text": "fmt(lo, 0)" }
+  ]
+}

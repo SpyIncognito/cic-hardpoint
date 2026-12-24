@@ -1,0 +1,29 @@
+{
+ "format": 3,
+ "widgets": {
+  "actor.heart_rate": {
+   "name": "Heart rate",
+   "category": "Actor",
+   "tip": "Your heart rate as the game reports it.",
+   "data": "actor.heart_rate",
+   "theme": "default",
+   "types": {
+    "readout": {
+     "type": "actor-heart-rate-readout"
+    },
+    "bar": {
+     "options": {
+      "scale": [
+       40,
+       200
+      ]
+     }
+    },
+    "pulse-strip": {},
+    "pulse-sweep": {},
+    "*": {}
+   },
+   "default": "pulse-strip"
+  }
+ }
+}

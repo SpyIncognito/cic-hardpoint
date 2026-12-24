@@ -1,0 +1,12 @@
+PRIMARY OBJECTIVES
+O Deliver Distilled Spirits to NB Int. Spaceport on microTech: 0/24 SCU
+Collect Distilled Spirits from Levski.
+O Deliver Party Favors to NB Int. Spaceport on microTech: O/12 scu
+Collect Party Favors from Port Tressler.
+O Deliver Audio-Visual Equipment to NB Int.
+Spaceport on microTech: 0/3 SCU
+Collect Audio-Visual Equipment from Port Tressler.
+O Deliver Souvenirs to NB Int. Spaceport on microTech: 0/3 SCU
+Collect Souvenirs from Port Tressler.
+DETAILS
+The goods travel in cargo containers up to 8 SCU.

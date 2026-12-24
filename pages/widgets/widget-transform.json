@@ -1,0 +1,63 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "transform",
+    "name": "Wing transform",
+    "group": "Ship",
+    "tip": "The ship's transform (its wings or other configuration; was Configuration (wings)) as the game reports it. Deploy, retract and toggle are its presses.",
+    "type": "switch",
+    "data": {
+      "state": "transform"
+    },
+    "default": "button",
+    "looks": {
+      "button": {
+        "use": "button"
+      },
+      "deploy-button": {
+        "use": "on-key",
+        "name": "Deploy key",
+        "options": {
+          "phrase": "Deploy"
+        }
+      },
+      "retract-button": {
+        "use": "off-key",
+        "name": "Retract key",
+        "options": {
+          "phrase": "Retract"
+        }
+      },
+      "push": {
+        "use": "push-round",
+        "type": "action",
+        "press": "latch"
+      },
+      "action-button": {
+        "use": "action-button"
+      },
+      "lamp": {
+        "use": "lamp"
+      },
+      "light-switch": {
+        "use": "light-switch"
+      },
+      "rocker": {"use": "rocker", "name": "Rocker, two way"},
+      "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+      "push-square": {
+        "use": "push-square",
+        "type": "action",
+        "press": "latch"
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "type": "action",
+        "press": "latch"
+      },
+      "readout": {
+        "use": "readout"
+      },
+      "*": {}
+    }
+  }
+}

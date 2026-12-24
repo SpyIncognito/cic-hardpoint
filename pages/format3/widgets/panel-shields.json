@@ -1,0 +1,51 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.shields": {
+   "name": "Shields",
+   "category": "Panels",
+   "tip": "The shield level and its faces, front, back, left and right: the level as a readout or a bar, the faces as a plan, a ring or bars; the combat look adds decoys and noise.",
+   "data": {
+    "total": "ship.shields",
+    "faces": "shields.faces",
+    "countermeasures": "countermeasures"
+   },
+   "theme": "default",
+   "types": {
+    "plan": {
+     "type": "shields-plan"
+    },
+    "combat": {
+     "type": "shields-combat"
+    },
+    "ring": {
+     "type": "shields-ring"
+    },
+    "face-bars": {
+     "type": "shields-face-bars"
+    },
+    "outline-bars": {
+     "type": "shields-outline-bars"
+    },
+    "arc": {
+     "type": "gauge-arc",
+     "options": {
+      "icon": "shields"
+     },
+     "name": "Level arc",
+     "slot": "total"
+    },
+    "readout": {
+     "name": "Level readout",
+     "slot": "total"
+    },
+    "bar": {
+     "name": "Level bar",
+     "slot": "total"
+    },
+    "*": {}
+   },
+   "default": "plan"
+  }
+ }
+}

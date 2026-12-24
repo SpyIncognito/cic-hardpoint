@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "rows": [
+    {"kind": "file", "look": "file", "of": "body-figure", "widget": "panel.body", "to": "figure"},
+    {"kind": "file", "look": "file", "of": "body-xray", "widget": "panel.body", "to": "x-ray"},
+    {"kind": "file", "look": "file", "of": "body-temp-column", "widget": "actor.body_temperature", "to": "column"},
+    {"kind": "file", "look": "file", "of": "dial-outside-temp", "widget": "actor.external_temperature", "to": "dial"}
+  ]
+}

@@ -41,11 +41,11 @@ use scenario::{PilotDrop, SeatRole, Seating, Ship, seat_members};
 pub const MAX_MEMBERS: usize = 64;
 /// Made-up call signs; past the end they repeat with a number.
 pub const NAMES: [&str; 16] = [
-    "Vega", "Rook", "Kestrel", "Wren", "Ash", "Hawk", "Juno", "Orca", "Pike", "Sable", "Talon",
+    "Lark", "Rook", "Kestrel", "Wren", "Ash", "Hawk", "Juno", "Orca", "Pike", "Sable", "Talon",
     "Lynx", "Mako", "Nova", "Onyx", "Quill",
 ];
 
-/// The handle of member `n` (from 0), such as `Demo Vega`.
+/// The handle of member `n` (from 0), such as `Demo Lark`.
 pub fn handle(prefix: &str, n: usize) -> String {
     let name = NAMES[n % NAMES.len()];
     let round = n / NAMES.len();
@@ -643,9 +643,9 @@ mod tests {
 
     #[test]
     fn handles_are_made_up_and_valid() {
-        assert_eq!(handle("Demo", 0), "Demo Vega");
+        assert_eq!(handle("Demo", 0), "Demo Lark");
         assert_eq!(handle("Demo", 1), "Demo Rook");
-        assert_eq!(handle("Demo", 16), "Demo Vega 2");
+        assert_eq!(handle("Demo", 16), "Demo Lark 2");
         assert_eq!(handle("", 2), "Kestrel");
         for n in 0..MAX_MEMBERS {
             assert!(fleet_proto::card::is_handle(&handle("Demo", n)));

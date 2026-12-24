@@ -251,7 +251,7 @@ mod tests {
         }
         let sender = Sender {
             member: "m".to_owned(),
-            handle: "Demo Vega".to_owned(),
+            handle: "Demo Lark".to_owned(),
             consent,
         };
         let wanted: HashSet<&'static str> =

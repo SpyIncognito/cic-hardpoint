@@ -1,9 +1,9 @@
 # schema
 
 `sc_game_telemetry_v1.proto`: Star Citizen's local telemetry API (`sc.game.telemetry.v1`), as the
-game serves it on `127.0.0.1:2942`. The game's publisher does not publish this schema; the message
-and field names and numbers here are the interface facts needed to talk to the game, written for
-this project from a schema the community published. The file header names the game build it was
+game serves it on `127.0.0.1:2942`. It is this project's own file, not the game publisher's: only
+the messages and fields Hardpoint reads, with the names and field numbers the game uses (the
+interface facts needed to talk to it). The file header names the game build and the SDK it was
 checked against.
 
 It is the single source for every client:

@@ -6,12 +6,17 @@ use std::fmt;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
+use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
+use tokio::sync::watch;
 
-use super::catalog::{MasterMode, needs_confirm, toggle_by_id};
+use super::catalog::{MASTER_MODE, MasterMode, holds_as_step};
+use super::modes::ModeDef;
+use crate::dates::utc_date;
 use crate::js;
 use crate::listeners::lock;
 
@@ -113,6 +118,11 @@ pub enum Step {
         #[serde(serialize_with = "js_number")]
         seconds: f64,
     },
+    /// Bring a switch or mode to any of its positions by that position's own action; done when
+    /// the game reports it. A sequence widget's set step, where `Set` and `Mode` do not fit.
+    Position { data: String, position: String },
+    /// A mode's next settable position after the one the game reports; done when it reports it.
+    Next { data: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -124,6 +134,24 @@ pub struct Sequence {
     #[serde(rename = "builtIn", default, skip_serializing_if = "Option::is_none")]
     pub built_in: Option<bool>,
     pub steps: Vec<Step>,
+}
+
+impl Sequence {
+    /// Whether its press works, and its status shows, only while in a ship's seat: when any
+    /// step's action, switch or the master mode is so, in the catalog in use.
+    pub fn in_seat(&self) -> bool {
+        let cat = crate::catalog::current();
+        self.steps.iter().any(|s| match s {
+            Step::Action { action } => cat.action_in_seat(action),
+            Step::Set { toggle, .. } => cat.reading_toggle(toggle).is_some_and(|t| t.seated()),
+            Step::Mode { .. } => cat.mode_by_id("master_mode").is_some_and(ModeDef::seated),
+            Step::Position { data, .. } | Step::Next { data } => {
+                cat.reading_toggle(data).is_some_and(|t| t.seated())
+                    || cat.find_mode(data).is_some_and(|m| m.seated())
+            }
+            Step::Pause { .. } => false,
+        })
+    }
 }
 
 /// Integral numbers are written without a fraction, as `JSON.stringify` writes them.
@@ -167,45 +195,66 @@ fn built_in(id: &str, name: &str, steps: Vec<Step>) -> Sequence {
     }
 }
 
+/// The shipped sequence widgets (format 3), which the engine runs by their lasting ids.
+const SHIPPED_SEQUENCES: &str = include_str!("../../../../pages/format3/widgets/sequences.json");
+
+/// The shipped sequences, read from the shipped sequence widgets.
 pub static DEFAULT_SEQUENCES: LazyLock<Vec<Sequence>> = LazyLock::new(|| {
-    use OnOff::{Off, On};
-    vec![
-        built_in(
-            "flight_ready",
-            "Flight ready",
-            vec![
-                Step::Action {
-                    action: "v_flightready".to_owned(),
-                },
-                // The ship needs a moment to power up before it reports and takes the next steps.
-                Step::Pause { seconds: 3.0 },
-                set("door_locks", On),
-                set("lights", On),
-            ],
-        ),
-        built_in(
-            "landing_prep",
-            "Landing prep",
-            vec![
-                mode(TargetMode::Scm),
-                set("gear", On),
-                set("proximity", On),
-                set("lights", On),
-            ],
-        ),
-        built_in(
-            "combat_ready",
-            "Combat ready",
-            vec![
-                mode(TargetMode::Scm),
-                set("power.shields", On),
-                set("power.weapons", On),
-            ],
-        ),
-        // Power off is in the confirm group, so it is its own hold-to-confirm key, not a step here.
-        built_in("shutdown", "Shutdown", vec![set("lights", Off)]),
-    ]
+    let file: Value =
+        serde_json::from_str(SHIPPED_SEQUENCES).expect("the shipped sequences.json reads");
+    let seqs = sequences_of_widgets(&file);
+    assert!(!seqs.is_empty(), "the shipped sequences.json has sequences");
+    seqs
 });
+
+/// The shipped sequence widgets, as the engine runs them: each widget `seq.<id>` is the sequence
+/// `<id>`, with the steps its default type's pressed state gives. Only for the shipped file, whose
+/// steps are actions, pauses and on, off, NAV or SCM sets (a test holds it to the loader's); a
+/// player's sequence widgets run the steps the widget loader checked.
+pub fn sequences_of_widgets(file: &Value) -> Vec<Sequence> {
+    let Some(widgets) = file.get("widgets").and_then(Value::as_object) else {
+        return Vec::new();
+    };
+    widgets
+        .iter()
+        .filter_map(|(wid, w)| {
+            let id = wid.strip_prefix("seq.")?;
+            let types = w.get("types")?.as_object()?;
+            let choice = w
+                .get("default")
+                .and_then(Value::as_str)
+                .and_then(|d| types.get(d))
+                .or_else(|| types.values().next())?;
+            let steps = choice.pointer("/states/pressed/steps")?.as_array()?;
+            Some(built_in(
+                id,
+                w.get("name").and_then(Value::as_str).unwrap_or(id),
+                steps.iter().filter_map(step_of_widget).collect(),
+            ))
+        })
+        .collect()
+}
+
+/// A format 3 step: an action id, `{"pause": s}`, or `{"set": "<data>.<position>"}`, split at
+/// the last dot (the master mode's positions are its modes).
+fn step_of_widget(step: &Value) -> Option<Step> {
+    if let Some(action) = step.as_str() {
+        return Some(Step::Action {
+            action: action.to_owned(),
+        });
+    }
+    if let Some(seconds) = step.get("pause").and_then(Value::as_f64) {
+        return Some(Step::Pause { seconds });
+    }
+    let (data, position) = step.get("set")?.as_str()?.rsplit_once('.')?;
+    match (data, position) {
+        ("master_mode", "nav") => Some(mode(TargetMode::Nav)),
+        ("master_mode", "scm") => Some(mode(TargetMode::Scm)),
+        (toggle, "on") => Some(set(toggle, OnOff::On)),
+        (toggle, "off") => Some(set(toggle, OnOff::Off)),
+        _ => None,
+    }
+}
 
 /// Why a sequence given as JSON cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -277,11 +326,18 @@ fn validate_value(seq: &Value) -> Result<Vec<String>, String> {
     Ok(problems)
 }
 
+/// An action whose hold resolves to true is never a step: a held action cannot run in a
+/// sequence, and that is the only check on a step.
+fn held_step(at: &str, action: &str) -> String {
+    format!("{at}: \"{action}\" is set to hold, so it cannot be a step")
+}
+
 fn validate_step(s: &Value, at: &str, problems: &mut Vec<String>) {
     let kind = prop(s, "kind").and_then(Value::as_str);
     let text = |key| prop(s, key).and_then(Value::as_str);
     if kind == Some("set") {
-        if text("toggle").and_then(toggle_by_id).is_none() {
+        let cat = crate::catalog::current();
+        if text("toggle").and_then(|t| cat.toggle_by_id(t)).is_none() {
             problems.push(format!(
                 "{at}: unknown toggle \"{}\"",
                 js_string(prop(s, "toggle"))
@@ -290,19 +346,33 @@ fn validate_step(s: &Value, at: &str, problems: &mut Vec<String>) {
         if !matches!(text("to"), Some("on" | "off")) {
             problems.push(format!("{at}: set must be on or off"));
         }
+        // The action the set step resolves to: its own set action, else the flip.
+        let resolved = text("toggle")
+            .zip(text("to"))
+            .and_then(|(t, to)| cat.entering(t, to));
+        if let Some(action) = resolved.filter(|a| holds_as_step(a)) {
+            problems.push(held_step(at, &action));
+        }
     }
-    if kind == Some("mode") && !matches!(text("to"), Some("NAV" | "SCM")) {
-        problems.push(format!("{at}: mode must be NAV or SCM"));
+    if kind == Some("mode") {
+        let to = match text("to") {
+            Some("NAV") => Some(TargetMode::Nav),
+            Some("SCM") => Some(TargetMode::Scm),
+            _ => None,
+        };
+        match to.map(|to| MASTER_MODE.set(to.into())) {
+            None => problems.push(format!("{at}: mode must be NAV or SCM")),
+            Some(Some(action)) if holds_as_step(action) => problems.push(held_step(at, action)),
+            Some(_) => {}
+        }
     }
     if kind == Some("action") {
         let action = js_string(prop(s, "action"));
         if !is_action_name(&action) {
             problems.push(format!("{at}: \"{action}\" is not an action name"));
         }
-        if text("action").is_some_and(needs_confirm) {
-            problems.push(format!(
-                "{at}: \"{action}\" needs a hold to confirm, so it cannot be a step"
-            ));
+        if text("action").is_some_and(holds_as_step) {
+            problems.push(held_step(at, &action));
         }
     }
     if kind == Some("pause") {
@@ -347,6 +417,11 @@ fn js_number_of(v: Option<&Value>) -> f64 {
     }
 }
 
+/// `/^[a-z0-9_-]{1,40}$/`: the form of a sequence's id.
+pub fn is_sequence_id(s: &str) -> bool {
+    is_id(s)
+}
+
 /// `/^[a-z0-9_-]{1,40}$/`
 fn is_id(s: &str) -> bool {
     (1..=MAX_ID).contains(&s.len())
@@ -376,6 +451,15 @@ struct FileFormat<'a> {
 pub struct SequenceStore {
     items: Mutex<Vec<Sequence>>,
     file: Option<PathBuf>,
+    /// What the load could not keep, each with its reason, for the pages to show.
+    left_out: Vec<String>,
+    /// Set while the file holds something the load left out: the next write first keeps a
+    /// dated copy, so a save never loses it.
+    keep_copy: AtomicBool,
+    /// The player's own sequence widgets (format 3), run by their lasting ids. A sequence of
+    /// the same id in the file comes first.
+    widgets: Mutex<Vec<Sequence>>,
+    changes: watch::Sender<u64>,
 }
 
 impl Default for SequenceStore {
@@ -387,19 +471,62 @@ impl Default for SequenceStore {
 impl SequenceStore {
     /// Kept in `file` when given, in memory only otherwise.
     pub fn new(file: Option<PathBuf>) -> Self {
-        let items = file.as_deref().and_then(load).unwrap_or_else(defaults);
+        let (items, left_out) = file.as_deref().map(load).unwrap_or_default();
         Self {
-            items: Mutex::new(items),
+            items: Mutex::new(items.unwrap_or_else(defaults)),
             file,
+            keep_copy: AtomicBool::new(!left_out.is_empty()),
+            left_out,
+            widgets: Mutex::new(Vec::new()),
+            changes: watch::Sender::new(0),
         }
     }
 
+    /// Ticks after every change.
+    pub fn subscribe(&self) -> watch::Receiver<u64> {
+        self.changes.subscribe()
+    }
+
+    /// The sequences, or the whole file, the load left out, and why.
+    pub fn left_out(&self) -> &[String] {
+        &self.left_out
+    }
+
     pub fn list(&self) -> Vec<Sequence> {
-        lock(&self.items).clone()
+        let mut out = lock(&self.items).clone();
+        let widgets = lock(&self.widgets);
+        let extra: Vec<Sequence> = widgets
+            .iter()
+            .filter(|w| !out.iter().any(|s| s.id == w.id))
+            .cloned()
+            .collect();
+        out.extend(extra);
+        out
     }
 
     pub fn get(&self, id: &str) -> Option<Sequence> {
-        lock(&self.items).iter().find(|s| s.id == id).cloned()
+        lock(&self.items)
+            .iter()
+            .find(|s| s.id == id)
+            .cloned()
+            .or_else(|| lock(&self.widgets).iter().find(|s| s.id == id).cloned())
+    }
+
+    /// The player's sequence widgets, from the widget files as last loaded.
+    pub fn set_widget_sequences(&self, seqs: Vec<Sequence>) {
+        let seqs: Vec<Sequence> = seqs
+            .into_iter()
+            .map(|s| Sequence {
+                built_in: None,
+                ..s
+            })
+            .collect();
+        let mut widgets = lock(&self.widgets);
+        if *widgets != seqs {
+            *widgets = seqs;
+            drop(widgets);
+            self.changes.send_modify(|n| *n += 1);
+        }
     }
 
     /// Add a new sequence or replace the one with the same id; returns the problems that stopped
@@ -487,13 +614,23 @@ impl SequenceStore {
         Ok(true)
     }
 
-    /// Temp file and rename, so a crash never leaves a half-written file.
     fn persist(&self, items: &[Sequence]) -> io::Result<()> {
+        let written = self.write(items);
+        self.changes.send_modify(|n| *n += 1);
+        written
+    }
+
+    /// Temp file and rename, so a crash never leaves a half-written file.
+    fn write(&self, items: &[Sequence]) -> io::Result<()> {
         let Some(file) = &self.file else {
             return Ok(());
         };
         if let Some(dir) = file.parent().filter(|d| !d.as_os_str().is_empty()) {
             fs::create_dir_all(dir)?;
+        }
+        if self.keep_copy.load(Ordering::SeqCst) {
+            keep_dated_copy(file)?;
+            self.keep_copy.store(false, Ordering::SeqCst);
         }
         let mut tmp = OsString::from(file.as_os_str());
         tmp.push(".tmp");
@@ -510,22 +647,134 @@ fn defaults() -> Vec<Sequence> {
     DEFAULT_SEQUENCES.clone()
 }
 
-/// The valid sequences in the file; `None` (use the defaults) when it is missing, unreadable,
-/// malformed or holds none. The next change rewrites it.
-fn load(file: &Path) -> Option<Vec<Sequence>> {
-    let data: Value = serde_json::from_slice(&fs::read(file).ok()?).ok()?;
+/// sequences.json.<yyyy-mm-dd>.bak
+pub fn dated_copy_path(file: &Path, date: &str) -> PathBuf {
+    let mut bak = OsString::from(file.as_os_str());
+    bak.push(format!(".{date}.bak"));
+    PathBuf::from(bak)
+}
+
+/// Copies the file as it is to its dated name, unless that copy is already there: an earlier
+/// copy is never written over.
+fn keep_dated_copy(file: &Path) -> io::Result<()> {
+    let bak = dated_copy_path(file, &utc_date(SystemTime::now()));
+    if bak.exists() {
+        return Ok(());
+    }
+    let text = match fs::read(file) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+        read => read?,
+    };
+    let mut tmp = OsString::from(bak.as_os_str());
+    tmp.push(".tmp");
+    fs::write(&tmp, text)?;
+    fs::rename(&tmp, &bak)
+}
+
+/// The valid sequences in the file, `None` (use the defaults) when it is missing, unreadable,
+/// malformed or holds none; and what was left out, each with its reason. The next change
+/// rewrites the file, after keeping a dated copy when anything was left out.
+fn load(file: &Path) -> (Option<Vec<Sequence>>, Vec<String>) {
+    let bytes = match fs::read(file) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return (None, Vec::new()),
+        read => read,
+    };
+    let whole = |why: &str| {
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        vec![format!(
+            "{name} {why}, so the built-in sequences are used; a dated copy is kept before the next save"
+        )]
+    };
+    let Ok(data) = bytes
+        .map_err(drop)
+        .and_then(|b| serde_json::from_slice::<Value>(&b).map_err(drop))
+    else {
+        return (None, whole("cannot be read"));
+    };
+    let Some(values) = data.get("sequences").and_then(Value::as_array) else {
+        return (None, whole("has no list of sequences"));
+    };
     let mut valid = Vec::new();
-    for value in data.get("sequences")?.as_array()? {
+    let mut left_out = Vec::new();
+    for value in values {
         // A shape the TS validate throws on discards the whole file there, so here too.
-        if validate_value(value).ok()?.is_empty() {
-            valid.extend(Sequence::deserialize(value).ok());
+        let Ok(problems) = validate_value(value) else {
+            return (None, whole("holds a sequence of the wrong shape"));
+        };
+        // A sequence never holds: an older file's own hold key is dropped, and said so.
+        if prop(value, "hold").is_some() {
+            left_out.push(format!(
+                "Sequence \"{}\": its \"hold\" key was dropped, as a sequence never holds and a hold is set on an action only",
+                js_string(prop(value, "name"))
+            ));
+        }
+        let sequence = Sequence::deserialize(value);
+        match (problems.is_empty(), sequence) {
+            (true, Ok(s)) => valid.push(s),
+            (_, s) => {
+                let name = match prop(value, "name") {
+                    Some(Value::String(n)) => js::trim(n).to_owned(),
+                    _ => js_string(prop(value, "id")),
+                };
+                let why = match s {
+                    Err(e) if problems.is_empty() => e.to_string(),
+                    _ => problems.join("; "),
+                };
+                left_out.push(format!(
+                    "Sequence \"{name}\" was left out: {why}. A dated copy of the file is kept before the next save"
+                ));
+            }
         }
     }
-    (!valid.is_empty()).then_some(valid)
+    if valid.is_empty() && left_out.is_empty() {
+        return (None, Vec::new());
+    }
+    ((!valid.is_empty()).then_some(valid), left_out)
 }
 
 #[cfg(test)]
 mod tests {
+    /// The shipped sequences read from sequences.json are the four the engine had built in.
+    #[test]
+    fn the_shipped_sequence_widgets_are_the_sequences_built_in_before() {
+        use super::OnOff::{Off, On};
+        let before = vec![
+            built_in(
+                "flight_ready",
+                "Flight ready",
+                vec![
+                    Step::Action {
+                        action: "v_flightready".to_owned(),
+                    },
+                    Step::Pause { seconds: 3.0 },
+                    set("door_locks", On),
+                    set("lights", On),
+                ],
+            ),
+            built_in(
+                "landing_prep",
+                "Landing prep",
+                vec![
+                    mode(TargetMode::Scm),
+                    set("gear", On),
+                    set("proximity", On),
+                    set("lights", On),
+                ],
+            ),
+            built_in(
+                "combat_ready",
+                "Combat ready",
+                vec![
+                    mode(TargetMode::Scm),
+                    set("power.shields", On),
+                    set("power.weapons", On),
+                ],
+            ),
+            built_in("shutdown", "Shutdown", vec![set("lights", Off)]),
+        ];
+        assert_eq!(*DEFAULT_SEQUENCES, before);
+    }
+
     use super::*;
     use serde_json::json;
 
@@ -628,7 +877,7 @@ mod tests {
     }
 
     #[test]
-    fn refuses_invalid_sequences_with_reasons_including_confirm_group_steps() {
+    fn refuses_invalid_sequences_with_reasons_including_steps_set_to_hold() {
         let store = SequenceStore::default();
         let problems = store
             .save(&Sequence {
@@ -640,11 +889,21 @@ mod tests {
                         action: "v_self_destruct".into(),
                     },
                     set("nope", OnOff::On),
+                    // Unlocking resolves to v_unlock_all_doors, which is set to hold.
+                    set("door_locks", OnOff::Off),
                 ],
             })
             .unwrap();
-        assert!(problems.len() >= 4, "{problems:?}");
-        assert!(problems.join(" ").contains("hold to confirm"));
+        assert!(problems.len() >= 5, "{problems:?}");
+        let all = problems.join(" ");
+        assert!(
+            all.contains("Step 1: \"v_self_destruct\" is set to hold"),
+            "{all}"
+        );
+        assert!(
+            all.contains("Step 3: \"v_unlock_all_doors\" is set to hold"),
+            "{all}"
+        );
         let empty = Sequence {
             id: "empty".into(),
             name: "Empty".into(),
@@ -655,6 +914,23 @@ mod tests {
             store.save(&empty).unwrap(),
             ["A sequence needs at least one step"]
         );
+    }
+
+    #[test]
+    fn an_unreviewed_action_holds_by_default_nowhere_so_a_sequence_may_send_it() {
+        let store = SequenceStore::default();
+        let problems = store
+            .save(&Sequence {
+                id: "later".into(),
+                name: "Later".into(),
+                built_in: None,
+                steps: vec![Step::Action {
+                    action: "v_from_a_later_game".into(),
+                }],
+            })
+            .unwrap();
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(store.get("later").is_some());
     }
 
     #[test]
@@ -698,6 +974,93 @@ mod tests {
         }
         fs::write(&f, r#"{"sequences": [{"id": "Bad", "name": "A", "steps": []}, {"id": "b", "name": "B", "steps": [{"kind": "pause", "seconds": 1}]}]}"#).unwrap();
         assert_eq!(ids(&SequenceStore::new(Some(f))), ["b"]);
+    }
+
+    #[test]
+    fn a_saved_sequences_hold_key_is_dropped_and_named_and_the_sequence_still_loads() {
+        let f = temp_file("hold-key");
+        fs::create_dir_all(f.parent().unwrap()).unwrap();
+        fs::write(
+            &f,
+            r#"{"version": 1, "sequences": [
+                {"id": "quick", "name": "Quick", "hold": true,
+                 "steps": [{"kind": "action", "action": "v_lights"}]}
+            ]}"#,
+        )
+        .unwrap();
+        let store = SequenceStore::new(Some(f));
+        assert_eq!(ids(&store), ["quick"]);
+        assert_eq!(
+            store.left_out(),
+            [
+                "Sequence \"Quick\": its \"hold\" key was dropped, as a sequence never holds \
+                 and a hold is set on an action only"
+            ]
+        );
+        let saved = serde_json::to_value(store.get("quick").unwrap()).unwrap();
+        assert!(saved.get("hold").is_none(), "{saved}");
+    }
+
+    #[test]
+    fn a_sequence_left_out_is_named_and_the_file_kept_before_a_save() {
+        let f = temp_file("left-out");
+        fs::create_dir_all(f.parent().unwrap()).unwrap();
+        let text = r#"{"version": 1, "sequences": [
+            {"id": "old", "name": "Old eject", "steps": [{"kind": "action", "action": "v_eject"}]},
+            {"id": "b", "name": "B", "steps": [{"kind": "pause", "seconds": 1}]}
+        ]}"#;
+        fs::write(&f, text).unwrap();
+        let store = SequenceStore::new(Some(f.clone()));
+        assert_eq!(ids(&store), ["b"]);
+        assert_eq!(
+            store.left_out(),
+            [
+                "Sequence \"Old eject\" was left out: Step 1: \"v_eject\" is set to hold, \
+                 so it cannot be a step. A dated copy of the file is kept before the next save"
+            ]
+        );
+        let bak = dated_copy_path(&f, &utc_date(SystemTime::now()));
+        assert!(!bak.exists(), "nothing is written before a change");
+        assert!(store.remove("b").unwrap());
+        assert_eq!(fs::read_to_string(&bak).unwrap(), text);
+        // A later save in the same run, or the next run on the same day, keeps the first copy.
+        assert!(store.reset("shutdown").unwrap());
+        let again = SequenceStore::new(Some(f.clone()));
+        assert!(again.left_out().is_empty());
+        assert!(again.remove("shutdown").unwrap());
+        assert_eq!(fs::read_to_string(&bak).unwrap(), text);
+
+        fs::write(&f, "not json").unwrap();
+        let unreadable = SequenceStore::new(Some(f.clone()));
+        assert_eq!(unreadable.list(), *DEFAULT_SEQUENCES);
+        assert_eq!(unreadable.left_out().len(), 1);
+        assert!(unreadable.left_out()[0].starts_with("sequences.json cannot be read"));
+        assert!(
+            SequenceStore::new(Some(temp_file("none")))
+                .left_out()
+                .is_empty()
+        );
+    }
+
+    /// An older file's edited built-in is the one listed and run, under its own id.
+    #[test]
+    fn an_older_files_edited_built_in_is_kept() {
+        let f = temp_file("edited-built-in");
+        fs::create_dir_all(f.parent().unwrap()).unwrap();
+        fs::write(
+            &f,
+            r#"{"version": 1, "sequences": [
+                {"id": "shutdown", "name": "Shutdown", "builtIn": true,
+                 "steps": [{"kind": "set", "toggle": "lights", "to": "off"}, {"kind": "pause", "seconds": 2}]}
+            ]}"#,
+        )
+        .unwrap();
+        let store = SequenceStore::new(Some(f));
+        assert!(store.left_out().is_empty());
+        assert_eq!(
+            store.get("shutdown").unwrap().steps,
+            [set("lights", OnOff::Off), Step::Pause { seconds: 2.0 }]
+        );
     }
 
     #[test]

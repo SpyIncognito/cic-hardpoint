@@ -9,6 +9,10 @@ authors.workspace = true
 [lints]
 workspace = true
 
+[features]
+# A unit test's own player catalog, for the crates that test against one.
+test-support = []
+
 [dependencies]
 sc-game = { path = "../sc-game" }
 serde.workspace = true

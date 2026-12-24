@@ -1,0 +1,20 @@
+{ "format": 2,
+  "definitions": { "looks": {
+    "rocker": {
+      "fits": ["switch", "mode"], "needs": { "settable": 2, "reported": true }, "size": [2, 3],
+      "options": { "positions": { "kind": "positions", "default": "settable" },
+                   "centre":    { "kind": "text", "default": "" } },
+      "let": { "n": "count(slot.positions)", "keyH": "(H - 2*pad) / n" },
+      "layers": [
+        { "type": "rect", "x": "pad", "y": "pad", "w": "W - 2*pad", "h": "H - 2*pad", "rx": 6, "fill": "'metal'" },
+        { "type": "rect", "repeat": { "each": "slot.positions", "as": "p", "index": "i" },
+          "x": "pad + 3", "y": "pad + i*keyH + 2", "w": "W - 2*pad - 6", "h": "keyH - 4", "rx": 4,
+          "fill": "p.name == slot.value ? 'lit' : 'well'" },
+        { "type": "text", "repeat": { "each": "slot.positions", "as": "p", "index": "i" },
+          "text": "upper(p.label)", "x": "W / 2", "y": "pad + i*keyH + keyH/2 + 5", "size": 13, "anchor": "'middle'",
+          "role": "p.settable ? 'label' : 'mark'" }
+      ],
+      "pressEach": { "each": "slot.positions", "as": "p", "index": "i", "show": "p.settable",
+                     "x": "pad", "y": "pad + i*keyH", "w": "W - 2*pad", "h": "keyH",
+                     "send": { "set": "p.name" }, "until": "slot.value == p.name", "wait": 2 }
+    } } } }

@@ -1,0 +1,22 @@
+{ "format": 2,
+  "definitions": {
+    "types": {
+      "number": { "slot": "value" },
+      "flag":   { "slot": "value" },
+      "text":   { "slot": "value" },
+      "state":  { "slot": "value" },
+      "switch": { "slot": "state" },
+      "mode":   { "slot": "state" },
+      "action": { "slot": "action" },
+      "list":   { "slot": "list" },
+      "panel:body": { "slots": { "health": "number", "heart_rate": "number", "temperature": "number", "life": "number?" } }
+    },
+    "looks": {
+      "readout":     { "fits": ["number", "text", "state", "flag", "switch", "mode"], "size": [3, 2] },
+      "lamp-square": { "fits": ["flag", "state", "switch"], "size": [2, 2] },
+      "pulse-sweep": { "fits": ["number"], "needs": { "unit": "bpm" }, "size": [4, 3] },
+      "compass":     { "fits": ["number"], "needs": { "unit": "°", "range": [0, 360] }, "size": [4, 4] },
+      "rocker":      { "fits": ["switch", "mode"], "needs": { "settable": 2, "reported": true }, "size": [2, 3],
+                       "options": { "positions": "list of positions to show, each reported or settable; default all", "centre": "text" } },
+      "push-round":  { "fits": ["action", "switch", "mode"], "size": [2, 2] }
+    } } }

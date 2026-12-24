@@ -22,7 +22,7 @@ use fleet_proto::{Card, Identity, Life, PublicKey, Role, ship_card};
 use test_relay::{Hosted, Options, TestRelay, Token};
 
 const HANDLES: [&str; 11] = [
-    "Vega", "Rook", "Kestrel", "Wren", "Ash", "Hawk", "Juno", "Orca", "Pike", "Sable", "Talon",
+    "Lark", "Rook", "Kestrel", "Wren", "Ash", "Hawk", "Juno", "Orca", "Pike", "Sable", "Talon",
 ];
 const SHIPS: [&str; 6] = [
     "Gladius", "Arrow", "Cutlass", "Hornet", "Vanguard", "Valkyrie",
@@ -106,10 +106,12 @@ fn card(n: usize, t: f64) -> Card {
             ship: true,
             character: true,
             detail: false,
+            location: false,
         },
         state: Some(life),
         fields: Fields(fields),
         source: None,
+        extra: Default::default(),
     }
 }
 
@@ -187,7 +189,7 @@ const CREW: [(&str, &str, &str, Role); 10] = [
     ("u-rook", "Rook", "bounty", Role::Pilot),
     ("u-kestrel", "Kestrel", "bounty", Role::Copilot),
     ("u-wren", "Wren", "bounty", Role::Crew),
-    ("u-vega", "Vega", "viper-1", Role::Pilot),
+    ("u-lark", "Lark", "viper-1", Role::Pilot),
     ("u-hawk", "Hawk", "viper-2", Role::Pilot),
     ("u-juno", "Juno", "viper-3", Role::Pilot),
     ("u-pike", "Pike", "team-a", Role::Soldier),
@@ -197,7 +199,7 @@ const CREW: [(&str, &str, &str, Role); 10] = [
 ];
 
 /// Admiral `u-me`; fleet Navy with the Bounty (captain Rook); wing Air with squadron Viper
-/// (commander Vega; Hawk, dead, flies with copilot Lyra); ground force Ground with squad Team A (commander Pike). Talon has not
+/// (commander Lark; Hawk, dead, flies with copilot Lyra); ground force Ground with squad Team A (commander Pike). Talon has not
 /// connected; Orca and Ash are Unassigned.
 fn hosted_event(id: &str, name: &str) -> EventStructure {
     let unit = |id: &str, kind, name: &str, parent: Option<&str>, lead: &[&str]| Unit {
@@ -223,9 +225,9 @@ fn hosted_event(id: &str, name: &str) -> EventStructure {
             UnitKind::Squadron,
             "Viper",
             Some("air"),
-            &["u-vega"],
+            &["u-lark"],
         ),
-        unit("viper-1", UnitKind::Ship, "Vega", Some("viper"), &[]),
+        unit("viper-1", UnitKind::Ship, "Lark", Some("viper"), &[]),
         unit("viper-2", UnitKind::Ship, "Hawk", Some("viper"), &[]),
         unit("viper-3", UnitKind::Ship, "Juno", Some("viper"), &[]),
         unit("ground", UnitKind::Ground, "Ground", None, &[]),
@@ -267,7 +269,7 @@ fn hosted_cards(t: f64) -> Vec<Card> {
             c.member = (*member).to_owned();
             c.handle = (*handle).to_owned();
             let ship = match *at {
-                "viper-1" => "Vega",
+                "viper-1" => "Lark",
                 "viper-2" => "Hawk",
                 "viper-3" => "Juno",
                 _ => "Bounty",

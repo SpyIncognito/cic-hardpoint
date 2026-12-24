@@ -1,0 +1,20 @@
+[package]
+name = "cargo-grids"
+description = "Generates data/cargo-grids.json from the Star Citizen Wiki API vehicles list and our overrides. A data tool, not part of Hardpoint."
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "cargo-grids"
+path = "src/main.rs"
+
+[dependencies]
+sc-cargo = { path = "../../crates/sc-cargo" }
+serde.workspace = true
+serde_json.workspace = true

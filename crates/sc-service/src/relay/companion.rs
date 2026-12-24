@@ -36,6 +36,101 @@ use crate::token::Token;
 /// start and the press does not cut a full hold short. The game PC's own timer is unchanged.
 pub const HOLD_MARGIN: Duration = Duration::from_millis(150);
 
+/// What each widget's state sends, read from the game PC's widgets model as it passes through to
+/// the page, so a held `widget.press` waits out the same margin as a held `press`.
+#[derive(Debug, Default)]
+struct PressActions {
+    /// Ids of the page's `widgets.get`, `widgets3.get` and `widgets.reload` requests still to be
+    /// answered.
+    asked: HashSet<String>,
+    /// Ids of the page's `widget.model` requests still to be answered: one generated widget.
+    asked_one: HashSet<String>,
+    /// By widget, type choice, control and state: the action it sends.
+    by_state: HashMap<(String, String, String, String), String>,
+}
+
+impl PressActions {
+    fn asked(&mut self, kind: &str, id: &Value) {
+        if matches!(kind, "widgets.get" | "widgets3.get" | "widgets.reload") {
+            self.asked.insert(id.to_string());
+        } else if matches!(kind, "widget.model" | "widget3.model") {
+            self.asked_one.insert(id.to_string());
+        }
+    }
+
+    fn seen(&mut self, text: &str) {
+        if text.starts_with("{\"type\":\"result\"")
+            && !self.asked_one.is_empty()
+            && let Ok(mut r) = serde_json::from_str::<Value>(text)
+            && let Some(id) = r.get("id").map(Value::to_string)
+            && self.asked_one.remove(&id)
+        {
+            self.seen_widget(&r["result"].take());
+            return;
+        }
+        let model = if text.starts_with("{\"type\":\"widgets\"") {
+            serde_json::from_str::<Value>(text).ok()
+        } else if text.starts_with("{\"type\":\"result\"") && !self.asked.is_empty() {
+            serde_json::from_str::<Value>(text).ok().and_then(|mut r| {
+                let id = r.get("id")?.to_string();
+                self.asked.remove(&id).then(|| r["result"].take())
+            })
+        } else {
+            None
+        };
+        let Some(model) = model else { return };
+        // widgets.get and the widgets push have it under format3; widgets3.get is it.
+        let v3 = model.get("format3").unwrap_or(&model);
+        if let Some(widgets) = v3.get("widgets").and_then(Value::as_array) {
+            self.by_state.clear();
+            for w in widgets {
+                self.seen_widget(w);
+            }
+        }
+    }
+
+    fn seen_widget(&mut self, w: &Value) {
+        let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(str::to_owned);
+        let list = |v: &Value, k: &str| {
+            v.get(k)
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+        };
+        let Some(id) = text(w, "id") else { return };
+        for choice in list(w, "choices") {
+            let Some(cid) = text(&choice, "id") else {
+                continue;
+            };
+            for ctl in list(&choice, "controls") {
+                let Some(name) = text(&ctl, "name") else {
+                    continue;
+                };
+                for state in list(&ctl, "states") {
+                    let (Some(sname), Some(action)) = (
+                        text(&state, "name"),
+                        state.get("send").and_then(|s| text(s, "action")),
+                    ) else {
+                        continue;
+                    };
+                    self.by_state
+                        .insert((id.clone(), cid.clone(), name.clone(), sname), action);
+                }
+            }
+        }
+    }
+
+    /// The action a press is held and timed by, from the placed widget's type choice, control
+    /// and state.
+    fn action(&self, msg: &Value) -> Option<String> {
+        let field = |k| msg.get(k).and_then(Value::as_str).map(str::to_owned);
+        let control = field("control").unwrap_or_else(|| "main".to_owned());
+        self.by_state
+            .get(&(field("widget")?, field("look")?, control, field("state")?))
+            .cloned()
+    }
+}
+
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -580,6 +675,7 @@ async fn linked(
     let mut status = relay.subscribe();
     let mut waiting: HashSet<String> = HashSet::new();
     let mut holds: HashMap<String, Instant> = HashMap::new();
+    let mut presses = PressActions::default();
     loop {
         tokio::select! {
             text = incoming.next() => {
@@ -592,12 +688,17 @@ async fn linked(
                     let _ = to_page.send(local(relay, &msg, &id, &kind).await);
                     continue;
                 }
-                let action = msg.get("action").and_then(Value::as_str).map(str::to_owned);
+                presses.asked(&kind, &id);
+                let action = match kind.as_str() {
+                    "widget.press" => presses.action(&msg),
+                    _ => msg.get("action").and_then(Value::as_str).map(str::to_owned),
+                };
+                let confirmed = msg.get("confirmed") == Some(&Value::Bool(true));
                 match (kind.as_str(), action) {
                     ("hold.start", Some(action)) => {
                         holds.insert(action, Instant::now());
                     }
-                    ("press", Some(action)) if msg.get("confirmed") == Some(&Value::Bool(true)) => {
+                    ("press" | "widget.press", Some(action)) if confirmed => {
                         if let Some(started) = holds.remove(&action) {
                             tokio::time::sleep_until(started + HOLD + HOLD_MARGIN).await;
                         }
@@ -614,6 +715,7 @@ async fn linked(
             }
             text = from_game.recv() => {
                 let Some(text) = text else { break };
+                presses.seen(&text);
                 if text.starts_with("{\"type\":\"result\"")
                     && let Ok(result) = serde_json::from_str::<Value>(&text)
                     && let Some(id) = result.get("id")
@@ -641,4 +743,81 @@ async fn linked(
         let _ = to_page.send(error_result(&id, &lost));
     }
     let _ = to_page.send(relay_push(relay, None));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shipped_model() -> Value {
+        let cat = std::sync::Arc::new(crate::widgets::read_all(None, None, None, 0));
+        crate::json::to_js_value(&crate::widgets::page_model_in(&cat, true))
+    }
+
+    fn pushed(model: &Value) -> String {
+        let mut msg = json!({ "type": "widgets" });
+        msg.as_object_mut()
+            .unwrap()
+            .extend(model.as_object().unwrap().clone());
+        msg.to_string()
+    }
+
+    fn rocker(state: &str) -> Value {
+        json!({ "widget": "master_mode", "look": "rocker", "control": "main", "state": state })
+    }
+
+    #[test]
+    fn a_widget_press_is_known_by_the_action_its_state_sends() {
+        let model = shipped_model();
+        let mut p = PressActions::default();
+        // An answer to a request the page did not make as widgets.get is not read.
+        p.seen(&json!({ "type": "result", "id": 4, "result": model }).to_string());
+        assert_eq!(p.action(&rocker("right")), None);
+
+        p.asked("widgets.get", &json!(5));
+        p.seen(&json!({ "type": "result", "id": 5, "result": model }).to_string());
+        assert_eq!(
+            p.action(&rocker("right")).as_deref(),
+            Some("v_master_mode_set_scm")
+        );
+        assert_eq!(
+            p.action(&rocker("left")).as_deref(),
+            Some("v_master_mode_set_nav")
+        );
+        assert_eq!(p.action(&rocker("ghost")), None);
+    }
+
+    #[test]
+    fn a_pushed_model_replaces_what_was_known() {
+        let mut p = PressActions::default();
+        p.seen(&pushed(&shipped_model()));
+        let atc = json!({ "widget": "v_atc_request", "look": "action-button", "state": "pressed" });
+        assert_eq!(p.action(&atc).as_deref(), Some("v_atc_request"));
+        p.seen(&pushed(&json!({ "format3": { "widgets": [] } })));
+        assert_eq!(p.action(&atc), None);
+    }
+
+    #[test]
+    fn a_widget_asked_for_alone_is_known() {
+        let cat = std::sync::Arc::new(crate::widgets::read_all(None, None, None, 0));
+        let loaded = crate::widgets::loaded_of(&cat).unwrap();
+        let eject = crate::json::to_js_value(loaded.v3.widget("v_eject").unwrap());
+        let choice = eject["choices"][0]["id"].as_str().unwrap().to_owned();
+        let state = eject["choices"][0]["controls"][0]["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["send"]["action"] == "v_eject")
+            .unwrap()["name"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let press = json!({ "widget": "v_eject", "look": choice, "state": state });
+        let mut p = PressActions::default();
+        p.seen(&json!({ "type": "result", "id": 7, "result": eject }).to_string());
+        assert_eq!(p.action(&press), None, "not asked for");
+        p.asked("widget3.model", &json!(8));
+        p.seen(&json!({ "type": "result", "id": 8, "result": eject }).to_string());
+        assert_eq!(p.action(&press).as_deref(), Some("v_eject"));
+    }
 }

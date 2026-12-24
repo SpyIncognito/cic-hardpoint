@@ -41,15 +41,6 @@
     .actions { max-height: 380px; overflow: auto; display: grid; gap: 4px; }
     .action { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .action small { color: var(--dim); }
-    .seq { border-top: 1px solid var(--line); padding: 8px 0; }
-    .seq ol { margin: 4px 0 6px; padding-left: 20px; color: var(--dim); }
-    .seq .tools { display: flex; gap: 6px; flex-wrap: wrap; }
-    .editor { border: 1px dashed var(--line); border-radius: 8px; padding: 8px; margin-top: 6px; display: grid; gap: 6px; }
-    .step { display: grid; grid-template-columns: 22px 130px minmax(0, 1fr); gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
-    .step select, .step input { max-width: 100%; }
-    .step > .tgt > select { width: 100%; }
-    .step-x { grid-column: 2 / -1; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .step-x .spacer { flex: 1; }
     #notice { position: fixed; right: 16px; bottom: 16px; padding: 10px 14px; border-radius: 8px; background: #1b2029; border: 1px solid var(--line); display: none; max-width: 420px; }
     #notice.bad { border-color: var(--bad); } #notice.ok { border-color: var(--ok); }
     #running { color: var(--warn); font-weight: 700; }
@@ -70,7 +61,7 @@
     <section><h2>Flight</h2><div class="rows" id="flight"></div></section>
     <section><h2>Systems</h2><div class="tiles" id="toggles"></div><p class="t-off" style="font-size:12px;margin:8px 0 0">Click a system to turn it the other way. A system the game does not report yet gets its own toggle.</p></section>
     <section><h2>Power</h2><div class="rows" id="power"></div></section>
-    <section><h2>Shields and hull</h2><div class="rows" id="shields"></div><div class="faces" id="faces"></div><p class="t-off" style="font-size:12px;margin:8px 0 0">Faces are numbered as the game lists them; which face is which side is not documented yet.</p></section>
+    <section><h2>Shields and hull</h2><div class="rows" id="shields"></div><div class="faces" id="faces"></div><p class="t-off" style="font-size:12px;margin:8px 0 0">Four faces are front, back, left and right, in the order the game sends them; other counts are numbered.</p></section>
     <section><h2>Fuel</h2><div class="rows" id="fuel"></div></section>
     <section><h2>Caution lights</h2><div class="lamps" id="cautions"></div></section>
     <section><h2>Weapons</h2><div class="rows" id="weapons"></div></section>
@@ -84,20 +75,15 @@
       <div id="source" class="t-off" style="font-size:12px;margin-bottom:6px"></div>
       <div class="actions" id="actions"></div>
     </section>
-    <section style="grid-column: span 2">
-      <h2>Sequences</h2>
-      <div id="sequences"></div>
-      <button class="btn" id="new-seq" type="button">New sequence</button>
-    </section>
   </main>
   <div id="notice"></div>
 
-  <script>
+  <script nonce="__NONCE__">
     const TOKEN = '__TOKEN__';
     // A little over the service's 1.5 s, which it times from hold.start, so a hold never lands just short.
     const HOLD_MS = 1550;
     const $ = (id) => document.getElementById(id);
-    let ws, status = null, cat = null, nextId = 1, editing = null, savingId = null;
+    let ws, status = null, cat = null, nextId = 1;
 
     function connect() {
       ws = new WebSocket(`ws://${location.host}/portal`);
@@ -105,14 +91,8 @@
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
         if (m.type === 'status') { status = m.status; renderStatus(); }
-        else if (m.type === 'catalog') { cat = m; renderActions(); renderSequences(); renderCategories(); }
+        else if (m.type === 'catalog') { cat = m; renderActions(); renderCategories(); }
         else if (m.type === 'notice') notice(m.text, m.tone);
-        else if (m.type === 'result' && m.id === savingId) {
-          // A refused save keeps the editor open with the reasons.
-          savingId = null;
-          if (Array.isArray(m.result) && m.result.length) notice(m.result.join(' · '), 'bad');
-          else { editing = null; notice('Sequence saved', 'ok'); renderSequences(); }
-        }
         else if (m.type === 'result' && m.result && m.result.status === 'failed') notice(`Sequence failed at step ${m.result.step}: ${m.result.message || ''}`, 'bad');
       };
       ws.onclose = () => { $('link').textContent = 'service not running'; $('link').className = 'pill'; setTimeout(connect, 2000); };
@@ -177,16 +157,23 @@
     function renderCategories() {
       const sel = $('cat');
       const keep = sel.value;
-      sel.innerHTML = '<option value="">All categories</option>' + [...new Set(cat.gameActions.map((a) => a.category))].map((c) => `<option ${c === keep ? 'selected' : ''}>${esc(c)}</option>`).join('');
+      sel.innerHTML = '<option value="">All categories</option>' + [...new Set(pickable().map((a) => a.gameCategory))].sort().map((c) => `<option ${c === keep ? 'selected' : ''}>${esc(c)}</option>`).join('');
     }
 
+    // The picker lists actions.json's actions, the player's own file included (catalog.actions).
+    // As the dashboard: an action whose hold is set is held (the service's needsHold).
+    const pickable = () => (cat && Array.isArray(cat.actions) ? cat.actions : []);
+    const holds = (a) => a.needsHold === true;
     function renderActions() {
       if (!cat) return;
       const q = $('q').value.trim().toLowerCase();
       const c = $('cat').value;
-      $('source').textContent = cat.fromGame ? `${cat.gameActions.length} actions from the running game` : 'The game is not running: showing the actions the portal knows.';
-      const list = cat.gameActions.filter((a) => (!c || a.category === c) && (!q || `${a.name} ${a.category}`.toLowerCase().includes(q)));
-      $('actions').innerHTML = list.map((a) => `<div class="action"><span>${esc(a.name)} <small>${esc(a.category)}${a.toggle ? ' · ' + esc(a.toggle) : ''}</small></span>${a.confirm
+      const all = pickable();
+      const listed = all.filter((a) => a.listed).length;
+      $('source').textContent = cat.fromGame ? `${all.length} actions from actions.json; the running game lists ${listed} of them` : `${all.length} actions from actions.json. The game is not running, so none is checked against its list.`;
+      const list = all.filter((a) => (!c || a.gameCategory === c) && (!q || `${a.name} ${a.label} ${a.gameCategory}`.toLowerCase().includes(q)));
+      const notes = (a) => [a.name, a.gameCategory, a.toggle, a.player ? 'yours' : '', cat.fromGame && !a.listed ? 'not in the game\'s list' : ''].filter(Boolean).map(esc).join(' · ');
+      $('actions').innerHTML = list.map((a) => `<div class="action"><span>${esc(a.label || a.name)} <small>${notes(a)}</small></span>${holds(a)
         ? `<button class="act hold" data-hold="${esc(a.name)}" type="button" title="Hold for 1.5 s to confirm"><i></i>Hold</button>`
         : `<button class="act" data-press="${esc(a.name)}" type="button">Send</button>`}</div>`).join('');
     }
@@ -221,94 +208,6 @@
     });
     window.addEventListener('pointerup', endHold);
     window.addEventListener('pointercancel', endHold);
-
-    // ------------------------------------------------------------ sequences
-
-    const describe = (st) => {
-      const toggle = (id) => ((cat.toggles.find((t) => t.id === id) || {}).label || id);
-      if (st.kind === 'action') return `Game action: ${st.action || '(none chosen)'}`;
-      if (st.kind === 'pause') return `Pause ${st.seconds} s`;
-      if (st.kind === 'mode') return `Master mode to ${st.to}, wait up to ${st.timeoutS || 5} s`;
-      return `${toggle(st.toggle)} ${st.to.toUpperCase()}, wait up to ${st.timeoutS || 5} s`;
-    };
-    const origin = (s) => {
-      const d = cat.defaults.find((x) => x.id === s.id);
-      if (!d) return 'your own';
-      return JSON.stringify(d.steps) === JSON.stringify(s.steps) && d.name === s.name ? 'built-in, as shipped' : 'built-in, edited';
-    };
-
-    function renderSequences() {
-      if (!cat) return;
-      $('sequences').innerHTML = cat.sequences.map((s) => `<div class="seq" data-seq="${esc(s.id)}">
-        <b>${esc(s.name)}</b> <small class="t-off">(${origin(s)})</small>
-        <ol>${s.steps.map((st) => `<li>${esc(describe(st))}</li>`).join('')}</ol>
-        <div class="tools">
-          <button class="btn" data-run type="button">Run</button>
-          <button class="btn" data-edit type="button">Edit</button>
-          <button class="btn" data-dup type="button">Duplicate</button>
-          <button class="btn" data-remove type="button">Remove</button>
-          ${s.builtIn ? '<button class="btn" data-reset type="button">Reset to default</button>' : ''}
-        </div>
-        ${editing && editing.id === s.id ? '<div class="editor" id="editor"></div>' : ''}
-      </div>`).join('') + (editing && !cat.sequences.some((s) => s.id === editing.id) ? '<div class="seq"><b>New sequence</b><div class="editor" id="editor"></div></div>' : '');
-      if (editing) renderEditor();
-    }
-
-    $('sequences').addEventListener('click', (e) => {
-      const box = e.target.closest('[data-seq]');
-      if (!box) return;
-      const id = box.dataset.seq;
-      if (e.target.closest('[data-run]')) send({ type: 'run', sequence: id });
-      else if (e.target.closest('[data-edit]')) { editing = JSON.parse(JSON.stringify(cat.sequences.find((s) => s.id === id))); renderSequences(); }
-      else if (e.target.closest('[data-dup]')) send({ type: 'seq.duplicate', sequence: id });
-      else if (e.target.closest('[data-remove]')) send({ type: 'seq.remove', sequence: id });
-      else if (e.target.closest('[data-reset]')) send({ type: 'seq.reset', sequence: id });
-    });
-    $('new-seq').onclick = () => {
-      let n = 1;
-      while (cat.sequences.some((s) => s.id === `my-sequence-${n}`)) n++;
-      editing = { id: `my-sequence-${n}`, name: `My sequence ${n}`, steps: [{ kind: 'action', action: '' }] };
-      renderSequences();
-    };
-
-    function renderEditor() {
-      const ed = $('editor');
-      if (!ed) return;
-      const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
-      ed.innerHTML = `<label>Name <input id="ed-name" value="${esc(editing.name)}" maxlength="40" /></label>` +
-        editing.steps.map((st, i) => {
-          const kind = `<select data-i="${i}" data-f="kind">${opt('action', 'Game action', st.kind === 'action')}${opt('set', 'Turn on/off', st.kind === 'set')}${opt('mode', 'Master mode', st.kind === 'mode')}${opt('pause', 'Pause', st.kind === 'pause')}</select>`;
-          let a = '', b = '';
-          if (st.kind === 'action') a = `<select data-i="${i}" data-f="action">${opt('', '— choose —', !st.action)}${cat.gameActions.filter((x) => !x.confirm).map((x) => opt(x.name, `${x.name} (${x.category})`, x.name === st.action)).join('')}</select>`;
-          if (st.kind === 'set') { a = `<select data-i="${i}" data-f="toggle">${cat.toggles.map((t) => opt(t.id, t.label, t.id === st.toggle)).join('')}</select>`; b = `<select data-i="${i}" data-f="to">${opt('on', 'ON', st.to === 'on')}${opt('off', 'OFF', st.to === 'off')}</select>`; }
-          if (st.kind === 'mode') { a = `<select data-i="${i}" data-f="to">${opt('NAV', 'NAV', st.to === 'NAV')}${opt('SCM', 'SCM', st.to === 'SCM')}</select>`; b = `wait up to <input type="number" min="0.5" max="60" step="0.5" data-i="${i}" data-f="timeoutS" value="${st.timeoutS || 5}" style="width:64px" /> s`; }
-          if (st.kind === 'pause') a = `<input type="number" min="0.5" max="60" step="0.5" data-i="${i}" data-f="seconds" value="${st.seconds}" style="width:64px" /> s`;
-          if (st.kind === 'set') b = `${b} wait up to <input type="number" min="0.5" max="60" step="0.5" data-i="${i}" data-f="timeoutS" value="${st.timeoutS || 5}" style="width:64px" /> s`;
-          return `<div class="step"><span>${i + 1}</span>${kind}<span class="tgt">${a}</span><span class="step-x">${b}<span class="spacer"></span>
-            <button class="btn" data-mv="${i}:-1" type="button" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn" data-mv="${i}:1" type="button" ${i === editing.steps.length - 1 ? 'disabled' : ''}>↓</button><button class="btn" data-cp="${i}" type="button" title="Duplicate step">Copy</button><button class="btn" data-rm="${i}" type="button">✕</button></span></div>`;
-        }).join('') +
-        `<div class="tools"><select id="ed-kind">${opt('action', 'Game action')}${opt('set', 'Turn on/off')}${opt('mode', 'Master mode')}${opt('pause', 'Pause')}</select><button class="btn" id="ed-add" type="button">Add step</button><span class="spacer"></span><button class="btn" id="ed-save" type="button">Save</button><button class="btn" id="ed-cancel" type="button">Cancel</button></div>`;
-    }
-
-    const newStep = (k) => (k === 'pause' ? { kind: 'pause', seconds: 2 } : k === 'mode' ? { kind: 'mode', to: 'SCM' } : k === 'set' ? { kind: 'set', toggle: cat.toggles[0].id, to: 'on' } : { kind: 'action', action: '' });
-    $('sequences').addEventListener('change', (e) => {
-      const el = e.target;
-      if (el.id === 'ed-name') { editing.name = el.value; return; }
-      if (el.dataset.i === undefined) return;
-      const i = Number(el.dataset.i), f = el.dataset.f;
-      if (f === 'kind') editing.steps[i] = newStep(el.value);
-      else editing.steps[i][f] = f === 'seconds' || f === 'timeoutS' ? Number(el.value) : el.value;
-      renderEditor();
-    });
-    $('sequences').addEventListener('click', (e) => {
-      const t = e.target;
-      if (t.id === 'ed-add') { editing.steps.push(newStep($('ed-kind').value)); renderEditor(); }
-      else if (t.id === 'ed-cancel') { editing = null; renderSequences(); }
-      else if (t.id === 'ed-save') { editing.name = $('ed-name').value; savingId = send({ type: 'seq.save', sequence: editing }); }
-      else if (t.dataset.mv) { const [i, d] = t.dataset.mv.split(':').map(Number); editing.steps.splice(i + d, 0, editing.steps.splice(i, 1)[0]); renderEditor(); }
-      else if (t.dataset.cp) { const i = Number(t.dataset.cp); editing.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(editing.steps[i]))); renderEditor(); }
-      else if (t.dataset.rm) { editing.steps.splice(Number(t.dataset.rm), 1); renderEditor(); }
-    });
 
     connect();
   </script>

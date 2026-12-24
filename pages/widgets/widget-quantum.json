@@ -1,0 +1,24 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.quantum",
+    "name": "Quantum travel",
+    "group": "Panels",
+    "tip": "The quantum destination, the distance and time to arrive, and quantum fuel.",
+    "type": "panel:quantum",
+    "data": {
+      "destination": "quantum.destination",
+      "state": "quantum.state",
+      "distance": "quantum.distance",
+      "eta": "quantum.eta",
+      "fuel": "ship.quantum_fuel"
+    },
+    "default": "card",
+    "looks": {
+      "card": {
+        "use": "quantum-card"
+      },
+      "*": {}
+    }
+  }
+}

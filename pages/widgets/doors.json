@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "doors",
+  "version": "1.0.0",
+  "name": "Doors",
+  "tip": "The ship's doors: OPEN or SHUT, and LOCKED or UNLOCKED, the current one of each pair lit.",
+  "keyWords": "same",
+  "size": { "w": 4, "h": 3 },
+  "binds": {
+    "doors": { "value": "ship.doors", "as": "text" },
+    "lockPos": { "mode": "door_locks", "as": "position" },
+    "lockMoving": { "mode": "door_locks", "as": "movingTo" }
+  },
+  "tables": {
+    "words": { "0": "OPEN", "1": "SHUT", "2": "LOCKED", "3": "UNLOCKED" }
+  },
+  "state": "known(openWord) or known(lockWord) ? '' : 'nd'",
+  "let": {
+    "openWord": "known(doors) and (doors == 'OPEN' or doors == 'SHUT') ? doors : missing",
+    "lockWord": "known(lockMoving) ? missing : known(lockPos) ? (lockPos == 'on' ? 'LOCKED' : 'UNLOCKED') : missing",
+    "gap": 6,
+    "top": "pad + fsLabel + 6",
+    "rh": "floor((H - top - pad - gap - (state == 'nd' ? fsLabel + 6 : 0)) / 2)",
+    "cw": "floor((W - 2 * pad - gap) / 2)"
+  },
+  "layers": [
+    { "type": "text", "role": "'title'", "x": "pad", "y": "pad + fsLabel", "size": "fsLabel",
+      "text": "titlePre + (label != '' ? label : 'Doors')", "fit": { "width": "W - 2 * pad" } },
+    {
+      "type": "group", "repeat": { "as": "i", "from": 0, "to": 3, "step": 1 },
+      "let": { "word": "pick(words, i, '')", "cur": "i < 2 ? openWord : lockWord" },
+      "layers": [
+        { "type": "key", "x": "pad + mod(i, 2) * (cw + gap)", "y": "top + floor(i / 2) * (rh + gap)", "w": "cw", "h": "rh",
+          "words": ["word"], "meaning": "known(cur) ? (cur == word ? 'sel' : 'off') : missing" }
+      ]
+    }
+  ]
+}

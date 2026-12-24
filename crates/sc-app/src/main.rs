@@ -114,15 +114,23 @@ mod headless {
         let env = Env::current();
         paths::log_migration(&env, &paths::migrate_default_settings(&env));
         let settings = paths::config_dir(&env);
-        let guard = match instance::launch(&settings) {
+        let ours = sc_service::build_info::Build::current().label();
+        let guard = match instance::launch(&settings, &ours) {
             Ok(Launch::First(guard)) => guard,
             Ok(Launch::Second) => return ExitCode::SUCCESS,
+            Ok(Launch::Other(other)) => {
+                // No window to ask in: say which build is running and leave it be.
+                let running = other.build.as_deref().unwrap_or("(an older build)");
+                eprintln!("Hardpoint {running} is already running; quit it to start {ours}");
+                let _ = other.show();
+                return ExitCode::FAILURE;
+            }
             Err(e) => {
                 eprintln!("{e}");
                 return ExitCode::FAILURE;
             }
         };
-        guard.serve(|| tracing::info!("another launch asked for the dashboard"));
+        guard.serve(|ask| tracing::info!("another launch asked: {ask:?}"));
         let options = match crate::service_options(&args) {
             Ok(options) => options,
             Err(e) => {

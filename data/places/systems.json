@@ -1,0 +1,1247 @@
+{
+  "format": 1,
+  "source": {
+    "name": "Reference star maps, Star Citizen Live V5.0.0 (Stanton, Pyro, Nyx), received 19 Dec 2026",
+    "received": "2026-12-19",
+    "note": "Places, types, parents and ring order only. The reference images are internal and not redistributed; this file and our map are our own."
+  },
+  "places": [
+    {
+      "id": "stanton.stanton",
+      "name": "Stanton",
+      "type": "star",
+      "system": "stanton",
+      "parent": null,
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.hurston",
+      "name": "Hurston",
+      "type": "planet",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": 1,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 0.8,
+        "radius": 0.36,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.lorville",
+      "name": "Lorville",
+      "type": "landing_zone",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.everus-harbor",
+      "name": "Everus Harbor",
+      "type": "station",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.arial",
+      "name": "Arial",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.aberdeen",
+      "name": "Aberdeen",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.magda",
+      "name": "Magda",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.ita",
+      "name": "Ita",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.crusader",
+      "name": "Crusader",
+      "type": "planet",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": 2,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 171.7,
+        "radius": 0.622,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.orison",
+      "name": "Orison",
+      "type": "landing_zone",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.seraphim-station",
+      "name": "Seraphim Station",
+      "type": "station",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.cellin",
+      "name": "Cellin",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.daymar",
+      "name": "Daymar",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.yela",
+      "name": "Yela",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.arccorp",
+      "name": "ArcCorp",
+      "type": "planet",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": 3,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 50.1,
+        "radius": 0.812,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.area18",
+      "name": "Area18",
+      "type": "landing_zone",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.baijini-point",
+      "name": "Baijini Point",
+      "type": "station",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.lyria",
+      "name": "Lyria",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.wala",
+      "name": "Wala",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.microtech",
+      "name": "microTech",
+      "type": "planet",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": 4,
+      "telemetry_id": "Stanton4",
+      "pos": {
+        "bearing_deg": 301.3,
+        "radius": 0.996,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.new-babbage",
+      "name": "New Babbage",
+      "type": "landing_zone",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": "Stanton4_NewBabbage"
+    },
+    {
+      "id": "stanton.port-tressler",
+      "name": "Port Tressler",
+      "type": "station",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": "RR_MIC_LEO"
+    },
+    {
+      "id": "stanton.calliope",
+      "name": "Calliope",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.clio",
+      "name": "Clio",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.euterpe",
+      "name": "Euterpe",
+      "type": "moon",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.grim-hex",
+      "name": "Grim HEX",
+      "type": "outlaw_station",
+      "system": "stanton",
+      "parent": "stanton.yela",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "stanton.hur-l1",
+      "name": "HUR L1",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.hurston",
+        "side": "inner",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.hur-l2",
+      "name": "HUR L2",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.hurston",
+        "side": "outer",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.hur-l3",
+      "name": "HUR L3",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 179.6,
+        "radius": 0.361,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.hur-l4",
+      "name": "HUR L4",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 300.1,
+        "radius": 0.359,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.hur-l5",
+      "name": "HUR L5",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.hurston",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 60.1,
+        "radius": 0.361,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.cru-l1",
+      "name": "CRU L1",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.crusader",
+        "side": "inner",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.cru-l2",
+      "name": "CRU L2",
+      "type": "lagrange_point",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.crusader",
+        "side": "outer",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.cru-l3",
+      "name": "CRU L3",
+      "type": "lagrange_point",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 352.4,
+        "radius": 0.64,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.cru-l4",
+      "name": "CRU L4",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 112.0,
+        "radius": 0.623,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.cru-l5",
+      "name": "CRU L5",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.crusader",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 231.7,
+        "radius": 0.618,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.arc-l1",
+      "name": "ARC L1",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.arccorp",
+        "side": "inner",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.arc-l2",
+      "name": "ARC L2",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.arccorp",
+        "side": "outer",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.arc-l3",
+      "name": "ARC L3",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 209.8,
+        "radius": 0.811,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.arc-l4",
+      "name": "ARC L4",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 350.2,
+        "radius": 0.81,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.arc-l5",
+      "name": "ARC L5",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.arccorp",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 110.0,
+        "radius": 0.812,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.mic-l1",
+      "name": "MIC L1",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.microtech",
+        "side": "inner",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.mic-l2",
+      "name": "MIC L2",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "stanton.microtech",
+        "side": "outer",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.mic-l3",
+      "name": "MIC L3",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 121.1,
+        "radius": 1.002,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.mic-l4",
+      "name": "MIC L4",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 241.0,
+        "radius": 0.996,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.mic-l5",
+      "name": "MIC L5",
+      "type": "lagrange_station",
+      "system": "stanton",
+      "parent": "stanton.microtech",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 1.3,
+        "radius": 1.0,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.nyx-gateway",
+      "name": "Nyx Gateway",
+      "type": "gateway",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": null,
+      "telemetry_id": "RR_JP_StantonMagnus",
+      "gateway_to": "nyx",
+      "pos": {
+        "bearing_deg": 200.4,
+        "radius": 1.09,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.pyro-gateway",
+      "name": "Pyro Gateway",
+      "type": "gateway",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": null,
+      "telemetry_id": null,
+      "gateway_to": "pyro",
+      "pos": {
+        "bearing_deg": 83.3,
+        "radius": 0.796,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "stanton.terra-gateway",
+      "name": "Terra Gateway",
+      "type": "gateway",
+      "system": "stanton",
+      "parent": "stanton.stanton",
+      "ring": null,
+      "telemetry_id": null,
+      "gateway_to": "terra",
+      "pos": {
+        "bearing_deg": 6.0,
+        "radius": 1.034,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.pyro",
+      "name": "Pyro",
+      "type": "star",
+      "system": "pyro",
+      "parent": null,
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.pyro-i",
+      "name": "Pyro I",
+      "type": "planet",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": 1,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 163.7,
+        "radius": 0.323,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.monox",
+      "name": "Monox",
+      "type": "planet",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": 2,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 55.2,
+        "radius": 0.465,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.bloom",
+      "name": "Bloom",
+      "type": "planet",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": 3,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 205.2,
+        "radius": 0.615,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.pyro-v",
+      "name": "Pyro V",
+      "type": "planet",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": 4,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 95.3,
+        "radius": 0.798,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.terminus",
+      "name": "Terminus",
+      "type": "planet",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": 5,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 225.2,
+        "radius": 1.001,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.orbituary",
+      "name": "Orbituary",
+      "type": "station",
+      "system": "pyro",
+      "parent": "pyro.bloom",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.ruin-station",
+      "name": "Ruin Station",
+      "type": "station",
+      "system": "pyro",
+      "parent": "pyro.terminus",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.ignis",
+      "name": "Ignis",
+      "type": "moon",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.vatra",
+      "name": "Vatra",
+      "type": "moon",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.adir",
+      "name": "Adir",
+      "type": "moon",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.fairo",
+      "name": "Fairo",
+      "type": "moon",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.fuego",
+      "name": "Fuego",
+      "type": "moon",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.vuur",
+      "name": "Vuur",
+      "type": "moon",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "pyro.pyro-iv",
+      "name": "Pyro IV",
+      "type": "planet",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "pyro.pyro-v",
+        "side": "outer",
+        "offset_deg": -8,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.checkmate",
+      "name": "Checkmate",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.monox",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR2 L4",
+      "pos": {
+        "bearing_deg": 4.9,
+        "radius": 0.468,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.starlight",
+      "name": "Starlight",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.bloom",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR3 L1",
+      "pos": {
+        "near": "pyro.bloom",
+        "side": "inner",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.patch-city",
+      "name": "Patch City",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.bloom",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR3 L3",
+      "pos": {
+        "bearing_deg": 35.1,
+        "radius": 0.613,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.gaslight",
+      "name": "Gaslight",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR5 L2",
+      "pos": {
+        "near": "pyro.pyro-v",
+        "side": "outer",
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.rod-s-fuel",
+      "name": "Rod's Fuel",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR5 L4",
+      "pos": {
+        "bearing_deg": 15.1,
+        "radius": 0.799,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.rat-s-nest",
+      "name": "Rat's Nest",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.pyro-v",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR5 L5",
+      "pos": {
+        "bearing_deg": 170.2,
+        "radius": 0.802,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.endgame",
+      "name": "Endgame",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.terminus",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR6 L3",
+      "pos": {
+        "bearing_deg": 40.1,
+        "radius": 0.997,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.dudley-daughters",
+      "name": "Dudley & Daughters",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.terminus",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR6 L4",
+      "pos": {
+        "bearing_deg": 155.4,
+        "radius": 0.999,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.megumi",
+      "name": "Megumi",
+      "type": "lagrange_station",
+      "system": "pyro",
+      "parent": "pyro.terminus",
+      "ring": null,
+      "telemetry_id": null,
+      "code": "PYR6 L5",
+      "pos": {
+        "bearing_deg": 295.2,
+        "radius": 0.997,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.stanton-gateway",
+      "name": "Stanton Gateway",
+      "type": "gateway",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": null,
+      "telemetry_id": null,
+      "gateway_to": "stanton",
+      "pos": {
+        "bearing_deg": 310.2,
+        "radius": 0.877,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "pyro.nyx-gateway",
+      "name": "Nyx Gateway",
+      "type": "gateway",
+      "system": "pyro",
+      "parent": "pyro.pyro",
+      "ring": null,
+      "telemetry_id": null,
+      "gateway_to": "nyx",
+      "pos": {
+        "bearing_deg": 134.4,
+        "radius": 0.862,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.nyx",
+      "name": "Nyx",
+      "type": "star",
+      "system": "nyx",
+      "parent": null,
+      "ring": null,
+      "telemetry_id": null
+    },
+    {
+      "id": "nyx.nyx-i",
+      "name": "Nyx I",
+      "type": "planet",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": 1,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 30.8,
+        "radius": 0.29,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.nyx-ii",
+      "name": "Nyx II",
+      "type": "planet",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": 2,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 249.9,
+        "radius": 0.489,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.nyx-iii",
+      "name": "Nyx III",
+      "type": "planet",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": 3,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 140.0,
+        "radius": 0.8,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.pss-delta",
+      "name": "PSS Delta",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx-i",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "near": "nyx.nyx-i",
+        "side": "beside",
+        "source": "reference map, 19 Dec 2026"
+      },
+      "full_name": "People's Service Station Delta",
+      "full_name_note": "Wiki name; The project owner calls PSS 'peoples space station'."
+    },
+    {
+      "id": "nyx.levski",
+      "name": "Levski",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": "Nyx_Levski",
+      "pos": {
+        "bearing_deg": 130.2,
+        "radius": 0.617,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.tp-glaciem-alpha",
+      "name": "TP Glaciem Alpha",
+      "type": "transit_point",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 204.8,
+        "radius": 0.619,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.tp-glaciem-bravo",
+      "name": "TP Glaciem Bravo",
+      "type": "transit_point",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 50.0,
+        "radius": 0.618,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.tp-glaciem-charlie",
+      "name": "TP Glaciem Charlie",
+      "type": "transit_point",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 310.1,
+        "radius": 0.616,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.qv-brk-127",
+      "name": "QV BRK-127",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 10.0,
+        "radius": 0.998,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.qv-brk-204",
+      "name": "QV BRK-204",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 199.9,
+        "radius": 0.999,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.qv-brk-320",
+      "name": "QV BRK-320",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 234.8,
+        "radius": 0.996,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.qv-brk-425",
+      "name": "QV BRK-425",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 55.0,
+        "radius": 0.997,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.qv-brk-546",
+      "name": "QV BRK-546",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 290.0,
+        "radius": 0.998,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.pss-alpha",
+      "name": "PSS Alpha",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": "AsteroidClusterBase_Nyx_Social_Keeger_001",
+      "pos": {
+        "bearing_deg": 162.5,
+        "radius": 1.0,
+        "source": "reference map, 19 Dec 2026"
+      },
+      "full_name": "People's Service Station Alpha",
+      "full_name_note": "Wiki name; The project owner calls PSS 'peoples space station'."
+    },
+    {
+      "id": "nyx.pss-lambda",
+      "name": "PSS Lambda",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 334.6,
+        "radius": 0.998,
+        "source": "reference map, 19 Dec 2026"
+      },
+      "full_name": "People's Service Station Lambda",
+      "full_name_note": "Wiki name; The project owner calls PSS 'peoples space station'."
+    },
+    {
+      "id": "nyx.pss-theta",
+      "name": "PSS Theta",
+      "type": "station",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "pos": {
+        "bearing_deg": 32.6,
+        "radius": 0.997,
+        "source": "reference map, 19 Dec 2026"
+      },
+      "full_name": "People's Service Station Theta",
+      "full_name_note": "Wiki name; The project owner calls PSS 'peoples space station'."
+    },
+    {
+      "id": "nyx.pyro-gateway",
+      "name": "Pyro Gateway",
+      "type": "gateway",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": null,
+      "gateway_to": "pyro",
+      "pos": {
+        "bearing_deg": 239.9,
+        "radius": 0.688,
+        "source": "reference map, 19 Dec 2026"
+      }
+    },
+    {
+      "id": "nyx.stanton-gateway",
+      "name": "Stanton Gateway",
+      "type": "gateway",
+      "system": "nyx",
+      "parent": "nyx.nyx",
+      "ring": null,
+      "telemetry_id": "RR_JP_NyxCastra",
+      "gateway_to": "stanton",
+      "pos": {
+        "bearing_deg": 120.1,
+        "radius": 0.711,
+        "source": "reference map, 19 Dec 2026"
+      }
+    }
+  ],
+  "gateway_links": [
+    [
+      "stanton",
+      "pyro"
+    ],
+    [
+      "stanton",
+      "nyx"
+    ],
+    [
+      "pyro",
+      "nyx"
+    ],
+    [
+      "stanton",
+      "terra"
+    ]
+  ],
+  "flags": [
+    {
+      "place": "pyro.pyro-iv",
+      "sources_disagree": true,
+      "note": "Typed planet, as the project owner stated (19 Dec) and as CIG's public star map types it. starcitizen.tools 'Pyro IV' says it is 'actually the outermost natural satellite of the gas giant Pyro V' (classified a protoplanet in the Starmap). Kept as a planet, drawn beside Pyro V as on the reference map."
+    }
+  ],
+  "position_note": "pos.bearing_deg (0 = right of the star, increasing clockwise as drawn) and pos.radius (fraction of the outermost ring) are read off the reference star maps, with their oval perspective undone (height scale 0.575). Their source is the reference map, by the owner's choice, not verified against the 5.0 game; CIG's public star map agrees on the planets' order but places the Stanton gateways differently. They are approximate: they keep each place's direction and ring as players know them, not a true scale. Places drawn right next to a planet (L1, L2, Pyro IV, PSS Delta) are stored relative to it instead (pos.near and pos.side: inner = toward the star, outer = away from it, beside = alongside), because reading such small offsets off the oval maps is not reliable.",
+  "resolved": [
+    {
+      "place": "pyro.starlight",
+      "note": "Parent Bloom: starcitizen.tools 'Starlight Service Station' (parent = Bloom), matching its code PYR3 L1."
+    },
+    {
+      "place": "stanton.cru-l2",
+      "note": "Lagrange point with an asteroid cluster and no station: starcitizen.tools 'CRU L2'."
+    },
+    {
+      "place": "stanton.cru-l3",
+      "note": "Lagrange point with an asteroid cluster and no station: starcitizen.tools 'CRU L3'."
+    },
+    {
+      "place": "nyx.pss-delta",
+      "note": "Station (the project owner, 19 Dec: 'PSS stands for peoples space station, a faction'). The wiki names the chain People's Service Station (starcitizen.tools pages for Alpha, Lambda and Theta; no page for Delta yet). Parent Nyx I, as drawn on the reference map; no other source found."
+    },
+    {
+      "place": "stanton.terra-gateway",
+      "note": "Gateway station by the Stanton to Terra jump point: starcitizen.tools 'Terra Gateway (Stanton)'. Terra has no map in this set."
+    },
+    {
+      "place": "pyro",
+      "note": "Planet II is Monox and III Bloom; the Lagrange codes (PYR2, PYR3, PYR5, PYR6) use the numbers, so parents follow the ring order."
+    },
+    {
+      "place": "nyx.levski",
+      "note": "Settled by telemetry at Levski (LIVE 5.0.0, 19 Dec 2026): location hierarchy Nyx System > Nyx > Levski, id Nyx_Levski, no Delamar level. Levski is a child of Nyx; the game strings' 'Levski on Delamar' maps to it. Earlier: Typed station, as the project owner stated (19 Dec) and as the reference map draws it. starcitizen.tools 'Levski' calls it a landing zone on Delamar (parent Delamar), and CIG's public star map lists Delamar as a Nyx planet. Kept as a station."
+    }
+  ]
+}

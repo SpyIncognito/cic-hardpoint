@@ -1,0 +1,22 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.atmosphere",
+    "name": "Atmosphere",
+    "group": "Panels",
+    "tip": "Whether the air is breathable, with the pressure and the outside temperature that make it thin.",
+    "type": "panel:atmosphere",
+    "data": {
+      "breathable": "actor.breathable",
+      "pressure": "actor.pressure",
+      "outside_temperature": "actor.external_temperature"
+    },
+    "default": "air-key",
+    "looks": {
+      "air-key": {
+        "use": "atmosphere-air-key"
+      },
+      "*": {}
+    }
+  }
+}

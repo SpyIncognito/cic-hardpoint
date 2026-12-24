@@ -1,0 +1,372 @@
+{
+ "source": "Star Citizen 5.0.0 LIVE build 13468618, English game strings: for each action in crates/sc-core/src/engine/game_actions.tsv, the string keyed ui_<action name>, where the game has one (13 of those keys carry the file's ,P suffix); names only",
+ "source_file": "global.ini (English, unmodified, LIVE 5.0.0-live.13468618): data/Localization/english/global.ini at github.com/Dymerz/StarCitizen-Localization commit 76dee20, fetched 2026-12-19; every name here is that file's value for its key",
+ "generated": "2026-12-20",
+ "names": [
+  {
+   "action": "pc_pit_inventory",
+   "name": "Toggle Inventory (short press)",
+   "key": "ui_pc_pit_inventory"
+  },
+  {
+   "action": "hmd_recenter",
+   "name": "[Experimental] VR - Recenter Device",
+   "key": "ui_hmd_recenter"
+  },
+  {
+   "action": "hmd_theater_mode_toggle",
+   "name": "[Experimental] VR - Toggle Theater Mode",
+   "key": "ui_hmd_theater_mode_toggle"
+  },
+  {
+   "action": "hmd_toggle",
+   "name": "[Experimental] VR - Toggle On / Off",
+   "key": "ui_hmd_toggle"
+  },
+  {
+   "action": "v_light_amplification_off",
+   "name": "Light Amplification Off",
+   "key": "ui_v_light_amplification_off"
+  },
+  {
+   "action": "v_light_amplification_on",
+   "name": "Light Amplification On",
+   "key": "ui_v_light_amplification_on"
+  },
+  {
+   "action": "v_light_amplification_toggle",
+   "name": "Light Amplification Toggle",
+   "key": "ui_v_light_amplification_toggle"
+  },
+  {
+   "action": "v_set_flight_mode",
+   "name": "Set Flight Operator Mode",
+   "key": "ui_v_set_flight_mode"
+  },
+  {
+   "action": "v_set_guns_mode",
+   "name": "Set Guns Operator Mode",
+   "key": "ui_v_set_guns_mode"
+  },
+  {
+   "action": "v_set_mining_mode",
+   "name": "Set Mining Operator Mode",
+   "key": "ui_v_set_mining_mode"
+  },
+  {
+   "action": "v_set_quantum_mode",
+   "name": "Set Quantum Operator Mode",
+   "key": "ui_v_set_quantum_mode"
+  },
+  {
+   "action": "v_set_refuel_mode",
+   "name": "Set Refuel Operator Mode",
+   "key": "ui_v_set_refuel_mode"
+  },
+  {
+   "action": "v_set_salvage_mode",
+   "name": "Set Salvage Operator Mode",
+   "key": "ui_v_set_salvage_mode"
+  },
+  {
+   "action": "v_set_scan_mode",
+   "name": "Set Scanning Operator Mode",
+   "key": "ui_v_set_scan_mode"
+  },
+  {
+   "action": "v_flight_advanced_hud_off",
+   "name": "Advanced HUD - Disable",
+   "key": "ui_v_flight_advanced_hud_off"
+  },
+  {
+   "action": "v_flight_advanced_hud_on",
+   "name": "Advanced HUD - Enable",
+   "key": "ui_v_flight_advanced_hud_on"
+  },
+  {
+   "action": "v_flight_advanced_hud_toggle",
+   "name": "Advanced HUD - Toggle",
+   "key": "ui_v_flight_advanced_hud_toggle"
+  },
+  {
+   "action": "v_ifcs_gsafe_on",
+   "name": "G-Force safety on",
+   "key": "ui_v_ifcs_gsafe_on"
+  },
+  {
+   "action": "v_ifcs_gsafe_off",
+   "name": "G-Force safety off",
+   "key": "ui_v_ifcs_gsafe_off"
+  },
+  {
+   "action": "v_ifcs_command_off",
+   "name": "IFCS Command Behaviour Off",
+   "key": "ui_v_ifcs_command_off"
+  },
+  {
+   "action": "v_ifcs_command_on",
+   "name": "IFCS Command Behaviour On",
+   "key": "ui_v_ifcs_command_on"
+  },
+  {
+   "action": "v_ifcs_command_toggle",
+   "name": "IFCS Command Behaviour Toggle",
+   "key": "ui_v_ifcs_command_toggle"
+  },
+  {
+   "action": "v_ifcs_core_off",
+   "name": "IFCS - Core - Disable",
+   "key": "ui_v_ifcs_core_off"
+  },
+  {
+   "action": "v_ifcs_core_on",
+   "name": "IFCS - Core - Enable",
+   "key": "ui_v_ifcs_core_on"
+  },
+  {
+   "action": "v_ifcs_core_toggle",
+   "name": "IFCS - Core - Toggle On / Off",
+   "key": "ui_v_ifcs_core_toggle"
+  },
+  {
+   "action": "v_ifcs_gravity_compensation_off",
+   "name": "IFCS - Gravity Compensation - Disable",
+   "key": "ui_v_ifcs_gravity_compensation_off"
+  },
+  {
+   "action": "v_ifcs_gravity_compensation_on",
+   "name": "IFCS - Gravity Compensation - Enable",
+   "key": "ui_v_ifcs_gravity_compensation_on"
+  },
+  {
+   "action": "v_ifcs_proximity_assist_off",
+   "name": "IFCS - Proximity Assist - Disable",
+   "key": "ui_v_ifcs_proximity_assist_off"
+  },
+  {
+   "action": "v_ifcs_proximity_assist_on",
+   "name": "IFCS - Proximity Assist - Enable",
+   "key": "ui_v_ifcs_proximity_assist_on"
+  },
+  {
+   "action": "v_ifcs_proximity_assist_toggle",
+   "name": "IFCS - Proximity Assist - Toggle",
+   "key": "ui_v_ifcs_proximity_assist_toggle"
+  },
+  {
+   "action": "v_ifcs_reset_gmeter_max",
+   "name": "Reset Flight Accelerometer",
+   "key": "ui_v_ifcs_reset_gmeter_max"
+  },
+  {
+   "action": "v_ifcs_speed_limiter_off",
+   "name": "Speed Limiter - Disable",
+   "key": "ui_v_ifcs_speed_limiter_off"
+  },
+  {
+   "action": "v_ifcs_speed_limiter_on",
+   "name": "Speed Limiter - Enable",
+   "key": "ui_v_ifcs_speed_limiter_on"
+  },
+  {
+   "action": "v_ifcs_speed_limiter_toggle",
+   "name": "Speed Limiter - Enable / Disable",
+   "key": "ui_v_ifcs_speed_limiter_toggle"
+  },
+  {
+   "action": "v_ifcs_speed_limiter_down",
+   "name": "Speed Limiter - Decrease (hold)",
+   "key": "ui_v_ifcs_speed_limiter_down"
+  },
+  {
+   "action": "v_ifcs_speed_limiter_up",
+   "name": "Speed Limiter - Increase (hold)",
+   "key": "ui_v_ifcs_speed_limiter_up"
+  },
+  {
+   "action": "v_ifcs_stability_off",
+   "name": "IFCS - Stability - Disable",
+   "key": "ui_v_ifcs_stability_off"
+  },
+  {
+   "action": "v_ifcs_stability_on",
+   "name": "IFCS - Stability - Enable",
+   "key": "ui_v_ifcs_stability_on"
+  },
+  {
+   "action": "v_ifcs_stability_toggle",
+   "name": "IFCS - Stability - Toggle",
+   "key": "ui_v_ifcs_stability_toggle"
+  },
+  {
+   "action": "v_ifcs_vector_decoupling_off",
+   "name": "Disable decoupled mode",
+   "key": "ui_v_ifcs_vector_decoupling_off"
+  },
+  {
+   "action": "v_ifcs_vector_decoupling_on",
+   "name": "Enable decoupled mode",
+   "key": "ui_v_ifcs_vector_decoupling_on"
+  },
+  {
+   "action": "v_ifcs_vector_decoupling_toggle",
+   "name": "Enable / Disable decoupled mode",
+   "key": "ui_v_ifcs_vector_decoupling_toggle"
+  },
+  {
+   "action": "v_ifcs_wind_compensation_off",
+   "name": "IFCS - Wind Compensation - Disable",
+   "key": "ui_v_ifcs_wind_compensation_off"
+  },
+  {
+   "action": "v_ifcs_wind_compensation_on",
+   "name": "IFCS - Wind Compensation - Enable",
+   "key": "ui_v_ifcs_wind_compensation_on"
+  },
+  {
+   "action": "v_ifcs_wind_compensation_toggle",
+   "name": "IFCS - Wind Compensation - Toggle",
+   "key": "ui_v_ifcs_wind_compensation_toggle"
+  },
+  {
+   "action": "v_ifcs_throttle_swap_mode",
+   "name": "Throttle - Cruise Mode - Toggle",
+   "key": "ui_v_ifcs_throttle_swap_mode"
+  },
+  {
+   "action": "v_ifcs_throttle_set_sticky",
+   "name": "Throttle - Cruise Mode - Enable",
+   "key": "ui_v_ifcs_throttle_set_sticky"
+  },
+  {
+   "action": "v_ifcs_throttle_set_normal",
+   "name": "Throttle - Cruise Mode - Disable",
+   "key": "ui_v_ifcs_throttle_set_normal"
+  },
+  {
+   "action": "v_master_mode_cycle",
+   "name": "Cycle Master Mode (Short Press)",
+   "key": "ui_v_master_mode_cycle"
+  },
+  {
+   "action": "v_master_mode_set_nav",
+   "name": "Set Master Mode to Nav",
+   "key": "ui_v_master_mode_set_nav"
+  },
+  {
+   "action": "v_master_mode_set_scm",
+   "name": "Set Master Mode to SCM",
+   "key": "ui_v_master_mode_set_scm"
+  },
+  {
+   "action": "v_toggle_qdrive_engagement",
+   "name": "Engage Quantum Drive (Hold)",
+   "key": "ui_v_toggle_qdrive_engagement"
+  },
+  {
+   "action": "v_weapon_gimbals_state_set_locked",
+   "name": "Gimbal State - Set Locked",
+   "key": "ui_v_weapon_gimbals_state_set_locked"
+  },
+  {
+   "action": "v_weapon_gimbals_state_set_unlocked",
+   "name": "Gimbal State - Set Unlocked",
+   "key": "ui_v_weapon_gimbals_state_set_unlocked"
+  },
+  {
+   "action": "v_weapon_gimbals_state_toggle",
+   "name": "Gimbal State - Toggle Locked / Unlocked",
+   "key": "ui_v_weapon_gimbals_state_toggle"
+  },
+  {
+   "action": "v_weapon_pip_combination_type_set_combined_weapon_group",
+   "name": "PIP Combination Type: Set One PIP Per Weapon Type",
+   "key": "ui_v_weapon_pip_combination_type_set_combined_weapon_group"
+  },
+  {
+   "action": "v_weapon_pip_combination_type_set_single",
+   "name": "PIP Combination Type: Set One PIP Per Weapon",
+   "key": "ui_v_weapon_pip_combination_type_set_single"
+  },
+  {
+   "action": "v_weapon_pip_combination_type_toggle",
+   "name": "PIP Combination Type: Toggle",
+   "key": "ui_v_weapon_pip_combination_type_toggle"
+  },
+  {
+   "action": "v_weapon_pip_fade_off",
+   "name": "PIP Fading Off",
+   "key": "ui_v_weapon_pip_fade_off"
+  },
+  {
+   "action": "v_weapon_pip_fade_on",
+   "name": "PIP Fading On",
+   "key": "ui_v_weapon_pip_fade_on"
+  },
+  {
+   "action": "v_weapon_pip_fade_toggle",
+   "name": "PIP Fading Toggle",
+   "key": "ui_v_weapon_pip_fade_toggle"
+  },
+  {
+   "action": "v_weapon_pip_prec_line_off",
+   "name": "PIP Precision Lines Off",
+   "key": "ui_v_weapon_pip_prec_line_off"
+  },
+  {
+   "action": "v_weapon_pip_prec_line_on",
+   "name": "PIP Precision Lines On",
+   "key": "ui_v_weapon_pip_prec_line_on"
+  },
+  {
+   "action": "v_weapon_pip_prec_line_toggle",
+   "name": "PIP Precision Lines Toggle",
+   "key": "ui_v_weapon_pip_prec_line_toggle"
+  },
+  {
+   "action": "v_weapon_pip_set_lag",
+   "name": "Set Lag PIPs",
+   "key": "ui_v_weapon_pip_set_lag"
+  },
+  {
+   "action": "v_weapon_pip_set_lead",
+   "name": "Set Lead PIPs",
+   "key": "ui_v_weapon_pip_set_lead"
+  },
+  {
+   "action": "v_weapon_pip_toggle_lead_lag",
+   "name": "Toggle Lead / Lag PIPs",
+   "key": "ui_v_weapon_pip_toggle_lead_lag"
+  },
+  {
+   "action": "v_weapon_staggered_fire_off",
+   "name": "Staggered Fire - Off",
+   "key": "ui_v_weapon_staggered_fire_off"
+  },
+  {
+   "action": "v_weapon_staggered_fire_on",
+   "name": "Staggered Fire - On",
+   "key": "ui_v_weapon_staggered_fire_on"
+  },
+  {
+   "action": "v_weapon_staggered_fire_toggle",
+   "name": "Staggered Fire - Toggle On / Off",
+   "key": "ui_v_weapon_staggered_fire_toggle"
+  },
+  {
+   "action": "v_weapon_ui_scale_off",
+   "name": "Gunnery UI Magnification Off",
+   "key": "ui_v_weapon_ui_scale_off"
+  },
+  {
+   "action": "v_weapon_ui_scale_on",
+   "name": "Gunnery UI Magnification On",
+   "key": "ui_v_weapon_ui_scale_on"
+  },
+  {
+   "action": "v_weapon_ui_scale_toggle",
+   "name": "Gunnery UI Magnification Toggle",
+   "key": "ui_v_weapon_ui_scale_toggle"
+  }
+ ]
+}

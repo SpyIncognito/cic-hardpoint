@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "zone-chips",
+  "version": "1.0.0",
+  "name": "Zones",
+  "tip": "Armistice and the jurisdiction, as the game sends them, as chips.",
+  "keyWords": "same",
+  "size": { "w": 6, "h": 2 },
+  "binds": {
+    "arm": { "value": "location.armistice", "as": "on" },
+    "law": { "value": "location.jurisdiction", "as": "text" }
+  },
+  "state": "n == 0 ? 'nd' : ''",
+  "let": {
+    "lawWord": "known(law) and law != '' ? upper(law) : missing",
+    "armWord": "known(arm) ? (arm ? 'ARMISTICE' : 'NO ARMISTICE') : missing",
+    "n": "(known(armWord) ? 1 : 0) + (known(lawWord) ? 1 : 0)",
+    "word1": "known(armWord) ? armWord : lawWord",
+    "word2": "known(armWord) and known(lawWord) ? lawWord : missing",
+    "top": "pad + fsLabel + 6",
+    "h": "max(fsValue + 10, H - top - pad)",
+    "room": "W - 2 * pad",
+    "even": "(room - 6 * max(0, n - 1)) / max(1, n)",
+    "perChar": "fsSmall * (mono ? 0.76 : 0.57)",
+    "need1": "ceil(round(textw(word1, 1) / (mono ? 0.6 : 0.5)) * perChar + 26)",
+    "need2": "ceil(round(textw(word2, 1) / (mono ? 0.6 : 0.5)) * perChar + 26)",
+    "c1": "n >= 1 ? floor(min(room, max(even, need1))) : 0",
+    "c2": "n == 2 ? floor(min(room - c1 - 6, max(even, need2))) : 0"
+  },
+  "layers": [
+    { "type": "text", "role": "'title'", "x": "pad", "y": "pad + fsLabel", "size": "fsLabel",
+      "text": "titlePre + (label != '' ? label : 'Zones')", "fit": { "width": "W - 2 * pad" } },
+    { "type": "key", "show": "n >= 1 and c1 >= 40", "x": "pad", "y": "top", "w": "c1", "h": "h",
+      "words": ["word1"], "meaning": "known(armWord) ? (arm ? 'on' : 'off') : known(lawWord) ? 'off' : missing" },
+    { "type": "key", "show": "n == 2 and c1 >= 40 and c2 >= 40", "x": "pad + c1 + 6", "y": "top", "w": "c2", "h": "h",
+      "words": ["word2"], "meaning": "known(lawWord) ? 'off' : missing" }
+  ]
+}

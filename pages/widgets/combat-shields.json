@@ -1,0 +1,277 @@
+{
+  "format": 1,
+  "id": "combat-shields",
+  "version": "1.0.0",
+  "name": "Shields, combat corners",
+  "tip": "Shields total and each face on the plan view; decoys and noise in the corners. Missiles left are not in the game's telemetry.",
+  "size": {
+    "w": 6,
+    "h": 6
+  },
+  "binds": {
+    "total": {
+      "value": "ship.shields",
+      "as": "fraction"
+    },
+    "faces": {
+      "list": "shieldFaces"
+    },
+    "cms": {
+      "list": "countermeasures"
+    }
+  },
+  "tables": {
+    "slots": [
+      0,
+      2,
+      3,
+      1
+    ],
+    "names": [
+      "F",
+      "B",
+      "L",
+      "R"
+    ]
+  },
+  "state": "known(total) ? '' : 'nd'",
+  "let": {
+    "t": "known(total) ? clamp(total, 0, 1) : missing",
+    "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+    "tText": "known(t) ? round(t * 100) + '%' : '--'",
+    "foot": "state == 'nd' ? fsLabel + 6 : 0",
+    "count0": "count(faces)",
+    "has": "count0 > 0",
+    "nf": "has ? count0 : 4",
+    "named": "count0 == 4",
+    "span": "360 / nf",
+    "side": "min(W - 2 * pad, H - 2 * (pad + fsLabel + fsValue + 8))",
+    "k": "side / 230",
+    "cx": "W / 2",
+    "cy": "H / 2",
+    "marks": "13 * k >= 14",
+    "decoyN": "at(cms, find(cms, 'type', 'DECOY'), 'amount')",
+    "noiseN": "at(cms, find(cms, 'type', 'NOISE'), 'amount')",
+    "decoy": "known(decoyN) ? max(0, round(decoyN)) : missing",
+    "noise": "known(noiseN) ? max(0, round(noiseN)) : missing",
+    "topY": "pad + fsLabel",
+    "botY": "H - pad - foot - fsValue - 4",
+    "iconTop": "pad + fsLabel + fsValue + 10",
+    "iconBot": "H - pad - foot - fsValue - fsLabel - 34",
+    "icons": "textStep >= 64"
+  },
+  "layers": [
+    {
+      "type": "group",
+      "x": "cx",
+      "y": "cy",
+      "scale": "k",
+      "layers": [
+        {
+          "type": "path",
+          "fill": "'panel-2'",
+          "stroke": "'dim'",
+          "strokeWidth": 1.5,
+          "d": "M0 -52 L9 -24 L13 -6 L42 22 L42 32 L14 28 L10 40 L-10 40 L-14 28 L-42 32 L-42 22 L-13 -6 L-9 -24 Z"
+        },
+        {
+          "type": "group",
+          "repeat": {
+            "as": "i",
+            "from": 0,
+            "to": "nf - 1",
+            "step": 1
+          },
+          "let": {
+            "raw": "at(faces, i, 'fraction')",
+            "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+            "mid": "-90 + (named ? pick(slots, i, i) : i) * span",
+            "a0": "mid - span / 2 + 8",
+            "a1": "mid + span / 2 - 8"
+          },
+          "layers": [
+            {
+              "type": "arc",
+              "role": "'track'",
+              "tone": "not has ? 'unknown' : ''",
+              "cx": 0,
+              "cy": 0,
+              "r": 78,
+              "from": "a0",
+              "to": "a1"
+            },
+            {
+              "type": "arc",
+              "role": "'value'",
+              "show": "known(f) and f > 0",
+              "tone": "f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad'",
+              "cx": 0,
+              "cy": 0,
+              "r": 78,
+              "from": "a0",
+              "to": "a0 + (a1 - a0) * f"
+            },
+            {
+              "type": "circle",
+              "fill": "'bg'",
+              "stroke": "'line'",
+              "show": "marks",
+              "cx": "round(62 * cos(mid) * 10) / 10",
+              "cy": "round(62 * sin(mid) * 10) / 10",
+              "r": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "repeat": {
+        "as": "i",
+        "from": 0,
+        "to": "nf - 1",
+        "step": 1
+      },
+      "let": {
+        "raw": "at(faces, i, 'fraction')",
+        "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+        "mid": "-90 + (named ? pick(slots, i, i) : i) * span",
+        "cs": "cos(mid)",
+        "anchor": "cs > 0.3 ? 'start' : cs < -0.3 ? 'end' : 'middle'",
+        "rr": "(anchor == 'middle' ? 92 : 88) * k",
+        "tx": "rr * cos(mid)",
+        "ty": "rr * sin(mid)"
+      },
+      "layers": [
+        {
+          "type": "text",
+          "role": "'value'",
+          "size": "fsSmall",
+          "anchor": "anchor",
+          "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+          "x": "cx + tx",
+          "y": "cy + ty + fsSmall * (anchor == 'middle' ? (ty < 0 ? -0.1 : 0.8) : 0.36)",
+          "text": "known(f) ? round(f * 100) + '%' : '--'"
+        },
+        {
+          "type": "text",
+          "fill": "'dim'",
+          "show": "marks",
+          "size": "13 * k",
+          "anchor": "'middle'",
+          "x": "cx + 62 * k * cos(mid)",
+          "y": "cy + 62 * k * sin(mid) + 13 * k * 0.36",
+          "text": "named ? pick(names, i, '') : pad(i + 1, 1)"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "size": "fsLabel",
+      "x": "pad",
+      "y": "topY",
+      "text": "label != '' ? label : 'Shields'"
+    },
+    {
+      "type": "text",
+      "role": "'value'",
+      "tone": "tTone",
+      "size": "fsValue",
+      "x": "pad",
+      "y": "topY + fsValue + 2",
+      "text": "tText"
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "size": "fsLabel",
+      "anchor": "'end'",
+      "x": "W - pad",
+      "y": "topY",
+      "text": "'MSL LEFT'"
+    },
+    {
+      "type": "text",
+      "role": "'value'",
+      "tone": "'unknown'",
+      "size": "fsValue",
+      "anchor": "'end'",
+      "x": "W - pad",
+      "y": "topY + fsValue + 2",
+      "text": "'NO DATA'"
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "size": "fsLabel",
+      "x": "pad",
+      "y": "botY",
+      "text": "'DECOY'"
+    },
+    {
+      "type": "text",
+      "role": "'value'",
+      "size": "fsValue",
+      "x": "pad",
+      "y": "botY + fsValue + 2",
+      "tone": "known(decoy) ? (decoy <= 2 ? 'warn' : 'ok') : 'unknown'",
+      "text": "known(decoy) ? decoy : '--'"
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "size": "fsLabel",
+      "anchor": "'end'",
+      "x": "W - pad",
+      "y": "botY",
+      "text": "'NOISE'"
+    },
+    {
+      "type": "text",
+      "role": "'value'",
+      "size": "fsValue",
+      "anchor": "'end'",
+      "x": "W - pad",
+      "y": "botY + fsValue + 2",
+      "tone": "known(noise) ? (noise <= 2 ? 'warn' : 'ok') : 'unknown'",
+      "text": "known(noise) ? noise : '--'"
+    },
+    {
+      "type": "icon",
+      "name": "shields",
+      "show": "icons",
+      "tone": "tTone == 'ok' ? 'info' : tTone",
+      "x": "pad",
+      "y": "iconTop",
+      "size": 24
+    },
+    {
+      "type": "icon",
+      "name": "missile",
+      "show": "icons",
+      "tone": "'unknown'",
+      "x": "W - pad - 24",
+      "y": "iconTop",
+      "size": 24
+    },
+    {
+      "type": "icon",
+      "name": "decoy",
+      "show": "icons",
+      "tone": "known(decoy) ? (decoy <= 2 ? 'warn' : 'info') : 'unknown'",
+      "x": "pad",
+      "y": "iconBot",
+      "size": 24
+    },
+    {
+      "type": "icon",
+      "name": "noise",
+      "show": "icons",
+      "tone": "known(noise) ? (noise <= 2 ? 'warn' : 'info') : 'unknown'",
+      "x": "W - pad - 24",
+      "y": "iconBot",
+      "size": 24
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.configuration",
+    "name": "Flight, HUD and gunnery settings",
+    "group": "Panels",
+    "tip": "The in-game configuration settings: flight assists, HUD and gunnery. Coupled and G-safe switch from their rows. Was Configuration.",
+    "type": "panel:configuration",
+    "data": {
+      "decoupled": "decoupled",
+      "gsafe": "gsafe",
+      "cruise": "flight.cruise",
+      "gravity_compensation": "flight.gravity_compensation",
+      "speed_limiter": "flight.speed_limiter",
+      "boost_disables_gsafe": "flight.boost_disables_gsafe",
+      "advanced_scm": "hud.advanced_scm",
+      "advanced_nav": "hud.advanced_nav",
+      "advanced_labels": "hud.advanced_labels",
+      "gimbals_locked": "weapons.gimbals_locked",
+      "precision_lines": "weapons.precision_lines",
+      "lag_pips": "weapons.use_lag_pips",
+      "fading_pips": "weapons.use_fading_pips",
+      "single_pips": "weapons.use_single_pips",
+      "magnified_ui": "weapons.magnified_ui",
+      "staggered_fire": "weapons.staggered_fire"
+    },
+    "default": "list",
+    "looks": {
+      "list": {
+        "use": "configuration-list"
+      },
+      "*": {}
+    }
+  }
+}

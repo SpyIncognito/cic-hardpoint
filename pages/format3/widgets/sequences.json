@@ -1,0 +1,185 @@
+{
+ "format": 3,
+ "widgets": {
+  "seq.flight_ready": {
+   "name": "Flight ready",
+   "category": "Sequences",
+   "tip": "Runs Flight ready: flight ready, a pause while the ship powers up, door locks on, lights on.",
+   "theme": "default",
+   "types": {
+    "key": {
+     "type": "sequence-key",
+     "states": {
+      "pressed": {
+       "steps": [
+        "v_flightready",
+        {
+         "pause": 3
+        },
+        {
+         "set": "door_locks.on"
+        },
+        {
+         "set": "lights.on"
+        }
+       ]
+      }
+     }
+    },
+    "push": {
+     "type": "push-round-sequence",
+     "states": {
+      "pressed": {
+       "steps": [
+        "v_flightready",
+        {
+         "pause": 3
+        },
+        {
+         "set": "door_locks.on"
+        },
+        {
+         "set": "lights.on"
+        }
+       ]
+      }
+     }
+    },
+    "*": {}
+   },
+   "default": "key"
+  },
+  "seq.landing_prep": {
+   "name": "Landing prep",
+   "category": "Sequences",
+   "tip": "Runs Landing prep: SCM, gear down, proximity assist on, lights on.",
+   "theme": "default",
+   "types": {
+    "key": {
+     "type": "sequence-key",
+     "states": {
+      "pressed": {
+       "steps": [
+        {
+         "set": "master_mode.scm"
+        },
+        {
+         "set": "gear.on"
+        },
+        {
+         "set": "proximity.on"
+        },
+        {
+         "set": "lights.on"
+        }
+       ]
+      }
+     }
+    },
+    "push": {
+     "type": "push-round-sequence",
+     "states": {
+      "pressed": {
+       "steps": [
+        {
+         "set": "master_mode.scm"
+        },
+        {
+         "set": "gear.on"
+        },
+        {
+         "set": "proximity.on"
+        },
+        {
+         "set": "lights.on"
+        }
+       ]
+      }
+     }
+    },
+    "*": {}
+   },
+   "default": "key"
+  },
+  "seq.combat_ready": {
+   "name": "Combat ready",
+   "category": "Sequences",
+   "tip": "Runs Combat ready: SCM, shield power on, weapon power on.",
+   "theme": "default",
+   "types": {
+    "key": {
+     "type": "sequence-key",
+     "states": {
+      "pressed": {
+       "steps": [
+        {
+         "set": "master_mode.scm"
+        },
+        {
+         "set": "power.shields.on"
+        },
+        {
+         "set": "power.weapons.on"
+        }
+       ]
+      }
+     }
+    },
+    "push": {
+     "type": "push-round-sequence",
+     "states": {
+      "pressed": {
+       "steps": [
+        {
+         "set": "master_mode.scm"
+        },
+        {
+         "set": "power.shields.on"
+        },
+        {
+         "set": "power.weapons.on"
+        }
+       ]
+      }
+     }
+    },
+    "*": {}
+   },
+   "default": "key"
+  },
+  "seq.shutdown": {
+   "name": "Shutdown",
+   "category": "Sequences",
+   "tip": "Runs Shutdown: lights off. Power off is in the confirm group, so it is its own hold key, never a step.",
+   "theme": "default",
+   "types": {
+    "key": {
+     "type": "sequence-key",
+     "states": {
+      "pressed": {
+       "steps": [
+        {
+         "set": "lights.off"
+        }
+       ]
+      }
+     }
+    },
+    "push": {
+     "type": "push-round-sequence",
+     "states": {
+      "pressed": {
+       "steps": [
+        {
+         "set": "lights.off"
+        }
+       ]
+      }
+     }
+    },
+    "*": {}
+   },
+   "default": "key"
+  }
+ }
+}

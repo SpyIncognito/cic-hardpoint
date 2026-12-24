@@ -1,0 +1,150 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "vtol",
+    "name": "VTOL",
+    "group": "Ship",
+    "tip": "VTOL as the game reports it. VTOL on, off and toggle are its presses.",
+    "type": "switch",
+    "data": {
+      "state": "vtol"
+    },
+    "default": "button",
+    "looks": {
+      "lamp": {
+        "use": "lamp"
+      },
+      "button": {
+        "use": "button"
+      },
+      "light-switch": {
+        "use": "light-switch"
+      },
+      "push": {
+        "use": "push-round",
+        "type": "action",
+        "press": "latch",
+        "textBoxes": {
+          "word": {"text": "VTOL"}
+        }
+      },
+      "action-button": {
+        "use": "action-button",
+        "name": "Toggle key"
+      },
+      "on-button": {
+        "name": "VTOL on key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends Vtol on.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "VTOL on", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns VTOL on"
+          }
+        ]
+      },
+      "off-button": {
+        "name": "VTOL off key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends Vtol off.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "VTOL off", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns VTOL off"
+          }
+        ]
+      },
+      "rocker": {"use": "rocker", "name": "Rocker, two way"},
+      "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+      "push-square": {
+        "use": "push-square",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_vtol_toggle"
+        }
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_vtol_toggle"
+        }
+      },
+      "readout": {
+        "use": "readout"
+      }
+    }
+  }
+}

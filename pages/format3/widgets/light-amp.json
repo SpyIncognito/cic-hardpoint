@@ -1,0 +1,71 @@
+{
+ "format": 3,
+ "widgets": {
+  "light_amp": {
+   "name": "Light amplification",
+   "category": "Ship",
+   "tip": "Light amplification as the game reports it. On, off and toggle are its presses.",
+   "data": "light_amp",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "push": {
+     "type": "push-round-latching",
+     "text": {
+      "1": "NV"
+     }
+    },
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "on-button": {
+     "type": "light-amp-on-button"
+    },
+    "off-button": {
+     "type": "light-amp-off-button"
+    },
+    "rocker": {
+     "size": [
+      3,
+      2
+     ],
+     "name": "Rocker, two way"
+    },
+    "rocker-vertical": {
+     "size": [
+      3,
+      4
+     ],
+     "name": "Rocker, two way, vertical"
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_light_amplification_toggle"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_light_amplification_toggle"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {}
+   },
+   "default": "button"
+  }
+ }
+}

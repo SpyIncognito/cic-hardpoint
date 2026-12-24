@@ -15,7 +15,7 @@ There are two ways in:
 |---|---|---|
 | Invite | `cic://host:port?key=K&connect=<token>[&event=<id>]`, one per member | `cic://host:port?key=K&code=<code>`, one for all |
 | Option | `--connect-file <path>` or `--connect <invite>` | `--invite <invite>` and `--count <n>` |
-| Members | one per invite, each its own CIC account | `--count`, handles `Demo Vega`, `Demo Rook`, ... |
+| Members | one per invite, each its own CIC account | `--count`, handles `Demo Lark`, `Demo Rook`, ... |
 | Handle | the account's, from the relay | made up |
 | After a drop or a restart | connects by its bound key, with the event it was in | rejoins by key |
 

@@ -1,0 +1,1179 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "door_locks",
+    "name": "Door locks",
+    "group": "Ship",
+    "tip": "The door locks as the game reports them. Lock all, unlock all and toggle are its presses.",
+    "type": "switch",
+    "data": {
+      "state": "door_locks"
+    },
+    "default": "button",
+    "looks": {
+      "lamp": {
+        "use": "lamp"
+      },
+      "button": {
+        "use": "button"
+      },
+      "light-switch": {
+        "use": "light-switch"
+      },
+      "push": {
+        "use": "push-round",
+        "type": "action",
+        "press": "latch",
+        "textBoxes": {
+          "word": {"text": "LOCKS"}
+        }
+      },
+      "action-button": {
+        "use": "action-button",
+        "name": "Toggle key"
+      },
+      "on-button": {
+        "name": "Lock doors key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends Lock all doors.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Lock doors", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Locks all doors"
+          }
+        ]
+      },
+      "off-button": {
+        "name": "Unlock doors key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends Unlock all doors.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Unlock doors", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Unlocks all doors"
+          }
+        ]
+      },
+      "push-round-lock": {
+        "type": "single",
+        "name": "Push, round cap: LOCK ALL",
+        "tip": "Locks all doors. Push button, round cap, LOCK ALL under. The edge lights when pressed; red when the game refuses.",
+        "fits": [
+          "switch",
+          "action"
+        ],
+        "size": [
+          2,
+          2
+        ],
+        "state": "nd ? 'nd' : ''",
+        "image": "st == 'pressed' ? 'cap-down' : 'cap-up'",
+        "let": {
+          "sm": "textStep == 48",
+          "p": "sm ? 4 : 6",
+          "e7": "sm ? 5 : 7",
+          "fsLeg": "sm ? 10.5 : 13",
+          "edgeW": "sm ? 1.6 : 2",
+          "gap": "sm ? 3 : 4",
+          "plW": "W - 2 * p",
+          "plH": "H - 2 * p",
+          "top": "p + e7",
+          "ax": "p + (sm ? 6 : 8)",
+          "aw": "plW - 2 * (sm ? 6 : 8)",
+          "ah": "p + plH - e7 - (fsLeg + e7) - top",
+          "R": "min(aw, ah) / 2",
+          "cx": "ax + aw / 2",
+          "cy": "top + ah / 2",
+          "wellTop": "cy - R",
+          "er": "R - gap",
+          "crr": "er - edgeW - 1",
+          "capW": "2 * crr",
+          "capH": "capW",
+          "nd": "not (known(live) and live)",
+          "legendNd": "fsLabel * 1.1 + 9 + fsLeg * 0.75 <= p + 2 * e7 + fsLeg",
+          "st": "nd ? 'nd' : step == 'pressed' or step == 'sent' or step == 'refused' ? step : ''",
+          "down": "st == 'pressed'",
+          "lit": "down or st == 'sent'",
+          "flood": "smooth(down ? 1 : st == 'sent' ? 0.28 : 0, 0.15)",
+          "run": "smooth(lit ? 1 : 0, 0.08)",
+          "glow": "smooth(down ? 1 : st == 'sent' ? 0.7 : 0, 0.2)",
+          "sink": "smooth(down ? 0.96 : 1, 0.04)",
+          "fsCap": "sm ? 13 : 19"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Legend", "hint": "The words under the cap.", "title": true, "text": "LOCK ALL", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "rect",
+            "x": "p",
+            "y": "p",
+            "w": "plW",
+            "h": "plH",
+            "rx": "radius * 0.8",
+            "fill": "'metal'",
+            "stroke": "'bg'",
+            "strokeWidth": 1,
+            "opacity": "nd ? 0.55 : 1"
+          },
+          {
+            "type": "circle",
+            "show": "not sm",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 3,
+              "step": 1
+            },
+            "cx": "mod(i, 2) == 0 ? p + 4 : p + plW - 4",
+            "cy": "i < 2 ? p + 4 : p + plH - 4",
+            "r": 1.6,
+            "fill": "'proud'",
+            "stroke": "'bg'",
+            "strokeWidth": 0.8
+          },
+          {
+            "type": "circle",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "R",
+            "fill": "'well'"
+          },
+          {
+            "type": "group",
+            "name": "cap-up",
+            "layers": [
+              {
+                "type": "circle",
+                "cx": "cx",
+                "cy": "cy",
+                "r": "er",
+                "fill": "'none'",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "lit or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "arc",
+                "cx": "cx",
+                "cy": "cy",
+                "r": "er",
+                "from": -90,
+                "to": "-90 + 359.9 * run",
+                "show": "glow > 0.01 and run > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "glow"
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - sink)",
+                "y": "cy * (1 - sink) + (down ? 1.5 : 0)",
+                "scale": "sink",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'lamp-on'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood * 0.75"
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'flood'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood"
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr - 1",
+                    "fill": "'none'",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.14,
+                    "dash": 0.25,
+                    "dashOffset": 0.56
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : down ? 'bg' : ''"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "(box.title)",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "lit ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "cap-down",
+            "layers": [
+              {
+                "type": "circle",
+                "cx": "cx",
+                "cy": "cy",
+                "r": "er",
+                "fill": "'none'",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "(not nd) or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "arc",
+                "cx": "cx",
+                "cy": "cy",
+                "r": "er",
+                "from": -90,
+                "to": "-90 + 359.9 * (nd ? 0 : 1)",
+                "show": "(nd ? 0 : 1) > 0.01 and (nd ? 0 : 1) > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "(nd ? 0 : 1)"
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - (nd ? 1 : 0.96))",
+                "y": "cy * (1 - (nd ? 1 : 0.96)) + ((not nd) ? 1.5 : 0)",
+                "scale": "(nd ? 1 : 0.96)",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'lamp-on'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1) * 0.75"
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr",
+                    "fill": "'flood'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1)"
+                  },
+                  {
+                    "type": "circle",
+                    "cx": "cx",
+                    "cy": "cy",
+                    "r": "crr - 1",
+                    "fill": "'none'",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.14,
+                    "dash": 0.25,
+                    "dashOffset": 0.56
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : (not nd) ? 'bg' : ''"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "(box.title)",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "(not nd) ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          }
+        ],
+        "press": [
+          {
+            "id": "push",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "show": "not nd",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 520,
+              "sent": 1000,
+              "refused": 2200
+            },
+            "tip": "Locks all doors"
+          }
+        ],
+        "fill": {
+          "action": "v_lock_all_doors"
+        }
+      },
+      "push-square-lock": {
+        "type": "single",
+        "name": "Push, square key: LOCK ALL",
+        "tip": "Locks all doors. Push button, square key, LOCK ALL under. The edge lights when pressed; red when the game refuses.",
+        "fits": [
+          "switch",
+          "action"
+        ],
+        "size": [
+          2,
+          2
+        ],
+        "state": "nd ? 'nd' : ''",
+        "image": "st == 'pressed' ? 'cap-down' : 'cap-up'",
+        "let": {
+          "sm": "textStep == 48",
+          "p": "sm ? 4 : 6",
+          "e7": "sm ? 5 : 7",
+          "fsLeg": "sm ? 10.5 : 13",
+          "edgeW": "sm ? 1.6 : 2",
+          "gap": "sm ? 3 : 4",
+          "plW": "W - 2 * p",
+          "plH": "H - 2 * p",
+          "top": "p + e7",
+          "ax": "p + (sm ? 6 : 8)",
+          "aw": "plW - 2 * (sm ? 6 : 8)",
+          "ah": "p + plH - e7 - (fsLeg + e7) - top",
+          "ww": "min(aw, ah)",
+          "hh": "min(aw, ah)",
+          "wx": "ax + (aw - ww) / 2",
+          "wy": "top + (ah - hh) / 2",
+          "cx": "wx + ww / 2",
+          "cy": "wy + hh / 2",
+          "wellTop": "wy",
+          "ci": "gap + edgeW + 1",
+          "capW": "ww - 2 * ci",
+          "capH": "hh - 2 * ci",
+          "nd": "not (known(live) and live)",
+          "legendNd": "fsLabel * 1.1 + 9 + fsLeg * 0.75 <= p + 2 * e7 + fsLeg",
+          "st": "nd ? 'nd' : step == 'pressed' or step == 'sent' or step == 'refused' ? step : ''",
+          "down": "st == 'pressed'",
+          "lit": "down or st == 'sent'",
+          "flood": "smooth(down ? 1 : st == 'sent' ? 0.28 : 0, 0.15)",
+          "run": "smooth(lit ? 1 : 0, 0.08)",
+          "glow": "smooth(down ? 1 : st == 'sent' ? 0.7 : 0, 0.2)",
+          "sink": "smooth(down ? 0.96 : 1, 0.04)",
+          "fsCap": "sm ? 14 : 21"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Legend", "hint": "The words under the cap.", "title": true, "text": "LOCK ALL", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "rect",
+            "x": "p",
+            "y": "p",
+            "w": "plW",
+            "h": "plH",
+            "rx": "radius * 0.8",
+            "fill": "'metal'",
+            "stroke": "'bg'",
+            "strokeWidth": 1,
+            "opacity": "nd ? 0.55 : 1"
+          },
+          {
+            "type": "circle",
+            "show": "not sm",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 3,
+              "step": 1
+            },
+            "cx": "mod(i, 2) == 0 ? p + 4 : p + plW - 4",
+            "cy": "i < 2 ? p + 4 : p + plH - 4",
+            "r": 1.6,
+            "fill": "'proud'",
+            "stroke": "'bg'",
+            "strokeWidth": 0.8
+          },
+          {
+            "type": "rect",
+            "x": "wx + 0",
+            "y": "wy + 0",
+            "w": "ww - 2 * 0",
+            "h": "hh - 2 * 0",
+            "rx": "radius * 1.4",
+            "fill": "'well'"
+          },
+          {
+            "type": "group",
+            "name": "cap-up",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "fill": "'none'",
+                "rx": "radius * 1.1",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "lit or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "rx": "radius * 1.1",
+                "show": "glow > 0.01 and run > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "glow",
+                "dash": "run",
+                "dashOffset": 0
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - sink)",
+                "y": "cy * (1 - sink) + (down ? 1.5 : 0)",
+                "scale": "sink",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'lamp-on'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood * 0.75"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'flood'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood"
+                  },
+                  {
+                    "type": "line",
+                    "x1": "wx + ci + 3",
+                    "y1": "wy + ci + 1.5",
+                    "x2": "wx + ww - ci - 3",
+                    "y2": "wy + ci + 1.5",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.16
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : down ? 'bg' : ''"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "(box.title)",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "lit ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "cap-down",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "fill": "'none'",
+                "rx": "radius * 1.1",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "(not nd) or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "rx": "radius * 1.1",
+                "show": "(nd ? 0 : 1) > 0.01 and (nd ? 0 : 1) > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "(nd ? 0 : 1)",
+                "dash": "(nd ? 0 : 1)",
+                "dashOffset": 0
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - (nd ? 1 : 0.96))",
+                "y": "cy * (1 - (nd ? 1 : 0.96)) + ((not nd) ? 1.5 : 0)",
+                "scale": "(nd ? 1 : 0.96)",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'lamp-on'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1) * 0.75"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'flood'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1)"
+                  },
+                  {
+                    "type": "line",
+                    "x1": "wx + ci + 3",
+                    "y1": "wy + ci + 1.5",
+                    "x2": "wx + ww - ci - 3",
+                    "y2": "wy + ci + 1.5",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.16
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.5"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : (not nd) ? 'bg' : ''"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "(box.title)",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "(not nd) ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          }
+        ],
+        "press": [
+          {
+            "id": "push",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "show": "not nd",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 520,
+              "sent": 1000,
+              "refused": 2200
+            },
+            "tip": "Locks all doors"
+          }
+        ],
+        "fill": {
+          "action": "v_lock_all_doors"
+        }
+      },
+      "push-wide-lock": {
+        "type": "single",
+        "name": "Push, wide bar: LOCK DOORS",
+        "tip": "Locks all doors. Push button, wide bar, LOCK DOORS under. The edge lights when pressed; red when the game refuses.",
+        "fits": [
+          "switch",
+          "action"
+        ],
+        "size": [
+          3,
+          2
+        ],
+        "state": "nd ? 'nd' : ''",
+        "image": "st == 'pressed' ? 'cap-down' : 'cap-up'",
+        "let": {
+          "sm": "textStep == 48",
+          "p": "sm ? 4 : 6",
+          "e7": "sm ? 5 : 7",
+          "fsLeg": "sm ? 10.5 : 13",
+          "edgeW": "sm ? 1.6 : 2",
+          "gap": "sm ? 3 : 4",
+          "plW": "W - 2 * p",
+          "plH": "H - 2 * p",
+          "top": "p + e7",
+          "ax": "p + (sm ? 6 : 8)",
+          "aw": "plW - 2 * (sm ? 6 : 8)",
+          "ah": "p + plH - e7 - (fsLeg + e7) - top",
+          "ww": "aw",
+          "hh": "ah",
+          "wx": "ax + (aw - ww) / 2",
+          "wy": "top + (ah - hh) / 2",
+          "cx": "wx + ww / 2",
+          "cy": "wy + hh / 2",
+          "wellTop": "wy",
+          "ci": "gap + edgeW + 1",
+          "capW": "ww - 2 * ci",
+          "capH": "hh - 2 * ci",
+          "nd": "not (known(live) and live)",
+          "legendNd": "fsLabel * 1.1 + 9 + fsLeg * 0.75 <= p + 2 * e7 + fsLeg",
+          "st": "nd ? 'nd' : step == 'pressed' or step == 'sent' or step == 'refused' ? step : ''",
+          "down": "st == 'pressed'",
+          "lit": "down or st == 'sent'",
+          "flood": "smooth(down ? 1 : st == 'sent' ? 0.28 : 0, 0.15)",
+          "run": "smooth(lit ? 1 : 0, 0.08)",
+          "glow": "smooth(down ? 1 : st == 'sent' ? 0.7 : 0, 0.2)",
+          "sink": "smooth(down ? 0.96 : 1, 0.04)",
+          "fsCap": "sm ? 13 : 18"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Legend", "hint": "The words under the cap.", "title": true, "text": "LOCK DOORS", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "rect",
+            "x": "p",
+            "y": "p",
+            "w": "plW",
+            "h": "plH",
+            "rx": "radius * 0.8",
+            "fill": "'metal'",
+            "stroke": "'bg'",
+            "strokeWidth": 1,
+            "opacity": "nd ? 0.55 : 1"
+          },
+          {
+            "type": "circle",
+            "show": "not sm",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 3,
+              "step": 1
+            },
+            "cx": "mod(i, 2) == 0 ? p + 4 : p + plW - 4",
+            "cy": "i < 2 ? p + 4 : p + plH - 4",
+            "r": 1.6,
+            "fill": "'proud'",
+            "stroke": "'bg'",
+            "strokeWidth": 0.8
+          },
+          {
+            "type": "rect",
+            "x": "wx + 0",
+            "y": "wy + 0",
+            "w": "ww - 2 * 0",
+            "h": "hh - 2 * 0",
+            "rx": "radius * 1.4",
+            "fill": "'well'"
+          },
+          {
+            "type": "group",
+            "name": "cap-up",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "fill": "'none'",
+                "rx": "radius * 1.1",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "lit or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "rx": "radius * 1.1",
+                "show": "glow > 0.01 and run > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "glow",
+                "dash": "run",
+                "dashOffset": 0
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - sink)",
+                "y": "cy * (1 - sink) + (down ? 1.5 : 0)",
+                "scale": "sink",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'lamp-on'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood * 0.75"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'flood'",
+                    "show": "flood > 0.01",
+                    "opacity": "flood"
+                  },
+                  {
+                    "type": "line",
+                    "x1": "wx + ci + 3",
+                    "y1": "wy + ci + 1.5",
+                    "x2": "wx + ww - ci - 3",
+                    "y2": "wy + ci + 1.5",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.16
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.58"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : down ? 'bg' : ''"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "(box.title)",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "lit ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "cap-down",
+            "layers": [
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "fill": "'none'",
+                "rx": "radius * 1.1",
+                "stroke": "st == 'refused' ? 'bad' : nd ? 'faint' : 'lamp-on'",
+                "strokeWidth": "edgeW",
+                "opacity": "(not nd) or st == 'refused' or nd ? 1 : 0.55",
+                "dashes": "nd ? 'dashed' : ''"
+              },
+              {
+                "type": "rect",
+                "x": "wx + gap",
+                "y": "wy + gap",
+                "w": "ww - 2 * gap",
+                "h": "hh - 2 * gap",
+                "rx": "radius * 1.1",
+                "show": "(nd ? 0 : 1) > 0.01 and (nd ? 0 : 1) > 0.01",
+                "fill": "'none'",
+                "stroke": "'lamp-on'",
+                "strokeWidth": "edgeW + 1",
+                "opacity": "(nd ? 0 : 1)",
+                "dash": "(nd ? 0 : 1)",
+                "dashOffset": 0
+              },
+              {
+                "type": "group",
+                "x": "cx * (1 - (nd ? 1 : 0.96))",
+                "y": "cy * (1 - (nd ? 1 : 0.96)) + ((not nd) ? 1.5 : 0)",
+                "scale": "(nd ? 1 : 0.96)",
+                "opacity": "nd ? 0.55 : 1",
+                "layers": [
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'panel-2'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'proud'",
+                    "opacity": 0.3
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'lamp-on'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1) * 0.75"
+                  },
+                  {
+                    "type": "rect",
+                    "x": "wx + ci",
+                    "y": "wy + ci",
+                    "w": "ww - 2 * ci",
+                    "h": "hh - 2 * ci",
+                    "rx": "radius * 0.8",
+                    "fill": "'flood'",
+                    "show": "(nd ? 0 : 1) > 0.01",
+                    "opacity": "(nd ? 0 : 1)"
+                  },
+                  {
+                    "type": "line",
+                    "x1": "wx + ci + 3",
+                    "y1": "wy + ci + 1.5",
+                    "x2": "wx + ww - ci - 3",
+                    "y2": "wy + ci + 1.5",
+                    "stroke": "'fg'",
+                    "strokeWidth": 1,
+                    "opacity": 0.16
+                  },
+                  {
+                    "type": "icon",
+                    "name": "lock",
+                    "let": {
+                      "is": "min(capW, capH) * 0.58"
+                    },
+                    "x": "cx - is / 2",
+                    "y": "cy - is / 2",
+                    "size": "is",
+                    "tone": "nd ? 'unknown' : (not nd) ? 'bg' : ''"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "show": "not nd or legendNd",
+                "text": "(box.title)",
+                "x": "p + plW / 2",
+                "y": "nd ? H - fsLabel * 1.1 - 9 : p + plH - e7",
+                "size": "fsLeg",
+                "anchor": "'middle'",
+                "fill": "(not nd) ? 'lamp-on' : nd ? 'faint' : 'fg'",
+                "fit": {
+                  "width": "plW - 8"
+                }
+              }
+            ]
+          }
+        ],
+        "press": [
+          {
+            "id": "push",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "show": "not nd",
+            "send": {
+              "slot": "action"
+            },
+            "steps": {
+              "pressed": 520,
+              "sent": 1000,
+              "refused": 2200
+            },
+            "tip": "Locks all doors"
+          }
+        ],
+        "fill": {
+          "action": "v_lock_all_doors"
+        }
+      },
+      "rocker": {"use": "rocker", "name": "Rocker, two way"},
+      "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+      "push-square": {
+        "use": "push-square",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_toggle_all_doorlocks"
+        }
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_toggle_all_doorlocks"
+        }
+      },
+      "readout": {
+        "use": "readout"
+      }
+    }
+  }
+}

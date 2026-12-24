@@ -2,7 +2,7 @@
 //! gRPC codec over dynamic messages, and the decoded-message-to-JSON mapping that defines the
 //! frame shape. Public so fakes and tools can serve or decode the same wire format.
 
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use prost::Message;
 use prost_reflect::{
@@ -24,17 +24,25 @@ pub const TRIGGER_GAME_ACTION_PATH: &str =
 pub const LIST_TRIGGERABLE_ACTIONS_PATH: &str =
     "/sc.game.telemetry.v1.GameTelemetryService/ListTriggerableActions";
 
-static POOL: LazyLock<DescriptorPool> = LazyLock::new(|| {
-    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/telemetry_descriptor.bin"));
-    DescriptorPool::decode(bytes.as_slice()).expect("the embedded schema decodes")
+/// The schema in use: the embedded one with the player's additions, swapped whole when they
+/// change.
+static POOL: LazyLock<RwLock<Arc<DescriptorPool>>> = LazyLock::new(|| {
+    let pool = DescriptorPool::decode(crate::additions::descriptor_bytes(&[]).as_slice())
+        .expect("the embedded schema decodes");
+    RwLock::new(Arc::new(pool))
 });
 
-pub fn pool() -> &'static DescriptorPool {
-    &POOL
+pub fn pool() -> Arc<DescriptorPool> {
+    Arc::clone(&POOL.read().unwrap_or_else(PoisonError::into_inner))
+}
+
+pub(crate) fn replace_pool(pool: DescriptorPool) {
+    *POOL.write().unwrap_or_else(PoisonError::into_inner) = Arc::new(pool);
 }
 
 pub fn service() -> ServiceDescriptor {
-    POOL.get_service_by_name(SERVICE)
+    pool()
+        .get_service_by_name(SERVICE)
         .expect("the schema defines the service")
 }
 
@@ -43,7 +51,8 @@ pub fn service() -> ServiceDescriptor {
 /// # Panics
 /// If the schema has no such message: names are compile-time facts of this crate.
 pub fn message(name: &str) -> MessageDescriptor {
-    POOL.get_message_by_name(&format!("sc.game.telemetry.v1.{name}"))
+    pool()
+        .get_message_by_name(&format!("sc.game.telemetry.v1.{name}"))
         .unwrap_or_else(|| panic!("the schema defines {name}"))
 }
 
@@ -177,8 +186,10 @@ impl Decoder for DynamicDecoder {
     type Item = DynamicMessage;
     type Error = Status;
 
+    /// With the schema in use now, so an open stream picks up additions installed since it opened.
     fn decode(&mut self, src: &mut DecodeBuf<'_>) -> Result<Option<DynamicMessage>, Status> {
-        DynamicMessage::decode(self.0.clone(), src)
+        let now = pool().get_message_by_name(self.0.full_name());
+        DynamicMessage::decode(now.unwrap_or_else(|| self.0.clone()), src)
             .map(Some)
             .map_err(|error| Status::internal(error.to_string()))
     }

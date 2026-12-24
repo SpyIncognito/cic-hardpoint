@@ -1,0 +1,16 @@
+{
+ "format": 3,
+ "widgets": {
+  "x.kills": {
+   "name": "Kills",
+   "category": "Combat",
+   "data": "ship.kills",
+   "theme": "default",
+   "types": {
+    "readout": {},
+    "*": {}
+   },
+   "default": "readout"
+  }
+ }
+}

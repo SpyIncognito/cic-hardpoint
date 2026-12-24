@@ -8,12 +8,13 @@ use sc_game::{
 };
 use tokio::time::Instant;
 
+use crate::catalog::Catalog;
 use crate::engine::{
-    ActionResult, Engine, EngineOptions, OnOff, ProgressStatus, SequenceProgress, SequenceStore,
-    TargetMode, ToggleView, game_action_name,
+    ActionResult, Engine, EngineOptions, ModeView, OnOff, ProgressStatus, SequenceProgress,
+    SequenceStore, TargetMode, ToggleView, game_action_name,
 };
 use crate::listeners::{ListenerGuard, Listeners, lock};
-use crate::state::{Clock, StateModel, StateModelOptions, ValueView, read_value};
+use crate::state::{Clock, ContractEvent, StateModel, StateModelOptions, ValueView};
 
 pub struct ControlCoreOptions {
     /// The game connection; the real local API by default.
@@ -48,12 +49,14 @@ impl fmt::Debug for ControlCoreOptions {
 
 type ChangeListener = dyn Fn() + Send + Sync;
 type FrameListener = dyn Fn(&Frame) + Send + Sync;
+type ContractListener = dyn Fn(&ContractEvent) + Send + Sync;
 
 /// What the link's frame callback and the change listeners share.
 struct Shared {
     state: Arc<Mutex<StateModel>>,
     change_listeners: Listeners<ChangeListener>,
     frame_listeners: Listeners<FrameListener>,
+    contract_listeners: Listeners<ContractListener>,
 }
 
 impl Shared {
@@ -64,8 +67,17 @@ impl Shared {
     }
 
     fn ingest(&self, frame: &Frame) {
-        lock(&self.state).ingest(frame);
+        let contract = {
+            let mut state = lock(&self.state);
+            state.ingest(frame);
+            state.take_contract_events()
+        };
         // After the lock is released, so a listener can read the state back.
+        for event in &contract {
+            for listener in self.contract_listeners.snapshot() {
+                listener(event);
+            }
+        }
         self.notify();
     }
 }
@@ -116,6 +128,7 @@ impl ControlCore {
             state: Arc::clone(&state),
             change_listeners: Listeners::new(),
             frame_listeners: Listeners::new(),
+            contract_listeners: Listeners::new(),
         });
         let engine = Engine::new(Arc::clone(&game), state, opts.engine);
         let link = TelemetryLink::new(
@@ -179,6 +192,16 @@ impl ControlCore {
         self.shared.frame_listeners.add(Arc::new(listener))
     }
 
+    /// Every change of the tracked contract, judged on every frame (none is skipped), so the
+    /// details of the last frame before a contract ends are seen. Display and sharing only:
+    /// nothing here may send a game action.
+    pub fn on_contract(
+        &self,
+        listener: impl Fn(&ContractEvent) + Send + Sync + 'static,
+    ) -> ListenerGuard {
+        self.shared.contract_listeners.add(Arc::new(listener))
+    }
+
     pub fn on_link_status(
         &self,
         listener: impl Fn(LinkStatus) + Send + Sync + 'static,
@@ -191,6 +214,14 @@ impl ControlCore {
         listener: impl Fn(&SequenceProgress) + Send + Sync + 'static,
     ) -> ListenerGuard {
         self.engine.on_progress(listener)
+    }
+
+    /// Each action sent to the game, with its answer (see [`Engine::on_sent`]).
+    pub fn on_sent(
+        &self,
+        listener: impl Fn(&str, Option<&str>) + Send + Sync + 'static,
+    ) -> ListenerGuard {
+        self.engine.on_sent(listener)
     }
 
     pub fn link_status(&self) -> LinkStatus {
@@ -211,8 +242,34 @@ impl ControlCore {
         self.engine.set(toggle_id, to).await
     }
 
+    /// [`Self::set`] after the hold the entering action needs, when `held`.
+    pub async fn set_held(&self, toggle_id: &str, to: OnOff, held: bool) -> ActionResult {
+        self.engine.set_held(toggle_id, to, held).await
+    }
+
     pub async fn set_mode(&self, to: TargetMode) -> ActionResult {
         self.engine.set_mode(to).await
+    }
+
+    /// Set a mode from the states file to one of its positions, with that position's own action.
+    pub async fn set_position(&self, mode_id: &str, position: &str) -> ActionResult {
+        self.engine.set_position(mode_id, position).await
+    }
+
+    /// [`Self::set_position`] after the hold the set action needs, when `confirmed`.
+    pub async fn set_position_held(
+        &self,
+        mode_id: &str,
+        position: &str,
+        confirmed: bool,
+    ) -> ActionResult {
+        self.engine
+            .set_position_held(mode_id, position, confirmed)
+            .await
+    }
+
+    pub fn view_mode(&self, id: &str) -> Option<ModeView> {
+        self.engine.view_mode(id)
     }
 
     /// What a key bound to this action can show, if the core can read its state.
@@ -224,13 +281,23 @@ impl ControlCore {
         self.engine.view_toggle(id)
     }
 
-    pub fn value(&self, id: &str) -> Option<ValueView> {
-        read_value(&lock(&self.shared.state), id)
+    /// A shipped value as `cat` reads it now.
+    pub fn value<'a>(&self, cat: &'a Catalog, id: &str) -> Option<ValueView<'a>> {
+        cat.read_value(&lock(&self.shared.state), id)
     }
 
-    /// The game's own action list (empty when the game is not reachable).
+    /// The game's own action list (empty when the game is not reachable), without the actions
+    /// that are never offered (push-to-talk).
     pub async fn actions(&self) -> Vec<GameAction> {
-        self.game.list_actions().await
+        let mut actions = self.game.list_actions().await;
+        actions.retain(|a| !crate::engine::actions::is_excluded(&a.name));
+        actions
+    }
+
+    /// The game's list, or the built-in 5.0 list (191 actions) while the game gives none.
+    pub async fn offered_actions(&self) -> Vec<GameAction> {
+        let from_game = self.actions().await;
+        crate::catalog::current().offered(from_game)
     }
 
     pub fn sequences(&self) -> &SequenceStore {

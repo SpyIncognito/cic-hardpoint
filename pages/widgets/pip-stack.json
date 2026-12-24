@@ -1,0 +1,982 @@
+{
+  "format": 1,
+  "id": "pip-stack",
+  "version": "1.0.0",
+  "name": "Power",
+  "tip": "Each power system's key, lit while it is on; thrusters, weapons and shields switch on or off from their keys. The game does not send pips or output.",
+  "size": {
+    "w": 9,
+    "h": 5
+  },
+  "binds": {
+    "v0": {
+      "value": "power.powerplants",
+      "as": "on"
+    },
+    "v1": {
+      "value": "power.engines",
+      "as": "on"
+    },
+    "t1": {
+      "mode": "power.thrusters",
+      "as": "position"
+    },
+    "v2": {
+      "value": "power.weapons",
+      "as": "on"
+    },
+    "t2": {
+      "mode": "power.weapons",
+      "as": "position"
+    },
+    "v3": {
+      "value": "power.coolers",
+      "as": "on"
+    },
+    "v4": {
+      "value": "power.life_support",
+      "as": "on"
+    },
+    "v5": {
+      "value": "power.gravity_generators",
+      "as": "on"
+    },
+    "v6": {
+      "value": "power.sensors",
+      "as": "on"
+    },
+    "v7": {
+      "value": "power.shield_generators",
+      "as": "on"
+    },
+    "t7": {
+      "mode": "power.shields",
+      "as": "position"
+    },
+    "v8": {
+      "value": "power.shield_emitters",
+      "as": "on"
+    }
+  },
+  "state": "known(on0) or known(on1) or known(on2) or known(on3) or known(on4) or known(on5) or known(on6) or known(on7) or known(on8) ? '' : 'nd'",
+  "let": {
+    "gap": "cell <= 48 ? 3 : 6",
+    "top": "pad + fsLabel + 6 + 2",
+    "cw": "floor((W - 2 * pad - gap * 8) / 9)",
+    "nameH": "fsLabel + 4",
+    "keyH": "cell <= 48 ? 30 : 38",
+    "foot": "state == 'nd' ? fsLabel + 6 : 0",
+    "adjH": "max(14, min(keyH * 0.6, 24))",
+    "colTop": "top + nameH + adjH + 6",
+    "colBottom": "H - pad - foot - keyH - 6 - adjH - 6",
+    "ph": "(colBottom - colTop) / 4",
+    "keyY": "H - pad - foot - keyH",
+    "on0": "known(v0) ? v0 : missing",
+    "left0": "pad + 0 * (cw + gap)",
+    "on1": "known(t1) ? t1 == 'on' : known(v1) ? v1 : missing",
+    "left1": "pad + 1 * (cw + gap)",
+    "on2": "known(t2) ? t2 == 'on' : known(v2) ? v2 : missing",
+    "left2": "pad + 2 * (cw + gap)",
+    "on3": "known(v3) ? v3 : missing",
+    "left3": "pad + 3 * (cw + gap)",
+    "on4": "known(v4) ? v4 : missing",
+    "left4": "pad + 4 * (cw + gap)",
+    "on5": "known(v5) ? v5 : missing",
+    "left5": "pad + 5 * (cw + gap)",
+    "on6": "known(v6) ? v6 : missing",
+    "left6": "pad + 6 * (cw + gap)",
+    "on7": "known(t7) ? t7 == 'on' : known(v7) ? v7 : missing",
+    "left7": "pad + 7 * (cw + gap)",
+    "on8": "known(v8) ? v8 : missing",
+    "left8": "pad + 8 * (cw + gap)"
+  },
+  "layers": [
+    {
+      "type": "text",
+      "role": "'title'",
+      "x": "pad",
+      "y": "pad + fsLabel",
+      "size": "fsLabel",
+      "text": "titlePre + (label != '' ? label : 'Power')",
+      "fit": {
+        "width": "W / 2"
+      }
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "anchor": "'end'",
+      "x": "W - pad - 2",
+      "y": "pad - 2 + fsLabel",
+      "line": 1.15,
+      "size": "fsLabel",
+      "text": "'OUTPUT -- · PIPS NOT SENT'"
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left0 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'PLNT'"
+        },
+        {
+          "type": "rect",
+          "x": "left0 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left0 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left0 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left0 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left0 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left0",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on0) ? (on0 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left1 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'THR'"
+        },
+        {
+          "type": "rect",
+          "x": "left1 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left1 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left1 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left1 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left1 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left1",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on1) ? (on1 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide",
+          "show": "not (known(on1) and on1)",
+          "press": "on1"
+        },
+        {
+          "type": "key",
+          "x": "left1",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on1) ? (on1 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide",
+          "show": "known(on1) and on1",
+          "press": "off1"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left2 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'WPN'"
+        },
+        {
+          "type": "rect",
+          "x": "left2 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left2 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left2 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left2 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left2 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left2",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on2) ? (on2 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide",
+          "show": "not (known(on2) and on2)",
+          "press": "on2"
+        },
+        {
+          "type": "key",
+          "x": "left2",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on2) ? (on2 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide",
+          "show": "known(on2) and on2",
+          "press": "off2"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left3 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'COOL'"
+        },
+        {
+          "type": "rect",
+          "x": "left3 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left3 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left3 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left3 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left3 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left3",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on3) ? (on3 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left4 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'LIFE'"
+        },
+        {
+          "type": "rect",
+          "x": "left4 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left4 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left4 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left4 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left4 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left4",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on4) ? (on4 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left5 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'GRAV'"
+        },
+        {
+          "type": "rect",
+          "x": "left5 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left5 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left5 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left5 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left5 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left5",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on5) ? (on5 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left6 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'RADR'"
+        },
+        {
+          "type": "rect",
+          "x": "left6 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left6 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left6 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left6 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left6 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left6",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on6) ? (on6 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left7 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'SHLD'"
+        },
+        {
+          "type": "rect",
+          "x": "left7 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left7 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left7 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left7 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left7 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left7",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on7) ? (on7 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide",
+          "show": "not (known(on7) and on7)",
+          "press": "on7"
+        },
+        {
+          "type": "key",
+          "x": "left7",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on7) ? (on7 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide",
+          "show": "known(on7) and on7",
+          "press": "off7"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "layers": [
+        {
+          "type": "text",
+          "role": "'label'",
+          "anchor": "'middle'",
+          "x": "left8 + cw / 2",
+          "y": "top + fsLabel",
+          "size": "fsLabel",
+          "text": "'EMIT'"
+        },
+        {
+          "type": "rect",
+          "x": "left8 + 2",
+          "y": "top + nameH + 2",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "rect",
+          "x": "left8 + 2",
+          "y": "colBottom + 6",
+          "w": "cw - 4",
+          "h": "adjH",
+          "rx": "radius",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left8 + cw / 2",
+          "y": "top + nameH + 2 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'+'"
+        },
+        {
+          "type": "text",
+          "role": "'label'",
+          "fill": "'faint'",
+          "anchor": "'middle'",
+          "x": "left8 + cw / 2",
+          "y": "colBottom + 6 + adjH / 2 + fsLabel * 0.36",
+          "size": "fsLabel",
+          "text": "'-'"
+        },
+        {
+          "type": "rect",
+          "repeat": {
+            "as": "j",
+            "from": 0,
+            "to": 3,
+            "step": 1
+          },
+          "x": "left8 + cw * 0.2",
+          "y": "colBottom - (j + 1) * ph + 2",
+          "w": "cw * 0.6",
+          "h": "ph - 4",
+          "fill": "'none'",
+          "stroke": "'line'",
+          "strokeWidth": 1
+        },
+        {
+          "type": "key",
+          "x": "left8",
+          "y": "keyY",
+          "w": "cw",
+          "h": "keyH",
+          "meaning": "known(on8) ? (on8 ? 'on' : 'off') : missing",
+          "icon": "power",
+          "wordsWhenSmall": "hide"
+        }
+      ]
+    }
+  ],
+  "press": [
+    {
+      "id": "on1",
+      "show": "not (known(on1) and on1)",
+      "x": "left1",
+      "y": "keyY",
+      "w": "cw",
+      "h": "keyH",
+      "send": {
+        "state": "power.thrusters",
+        "position": "on"
+      },
+      "until": "known(t1) and t1 == 'on'",
+      "wait": 3
+    },
+    {
+      "id": "off1",
+      "show": "known(on1) and on1",
+      "x": "left1",
+      "y": "keyY",
+      "w": "cw",
+      "h": "keyH",
+      "send": {
+        "state": "power.thrusters",
+        "position": "off"
+      },
+      "until": "known(t1) and t1 == 'off'",
+      "wait": 3
+    },
+    {
+      "id": "on2",
+      "show": "not (known(on2) and on2)",
+      "x": "left2",
+      "y": "keyY",
+      "w": "cw",
+      "h": "keyH",
+      "send": {
+        "state": "power.weapons",
+        "position": "on"
+      },
+      "until": "known(t2) and t2 == 'on'",
+      "wait": 3
+    },
+    {
+      "id": "off2",
+      "show": "known(on2) and on2",
+      "x": "left2",
+      "y": "keyY",
+      "w": "cw",
+      "h": "keyH",
+      "send": {
+        "state": "power.weapons",
+        "position": "off"
+      },
+      "until": "known(t2) and t2 == 'off'",
+      "wait": 3
+    },
+    {
+      "id": "on7",
+      "show": "not (known(on7) and on7)",
+      "x": "left7",
+      "y": "keyY",
+      "w": "cw",
+      "h": "keyH",
+      "send": {
+        "state": "power.shields",
+        "position": "on"
+      },
+      "until": "known(t7) and t7 == 'on'",
+      "wait": 3
+    },
+    {
+      "id": "off7",
+      "show": "known(on7) and on7",
+      "x": "left7",
+      "y": "keyY",
+      "w": "cw",
+      "h": "keyH",
+      "send": {
+        "state": "power.shields",
+        "position": "off"
+      },
+      "until": "known(t7) and t7 == 'off'",
+      "wait": 3
+    }
+  ]
+}

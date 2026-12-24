@@ -1,0 +1,26 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.body": {
+   "name": "Body",
+   "category": "Panels",
+   "theme": "default",
+   "tip": "Health, heart rate and body temperature together, with the life state.",
+   "data": {
+    "health": "actor.health",
+    "heart_rate": "actor.heart_rate",
+    "temperature": "actor.body_temperature",
+    "life": "actor.life"
+   },
+   "default": "body-figure",
+   "types": {
+    "body-figure": {
+     "text": {
+      "4": "BODY T"
+     }
+    },
+    "*": {}
+   }
+  }
+ }
+}

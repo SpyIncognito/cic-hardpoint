@@ -77,7 +77,8 @@ pub fn parse_consent(text: &str) -> Result<SendConsent, String> {
         list => {
             let mut consent = SendConsent::none();
             for id in list.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-                if !consent.set(id, true) {
+                // The simulator sends fixed fields only; any other id would be a card extra.
+                if fleet_proto::card::field_def(id).is_none() || !consent.set(id, true) {
                     return Err(format!("--consent: unknown field {id:?}"));
                 }
             }

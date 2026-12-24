@@ -7,8 +7,7 @@ use std::time::Duration;
 
 use common::{rig, ship};
 use sc_core::engine::{
-    ActionResult, CONFIRM_GROUP, FailStatus, Failure, OkStatus, OnOff, ProgressStatus, Sequence,
-    Step, TargetMode,
+    ActionResult, FailStatus, Failure, OkStatus, OnOff, ProgressStatus, Sequence, Step, TargetMode,
 };
 use sc_core::state::Freshness;
 use sc_game::TriggerStatus;
@@ -66,16 +65,18 @@ async fn fires_a_game_action_and_spaces_two_presses() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn refuses_the_confirm_group_without_confirmed_and_allows_it_with() {
+async fn an_action_set_to_hold_holds_by_default_and_the_engine_sends_what_the_surface_decided() {
     let r = rig(&[]);
-    for a in CONFIRM_GROUP {
-        assert_eq!(
-            status(&r.engine.press(a, false).await),
-            Some(FailStatus::NeedsConfirm)
-        );
-    }
+    assert!(sc_core::catalog::current().default_hold("v_eject"));
+    // Hold is the action's own: a plain press is refused, a held one sent.
+    let plain = r.engine.press("v_eject", false).await;
+    assert!(
+        matches!(plain, ActionResult::Failed(ref f) if f.status == FailStatus::NeedsConfirm),
+        "{plain:?}"
+    );
     assert!(r.game.actions().is_empty());
     assert!(r.engine.press("v_eject", true).await.is_ok());
+    assert_eq!(r.game.actions(), ["v_eject"]);
 }
 
 #[tokio::test(start_paused = true)]
@@ -117,12 +118,15 @@ async fn passes_other_game_refusals_through_without_retry() {
 async fn concurrent_presses_go_out_one_at_a_time_in_order() {
     let r = rig(&[]);
     let (a, b, c) = tokio::join!(
-        r.engine.press("v_a", false),
-        r.engine.press("v_b", false),
-        r.engine.press("v_c", false)
+        r.engine.press("v_invoke_ping", false),
+        r.engine.press("v_target_hail", false),
+        r.engine.press("v_lights", false)
     );
     assert_eq!([a, b, c], [DONE, DONE, DONE]);
-    assert_eq!(r.game.actions(), ["v_a", "v_b", "v_c"]);
+    assert_eq!(
+        r.game.actions(),
+        ["v_invoke_ping", "v_target_hail", "v_lights"]
+    );
     let sent = r.game.sent.lock().unwrap();
     assert!(sent[2].1 - sent[0].1 >= Duration::from_millis(300));
 }
@@ -213,7 +217,7 @@ async fn shows_on_off_moving_and_unknown() {
         json!({ "flight": { "state": { "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED" } } }),
     ));
     let v = r.engine.view_for_action("v_toggle_landing_system").unwrap();
-    assert_eq!((v.id, v.on), ("gear", Some(true)));
+    assert_eq!((v.id.as_str(), v.on), ("gear", Some(true)));
     r.ingest(&ship(json!({ "flight": { "state": { "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING" } } })));
     let v = r.engine.view_toggle("gear").unwrap();
     assert_eq!((v.on, v.moving_to), (None, Some(false)));
@@ -365,7 +369,34 @@ async fn dropping_a_run_clears_it() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn refuses_a_confirm_group_action_as_a_step() {
+async fn refuses_a_set_step_that_resolves_to_an_action_set_to_hold() {
+    let r = rig(&[]);
+    r.ingest(&ship(
+        json!({ "doors": { "lock_state": "DOOR_LOCK_STATE_LOCKED" } }),
+    ));
+    let p = r
+        .engine
+        .run_sequence(&seq("x", vec![set("door_locks", OnOff::Off)]))
+        .await;
+    assert_eq!(p.status, ProgressStatus::Failed);
+    assert_eq!(
+        p.message.as_deref(),
+        Some("\"v_unlock_all_doors\" is set to hold, so it cannot run inside a sequence")
+    );
+    assert!(r.game.actions().is_empty());
+    // A widget's press enters the state once held, as the action's hold says.
+    assert!(!r.engine.set("door_locks", OnOff::Off).await.is_ok());
+    assert!(
+        r.engine
+            .set_held("door_locks", OnOff::Off, true)
+            .await
+            .is_ok()
+    );
+    assert_eq!(r.game.actions(), ["v_unlock_all_doors"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn refuses_an_action_set_to_hold_as_a_step() {
     let r = rig(&[]);
     let p = r
         .engine
@@ -374,7 +405,7 @@ async fn refuses_a_confirm_group_action_as_a_step() {
     assert_eq!(p.status, ProgressStatus::Failed);
     assert_eq!(
         p.message.as_deref(),
-        Some("\"v_power_set_off\" cannot run inside a sequence")
+        Some("\"v_power_set_off\" is set to hold, so it cannot run inside a sequence")
     );
     assert!(r.game.actions().is_empty());
 }
@@ -499,10 +530,36 @@ async fn settle_pauses_after_action_steps_but_not_the_last() {
     );
     let t0 = Instant::now();
     let p = engine
-        .run_sequence(&seq("s", vec![action("v_a"), action("v_b")]))
+        .run_sequence(&seq(
+            "s",
+            vec![action("v_invoke_ping"), action("v_target_hail")],
+        ))
         .await;
     assert_eq!(p.status, ProgressStatus::Done);
     let sent = game.sent.lock().unwrap();
     assert_eq!(sent[1].1 - sent[0].1, Duration::from_millis(500));
     assert_eq!(t0.elapsed(), Duration::from_millis(500));
+}
+
+#[tokio::test(start_paused = true)]
+async fn each_send_is_told_with_the_games_answer() {
+    let r = rig(&[TriggerStatus::Ok, TriggerStatus::UnknownAction]);
+    let told = Arc::new(Mutex::new(Vec::new()));
+    let _guard = {
+        let told = Arc::clone(&told);
+        r.engine.on_sent(move |action, refused| {
+            told.lock()
+                .unwrap()
+                .push((action.to_owned(), refused.map(str::to_owned)));
+        })
+    };
+    r.engine.press("v_invoke_ping", false).await;
+    r.engine.press("v_made_up", false).await;
+    // A press Hardpoint refuses is never sent, so never told.
+    r.engine.press("v_eject", false).await;
+    let told = told.lock().unwrap();
+    assert_eq!(told.len(), 2, "{told:?}");
+    assert_eq!(told[0], ("v_invoke_ping".to_owned(), None));
+    assert_eq!(told[1].0, "v_made_up");
+    assert!(told[1].1.is_some());
 }

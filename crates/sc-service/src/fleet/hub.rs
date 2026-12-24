@@ -7,16 +7,22 @@
 //! as the condensed admiral view, with a labelled roll-up per unit. Without one (a server that
 //! sends none) it draws the viewer's own groups from fleet-view.json, then Ungrouped.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use serde::Serialize;
 use tokio::sync::watch;
+
+use sc_core::catalog::Catalog;
 use tokio::time::Instant;
 
-use super::card::{CARD_SCHEMA, Card, Consent, FIELDS, Life, card_fields, detail_fields};
+use super::card::{
+    CARD_SCHEMA, Card, Consent, ExtraInfo, FIELDS, Life, MAX_EXTRAS, card_fields,
+    defined_extra_count, detail_fields, extra_entry, field_entries, fields_for_values,
+    offered_extras, ready_extras,
+};
 use super::cic::event_url;
 use super::host::HostView;
 use super::tree::{EventTree, Inputs, Person};
@@ -108,6 +114,14 @@ pub struct LinkInfo {
     pub fleets: Vec<FleetRef>,
     /// The fields this player agrees to send.
     pub consent: Vec<&'static str>,
+    /// The extras this player agrees to send, by catalog id.
+    pub consent_extra: Vec<String>,
+    /// The fleet connected to shows extras: a peer-to-peer host that relays them, with every
+    /// member connected on a Hardpoint that reads them. Never through a CIC relay.
+    pub carries_extras: bool,
+    /// The extras someone in this player's audience is ready for (defines in their catalog),
+    /// as the server last asked; a ticked one outside it reaches nobody here.
+    pub asked_extra: Vec<String>,
 }
 
 pub struct FleetHub {
@@ -123,9 +137,18 @@ pub struct FleetHub {
     host: Mutex<Option<HostView>>,
     /// Open detail views, by page session: their member gets the detail fields too.
     details: Mutex<HashMap<u64, String>>,
+    /// Where this app's catalog is read: the service's own widget library, so two services in
+    /// one process (the tests) each read theirs. The installed one until set.
+    catalog: std::sync::OnceLock<CatalogSource>,
+    board_reads: std::sync::OnceLock<BoardReads>,
     next_viewer: AtomicU64,
     changes: watch::Sender<u64>,
 }
+
+type CatalogSource = Box<dyn Fn() -> Arc<Catalog> + Send + Sync>;
+/// The catalog values the saved boards' widgets read from a crewmate.
+type BoardReads = Box<dyn Fn() -> Vec<String> + Send + Sync>;
+
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -156,6 +179,18 @@ pub struct MemberEntry {
     /// Ship cards: where the fields come from, as the card shows it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_label: Option<String>,
+    /// Extras on the card as received that were over the caps and left out, for the note.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub extra_dropped: usize,
+    /// The card's extras as this player's page shows a value, through this player's own catalog
+    /// definitions, by id: what a widget that reads this member draws. Empty once stale.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub values: BTreeMap<String, serde_json::Value>,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -207,6 +242,8 @@ pub struct FleetLimits {
     pub groups: usize,
     pub name: usize,
     pub members: usize,
+    /// Extras on a card, ticked in What I send, and asked for.
+    pub extras: usize,
 }
 
 /// The `fleet` push body.
@@ -223,6 +260,11 @@ pub struct FleetModel {
     pub schema: u32,
     pub stale_ms: u64,
     pub fields: Vec<FieldInfo>,
+    /// Values the catalog offers for sharing beyond the fixed fields (their `"shareable": true`),
+    /// for What I send.
+    pub extras: Vec<ExtraInfo>,
+    /// How many extras this player's catalog defines, all asked for up to `limits.extras`.
+    pub ready_defined: usize,
     pub limits: FleetLimits,
     pub view: FleetView,
     pub members: Vec<MemberEntry>,
@@ -261,9 +303,29 @@ impl FleetHub {
             link: Mutex::default(),
             host: Mutex::default(),
             details: Mutex::default(),
+            board_reads: std::sync::OnceLock::new(),
+            catalog: std::sync::OnceLock::new(),
             next_viewer: AtomicU64::new(1),
             changes: watch::Sender::new(0),
         }
+    }
+
+    /// Read this app's catalog from `source` from now on (set once, at start).
+    pub fn read_catalog_from(&self, source: impl Fn() -> Arc<Catalog> + Send + Sync + 'static) {
+        let _ = self.catalog.set(Box::new(source));
+    }
+
+    /// Where the values that saved widgets read from a crewmate come from: the subscription asks
+    /// for the card fields they are built from, whatever Card fields shows or a detail view.
+    pub fn read_board_reads_from(&self, source: impl Fn() -> Vec<String> + Send + Sync + 'static) {
+        let _ = self.board_reads.set(Box::new(source));
+    }
+
+    /// This app's catalog now: what it offers, what it is ready for, and how it draws an extra.
+    pub fn catalog(&self) -> Arc<Catalog> {
+        self.catalog
+            .get()
+            .map_or_else(sc_core::catalog::current, |source| source())
     }
 
     pub fn view(&self) -> &Arc<FleetViewStore> {
@@ -357,10 +419,16 @@ impl FleetHub {
     /// A card from the fleet transport, stamped with the receive time. A card with a newer
     /// schema, or a bad member id, is dropped. A ship card is taken here; the client takes one
     /// only from a relay.
-    pub fn receive(&self, card: Card) -> bool {
+    pub fn receive(&self, mut card: Card) -> bool {
         if card.schema > CARD_SCHEMA || !(is_member_id(&card.member) || card.ship_unit().is_some())
         {
             return false;
+        }
+        // An extra this player's catalog does not define is not taken in: defining it is how a
+        // player says they want it.
+        if !card.extra.is_empty() {
+            let ready = ready_extras(&self.catalog());
+            card.extra.retain(|id| ready.contains(id));
         }
         let mut cards = lock(&self.cards);
         let at = Instant::now();
@@ -419,6 +487,14 @@ impl FleetHub {
         if !lock(&self.details).is_empty() {
             ids.extend(detail_fields().map(|f| f.id));
         }
+        let read = self
+            .board_reads
+            .get()
+            .map(|source| source())
+            .unwrap_or_default();
+        ids.extend(fields_for_values(read.iter().map(String::as_str)));
+        let ready = ready_extras(&self.catalog());
+        ids.extend(ready.iter().map(String::as_str));
         Subscription::of(ids)
     }
 
@@ -437,43 +513,58 @@ impl FleetHub {
                 .filter(|r| now.saturating_duration_since(r.at) < STALE_AFTER)
                 .and_then(|r| r.card.state)
         };
-        let members: Vec<MemberEntry> = cards
-            .iter()
-            .map(|r| {
-                let age = now.saturating_duration_since(r.at);
-                let stale = age >= STALE_AFTER;
-                let age_ms = u64::try_from(age.as_millis()).unwrap_or(u64::MAX);
-                let ship = r.card.ship_unit().is_some();
-                MemberEntry {
-                    status: match &r.card.source {
-                        Some(source) if ship => ship_status(
-                            source,
-                            stale,
-                            source.member.as_deref().and_then(fresh_state),
-                        ),
-                        _ => Status::of(r.card.state, stale),
-                    },
-                    age_ms,
-                    group: match &structure {
-                        Some(s) => panel_group(s, &r.card.member),
-                        None => view.group_of(&r.card.member).map(|g| g.id.clone()),
-                    },
-                    roles: match &structure {
-                        Some(s) => roles_of(s, &r.card.member),
-                        None => vec![],
-                    },
-                    me: r.card.member == me,
-                    ship,
-                    source_label: r
-                        .card
-                        .source
-                        .as_ref()
-                        .filter(|_| ship)
-                        .map(|source| source_label(source, stale, age_ms)),
-                    card: r.card.clone(),
-                }
-            })
-            .collect();
+        let cat = self.catalog();
+        let members: Vec<MemberEntry> =
+            cards
+                .iter()
+                .map(|r| {
+                    let age = now.saturating_duration_since(r.at);
+                    let stale = age >= STALE_AFTER;
+                    let age_ms = u64::try_from(age.as_millis()).unwrap_or(u64::MAX);
+                    let ship = r.card.ship_unit().is_some();
+                    MemberEntry {
+                        status: match &r.card.source {
+                            Some(source) if ship => ship_status(
+                                source,
+                                stale,
+                                source.member.as_deref().and_then(fresh_state),
+                            ),
+                            _ => Status::of(r.card.state, stale),
+                        },
+                        age_ms,
+                        group: match &structure {
+                            Some(s) => panel_group(s, &r.card.member),
+                            None => view.group_of(&r.card.member).map(|g| g.id.clone()),
+                        },
+                        roles: match &structure {
+                            Some(s) => roles_of(s, &r.card.member),
+                            None => vec![],
+                        },
+                        me: r.card.member == me,
+                        ship,
+                        source_label: r
+                            .card
+                            .source
+                            .as_ref()
+                            .filter(|_| ship)
+                            .map(|source| source_label(source, stale, age_ms)),
+                        extra_dropped: r.card.extra.dropped(),
+                        values: if stale {
+                            BTreeMap::new()
+                        } else {
+                            field_entries(&cat, &r.card)
+                                .into_iter()
+                                .chain(
+                                    r.card.extra.items().iter().filter_map(|x| {
+                                        Some((x.id.clone(), extra_entry(&cat, x)?))
+                                    }),
+                                )
+                                .collect()
+                        },
+                        card: r.card.clone(),
+                    }
+                })
+                .collect();
         drop(cards);
         let (wings, tree, unassigned, placed, commander) = match &structure {
             Some(s) => {
@@ -515,7 +606,8 @@ impl FleetHub {
                 key: self.me.to_string(),
                 member: me,
             },
-            sharing: link.state == LinkState::Online && !link.consent.is_empty(),
+            sharing: link.state == LinkState::Online
+                && !(link.consent.is_empty() && link.consent_extra.is_empty()),
             link,
             layout: if structure.is_some() {
                 Layout::Event
@@ -533,11 +625,14 @@ impl FleetHub {
                     consent: f.consent,
                 })
                 .collect(),
+            extras: offered_extras(&self.catalog()),
             limits: FleetLimits {
                 groups: MAX_GROUPS,
                 name: MAX_GROUP_NAME,
                 members: MAX_GROUP_MEMBERS,
+                extras: MAX_EXTRAS,
             },
+            ready_defined: defined_extra_count(&self.catalog()),
             rollup: rollup(members.iter().filter(|m| !m.ship).map(|m| m.status)),
             groups: wings.iter().flat_map(|w| w.groups.clone()).collect(),
             wings,

@@ -1,0 +1,150 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "proximity",
+    "name": "Proximity assist",
+    "group": "Ship",
+    "tip": "Proximity assist as the game reports it. On, off and toggle are its presses.",
+    "type": "switch",
+    "data": {
+      "state": "proximity"
+    },
+    "default": "button",
+    "looks": {
+      "lamp": {
+        "use": "lamp"
+      },
+      "button": {
+        "use": "button"
+      },
+      "light-switch": {
+        "use": "light-switch"
+      },
+      "push": {
+        "use": "push-round",
+        "type": "action",
+        "press": "latch",
+        "textBoxes": {
+          "word": {"text": "PROX"}
+        }
+      },
+      "action-button": {
+        "use": "action-button",
+        "name": "Toggle key"
+      },
+      "on-button": {
+        "name": "Prox assist on key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends IFCS - Proximity Assist - Enable.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Prox assist on", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns proximity assist on"
+          }
+        ]
+      },
+      "off-button": {
+        "name": "Prox assist off key",
+        "size": [
+          3,
+          3
+        ],
+        "tip": "A key that sends IFCS - Proximity Assist - Disable.",
+        "let": {
+          "title": "box.title"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Prox assist off", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "words": [
+              "title"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Turns proximity assist off"
+          }
+        ]
+      },
+      "rocker": {"use": "rocker", "name": "Rocker, two way"},
+      "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+      "push-square": {
+        "use": "push-square",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_ifcs_proximity_assist_toggle"
+        }
+      },
+      "push-wide": {
+        "use": "push-wide",
+        "type": "action",
+        "press": "single",
+        "fill": {
+          "action": "v_ifcs_proximity_assist_toggle"
+        }
+      },
+      "readout": {
+        "use": "readout"
+      }
+    }
+  }
+}

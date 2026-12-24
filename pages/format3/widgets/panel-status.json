@@ -1,0 +1,23 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.status": {
+   "name": "Ship name and link",
+   "category": "Panels",
+   "tip": "Your ship's name and the game link across the top of a board, with the sequence running and REC while the app records.",
+   "data": {
+    "ship_name": "ship.name",
+    "in_ship": "app.in_ship",
+    "link": "app.link",
+    "sequence": "app.sequence_running",
+    "recording": "app.recording"
+   },
+   "theme": "default",
+   "types": {
+    "strip": {},
+    "*": {}
+   },
+   "default": "strip"
+  }
+ }
+}

@@ -9,7 +9,15 @@ all-features = false
 # The RustSec advisory database (the default source), fetched on each check.
 db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
-ignore = []
+ignore = [
+    # curve25519-dalek AVX-512 backend bug. 4.1.3 uses that backend only when built on nightly
+    # with its unstable AVX-512 cfg; the release build is stable Rust with neither, so the
+    # serial or AVX2 backend runs. Drop this when ed25519-dalek and x25519-dalek move to a fixed 5.x.
+    { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend not built: stable toolchain, no avx512 cfg or target-cpu" },
+    # Yanked, but its successors make a field private that the newest ab_glyph (from the
+    # tray-icon and softbuffer stack) still reads, so they do not compile. Drop when ab_glyph moves.
+    { crate = "owned_ttf_parser@0.25.1", reason = "0.25.2 and 0.25.3 break ab_glyph 0.2; no advisory against 0.25.1" },
+]
 
 [licenses]
 # Permissive licences only; anything else fails the check until it is reviewed.

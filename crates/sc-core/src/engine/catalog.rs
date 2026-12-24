@@ -3,280 +3,200 @@
 //! Action names are the game's own ("v_toggle_landing_system"), the same names the keybinding
 //! catalog uses after the action map prefix.
 
-use std::collections::HashMap;
-use std::sync::LazyLock;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-use serde::Serialize;
-use serde_json::{Map, Value};
+use super::modes::{ModeDef, ModeView, Position};
+use crate::catalog::Catalog;
+use crate::state::{Freshness, Reading, StateModel};
 
-use crate::js;
-use crate::state::{Freshness, StateModel};
-
-/// Reads a state from the value at a toggle's path (`None` when the path is missing).
-pub type StateFn = fn(Option<&Value>) -> Option<bool>;
-
-#[derive(Debug, Clone)]
-pub struct ToggleDef {
-    pub id: &'static str,
-    pub label: &'static str,
+/// An on/off state the core can read and the actions that change it. Its state is read by
+/// comparing the value at `path` (or that value's `field`) with the listed values. `S` is
+/// `String` for the states files and `&str` where a test writes one in place.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(
+    deny_unknown_fields,
+    rename_all = "camelCase",
+    bound(deserialize = "S: Deserialize<'de>")
+)]
+pub struct ToggleDefOf<S> {
+    pub id: S,
+    pub label: S,
     /// Short text for a key.
-    pub short: &'static str,
+    pub short: S,
     /// The game action that flips it.
-    pub toggle: &'static str,
+    pub toggle: S,
     /// Explicit set actions, where the game has them.
-    pub on: Option<&'static str>,
-    pub off: Option<&'static str>,
+    #[serde(default)]
+    pub on: Option<S>,
+    #[serde(default)]
+    pub off: Option<S>,
     /// Where the state is in the frame, and its proto3 default inside a present section.
-    pub path: &'static str,
+    pub path: S,
+    #[serde(default)]
     pub fallback: Option<Value>,
-    /// True on, false off, `None` when the value does not say.
-    pub is_on: StateFn,
-    /// The state is moving towards on (true) or off (false); `None` when settled.
-    pub moving_to: Option<StateFn>,
+    /// Read this field of the message at `path`: a missing field, or an empty message (which the
+    /// game sends as a list), reads as null.
+    #[serde(default)]
+    pub field: Option<S>,
+    pub on_when: Vec<Value>,
+    pub off_when: Vec<Value>,
+    /// Moving towards on or off (gear deploying, say).
+    #[serde(default)]
+    pub moving_on_when: Vec<Value>,
+    #[serde(default)]
+    pub moving_off_when: Vec<Value>,
+    /// A player's state only: where the ship's data shows the ship has it.
+    #[serde(default)]
+    pub support: Option<S>,
+    /// The positions' own words, where On and Off would read oddly (gear: Down and Up).
+    #[serde(default)]
+    pub on_label: Option<S>,
+    #[serde(default)]
+    pub off_label: Option<S>,
+    /// Whether the game reports the state at all; a push on one it does not report sends the
+    /// plain flip.
+    #[serde(default = "reported")]
+    pub reported: bool,
+    /// Offered for sharing with the fleet (decision K); the player still chooses what is sent.
+    #[serde(default)]
+    pub shareable: bool,
+    /// Shown and pressed only while in a ship's seat (`"inSeat"`; `"vehicle"` is read too). Left
+    /// out, false; a player's entry for a shipped id keeps the shipped key.
+    #[serde(default, alias = "vehicle")]
+    pub in_seat: Option<bool>,
+    /// The add list's heading for its widget; by its id's first part when the file gives none.
+    #[serde(default)]
+    pub group: Option<S>,
 }
 
-impl ToggleDef {
+const fn reported() -> bool {
+    true
+}
+
+/// A toggle, from a states file.
+pub type ToggleDef = ToggleDefOf<String>;
+
+impl<S: AsRef<str>> ToggleDefOf<S> {
     /// Every action that changes this state: the toggle, then the set actions the game has.
-    pub fn actions(&self) -> impl Iterator<Item = &'static str> {
-        [Some(self.toggle), self.on, self.off].into_iter().flatten()
+    pub fn actions(&self) -> impl Iterator<Item = &str> {
+        [Some(&self.toggle), self.on.as_ref(), self.off.as_ref()]
+            .into_iter()
+            .flatten()
+            .map(AsRef::as_ref)
     }
-}
 
-const DEPLOYED: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED";
-const RETRACTED: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED";
-const DEPLOYING: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING";
-const RETRACTING: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING";
-
-fn either(v: Option<&Value>, on: &str, off: &str) -> Option<bool> {
-    match v?.as_str()? {
-        s if s == on => Some(true),
-        s if s == off => Some(false),
-        _ => None,
+    /// The value the lists are compared with; `None` when there is none to read.
+    fn compared<'v>(&self, v: Option<&'v Value>) -> Option<&'v Value> {
+        const NULL: &Value = &Value::Null;
+        let v = v?;
+        match (self.field.as_ref().map(AsRef::as_ref), v) {
+            (None, v) => Some(v),
+            (Some(field), Value::Object(fields)) => Some(fields.get(field).unwrap_or(NULL)),
+            (Some(_), Value::Array(_)) => Some(NULL),
+            (Some(_), _) => None,
+        }
     }
-}
 
-fn deployed(v: Option<&Value>) -> Option<bool> {
-    either(v, DEPLOYED, RETRACTED)
-}
-
-fn deploying(v: Option<&Value>) -> Option<bool> {
-    either(v, DEPLOYING, RETRACTING)
-}
-
-fn flag(v: Option<&Value>) -> Option<bool> {
-    v?.as_bool()
-}
-
-/// An `Availability` message's `active`, false when the message is there without it.
-fn active(v: Option<&Value>) -> Option<bool> {
-    match v? {
-        Value::Object(fields) => Some(fields.get("active").is_some_and(js::truthy)),
-        Value::Array(_) => Some(false),
-        _ => None,
+    fn pick(&self, v: Option<&Value>, on: &[Value], off: &[Value]) -> Option<bool> {
+        let v = self.compared(v)?;
+        if on.contains(v) {
+            Some(true)
+        } else if off.contains(v) {
+            Some(false)
+        } else {
+            None
+        }
     }
-}
 
-fn decoupled(v: Option<&Value>) -> Option<bool> {
-    active(v).map(|coupled| !coupled)
-}
+    /// True on, false off, `None` when the value does not say.
+    pub fn is_on(&self, v: Option<&Value>) -> Option<bool> {
+        self.pick(v, &self.on_when, &self.off_when)
+    }
 
-fn locked(v: Option<&Value>) -> Option<bool> {
-    either(v, "DOOR_LOCK_STATE_LOCKED", "DOOR_LOCK_STATE_UNLOCKED")
-}
+    /// Moving towards on (true) or off (false); `None` when settled or not known.
+    pub fn moving_to(&self, v: Option<&Value>) -> Option<bool> {
+        self.pick(v, &self.moving_on_when, &self.moving_off_when)
+    }
 
-struct Spec {
-    id: &'static str,
-    label: &'static str,
-    short: &'static str,
-    toggle: &'static str,
-    on: Option<&'static str>,
-    off: Option<&'static str>,
-    path: &'static str,
-}
+    /// The reading's freshness, then on and moving to, which are known only while it is fresh.
+    fn reading(&self, state: &StateModel) -> (Freshness, Option<bool>, Option<bool>) {
+        let r = state.read(self.path.as_ref(), self.fallback.as_ref());
+        if r.freshness != Freshness::Fresh {
+            return (r.freshness, None, None);
+        }
+        (r.freshness, self.is_on(r.value), self.moving_to(r.value))
+    }
 
-impl Spec {
-    fn build(
-        self,
-        fallback: Option<Value>,
-        is_on: StateFn,
-        moving_to: Option<StateFn>,
-    ) -> ToggleDef {
-        let Spec {
-            id,
-            label,
-            short,
-            toggle,
-            on,
-            off,
-            path,
-        } = self;
-        ToggleDef {
-            id,
-            label,
-            short,
-            toggle,
-            on,
-            off,
-            path,
-            fallback,
-            is_on,
-            moving_to,
+    /// Whether it is shown and pressed only while in a ship's seat.
+    pub fn seated(&self) -> bool {
+        self.in_seat.unwrap_or(false)
+    }
+
+    /// Whether the state can be seen moving at all.
+    pub fn has_moving(&self) -> bool {
+        !self.moving_on_when.is_empty() || !self.moving_off_when.is_empty()
+    }
+
+    /// The toggle as a state of two positions, `on` and `off`, for a file's `mode` bind. A
+    /// position sets by the toggle's own on or off action, else by its flip, which the engine
+    /// sends only while the game reports the other position, fresh and still.
+    pub fn as_mode(&self) -> ModeDef {
+        let position = |name: &str, label: &str, set: Option<&S>| Position {
+            name: name.to_owned(),
+            label: label.to_owned(),
+            value: name.to_owned(),
+            set: Some(set.unwrap_or(&self.toggle).as_ref().to_owned()),
+        };
+        ModeDef {
+            id: self.id.as_ref().to_owned(),
+            label: self.label.as_ref().to_owned(),
+            path: self.path.as_ref().to_owned(),
+            in_seat: self.in_seat,
+            spooled: None,
+            shareable: self.shareable,
+            positions: vec![
+                position(
+                    ON,
+                    self.on_label.as_ref().map_or("On", AsRef::as_ref),
+                    self.on.as_ref(),
+                ),
+                position(
+                    OFF,
+                    self.off_label.as_ref().map_or("Off", AsRef::as_ref),
+                    self.off.as_ref(),
+                ),
+            ],
+            support: self.support.as_ref().map(|p| p.as_ref().to_owned()),
+            group: self.group.as_ref().map(|g| g.as_ref().to_owned()),
+        }
+    }
+
+    /// What a `mode` bind on this toggle shows: the position, and where it is moving to.
+    pub fn view_as_mode(&self, state: &StateModel) -> ModeView {
+        let r = if self.seated() && !state.in_vehicle() {
+            Reading::ABSENT
+        } else {
+            state.read(self.path.as_ref(), self.fallback.as_ref())
+        };
+        let fresh = r.value.filter(|_| r.freshness == Freshness::Fresh);
+        let name = |on: bool| if on { ON } else { OFF }.to_owned();
+        ModeView {
+            id: self.id.as_ref().to_owned(),
+            label: self.label.as_ref().to_owned(),
+            freshness: r.freshness,
+            position: self.is_on(fresh).map(name),
+            moving_to: self.moving_to(fresh).map(name),
+            raw: None,
+            raw_text: None,
+            spooled: None,
         }
     }
 }
 
-fn spec(
-    id: &'static str,
-    label: &'static str,
-    short: &'static str,
-    toggle: &'static str,
-    on_off: Option<(&'static str, &'static str)>,
-    path: &'static str,
-) -> Spec {
-    Spec {
-        id,
-        label,
-        short,
-        toggle,
-        on: on_off.map(|(on, _)| on),
-        off: on_off.map(|(_, off)| off),
-        path,
-    }
-}
-
-fn build_toggles() -> Vec<ToggleDef> {
-    let no = || Some(Value::Bool(false));
-    let empty = || Some(Value::Object(Map::new()));
-    vec![
-        spec(
-            "gear",
-            "Landing gear",
-            "GEAR",
-            "v_toggle_landing_system",
-            Some(("v_deploy_landing_system", "v_retract_landing_system")),
-            "vehicle.state.flight.state.gear",
-        )
-        .build(None, deployed, Some(deploying)),
-        spec(
-            "vtol",
-            "VTOL",
-            "VTOL",
-            "v_vtol_toggle",
-            Some(("v_vtol_on", "v_vtol_off")),
-            "vehicle.state.flight.state.vtol",
-        )
-        .build(None, deployed, Some(deploying)),
-        // "Cycle configuration": wings and similar transformations, separate from the gear.
-        spec(
-            "transform",
-            "Configuration (wings)",
-            "CONFIG",
-            "v_transform_cycle",
-            Some(("v_transform_deploy", "v_transform_retract")),
-            "vehicle.state.flight.state.transformation",
-        )
-        .build(None, deployed, Some(deploying)),
-        spec(
-            "lights",
-            "Ship lights",
-            "LIGHTS",
-            "v_lights",
-            Some(("v_lights_on", "v_lights_off")),
-            "vehicle.state.lights_enabled",
-        )
-        .build(no(), flag, None),
-        spec(
-            "power.shields",
-            "Shields power",
-            "SHLD",
-            "v_power_toggle_shields",
-            Some(("v_power_set_shields_on", "v_power_set_shields_off")),
-            "vehicle.state.power.shield_generators",
-        )
-        .build(no(), flag, None),
-        spec(
-            "power.thrusters",
-            "Thrusters power",
-            "THR",
-            "v_power_toggle_thrusters",
-            Some(("v_power_set_thrusters_on", "v_power_set_thrusters_off")),
-            "vehicle.state.power.engines",
-        )
-        .build(no(), flag, None),
-        spec(
-            "power.weapons",
-            "Weapons power",
-            "WPN",
-            "v_power_toggle_weapons",
-            Some(("v_power_set_weapons_on", "v_power_set_weapons_off")),
-            "vehicle.state.power.weapons",
-        )
-        .build(no(), flag, None),
-        spec(
-            "decoupled",
-            "Decoupled",
-            "DECPL",
-            "v_ifcs_vector_decoupling_toggle",
-            Some((
-                "v_ifcs_vector_decoupling_on",
-                "v_ifcs_vector_decoupling_off",
-            )),
-            "vehicle.state.flight.settings.ifcs_coupled",
-        )
-        .build(empty(), decoupled, None),
-        spec(
-            "gsafe",
-            "G-safe",
-            "G-SAFE",
-            "v_ifcs_toggle_gforce_safety",
-            Some(("v_ifcs_gsafe_on", "v_ifcs_gsafe_off")),
-            "vehicle.state.flight.settings.ifcs_g_safe",
-        )
-        .build(empty(), active, None),
-        spec(
-            "esp",
-            "ESP",
-            "ESP",
-            "v_ifcs_toggle_esp",
-            None,
-            "vehicle.state.flight.settings.ifcs_esp",
-        )
-        .build(empty(), active, None),
-        spec(
-            "proximity",
-            "Proximity assist",
-            "PROX",
-            "v_ifcs_proximity_assist_toggle",
-            Some(("v_ifcs_proximity_assist_on", "v_ifcs_proximity_assist_off")),
-            "vehicle.state.flight.settings.ifcs_proximity_assist",
-        )
-        .build(empty(), active, None),
-        spec(
-            "light_amp",
-            "Light amplification",
-            "NV",
-            "v_light_amplification_toggle",
-            Some(("v_light_amplification_on", "v_light_amplification_off")),
-            "vehicle.state.flight.settings.flight_light_amplification",
-        )
-        .build(no(), flag, None),
-        Spec {
-            on: Some("v_lock_all_doors"),
-            ..spec(
-                "door_locks",
-                "Door locks",
-                "LOCKS",
-                "v_toggle_all_doorlocks",
-                None,
-                "vehicle.state.doors.lock_state",
-            )
-        }
-        .build(None, locked, None),
-    ]
-}
-
-/// Every toggle the core can read, in display order.
-pub static TOGGLES: LazyLock<Vec<ToggleDef>> = LazyLock::new(build_toggles);
+/// A toggle's two positions as a `mode` bind names them.
+pub const ON: &str = "on";
+pub const OFF: &str = "off";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "UPPERCASE")]
@@ -322,46 +242,170 @@ pub const MASTER_MODE: MasterModeDef = MasterModeDef {
     set_scm: "v_master_mode_set_scm",
 };
 
-/// Actions that never run from a plain press: they destroy, eject or leave the ship open. A surface
-/// may run one only with `confirmed: true`, after its own press-and-hold with a countdown, and never
-/// from a dial, a multi-action or a sequence step.
-pub const CONFIRM_GROUP: &[&str] = &[
-    "v_self_destruct",
-    "v_eject",
-    "v_emergency_exit",
-    "v_power_set_off",
-    "v_power_toggle",
-    "v_open_all_doors",
-    "v_toggle_all_doors",
-    "v_unlock_all_doors",
-    "v_unlock_all_ports",
-    // These toggles unlock when the doors or ports are locked, so they need the same hold.
-    "v_toggle_all_doorlocks",
-    "v_toggle_all_portlocks",
-];
-
-pub fn needs_confirm(action: &str) -> bool {
-    CONFIRM_GROUP.contains(&action)
+/// Whether a sequence step may send `action`: not when its hold resolves to true (a step has no
+/// press or widget of its own, so the actions files say). The one rule on steps besides push to
+/// talk.
+pub fn holds_as_step(action: &str) -> bool {
+    crate::catalog::current().default_hold(action)
 }
 
-static TOGGLE_BY_ID: LazyLock<HashMap<&'static str, &'static ToggleDef>> =
-    LazyLock::new(|| TOGGLES.iter().map(|t| (t.id, t)).collect());
+impl Catalog {
+    /// Every shipped toggle the core can read, in display order.
+    pub fn toggles(&self) -> &[ToggleDef] {
+        &self.shipped.toggles
+    }
 
-static TOGGLE_BY_ACTION: LazyLock<HashMap<&'static str, &'static ToggleDef>> =
-    LazyLock::new(|| {
-        TOGGLES
+    pub fn toggle_by_id(&self, id: &str) -> Option<&ToggleDef> {
+        self.shipped.toggle_by_id(id)
+    }
+
+    /// The shipped toggle whose state an action changes, if the core can read that state.
+    pub fn toggle_for_action(&self, action: &str) -> Option<&ToggleDef> {
+        self.shipped
+            .toggles
             .iter()
-            .flat_map(|t| t.actions().map(move |a| (a, t)))
-            .collect()
-    });
+            .find(|t| t.actions().any(|a| a == action))
+    }
 
-pub fn toggle_by_id(id: &str) -> Option<&'static ToggleDef> {
-    TOGGLE_BY_ID.get(id).copied()
-}
+    /// An action this build has classed: the game's 5.0 list, the toggle, master mode and states
+    /// file actions, and every action that holds.
+    pub fn is_reviewed(&self, action: &str) -> bool {
+        self.game_action(action).is_some()
+            || self.toggle_for_action(action).is_some()
+            || [MASTER_MODE.cycle, MASTER_MODE.set_nav, MASTER_MODE.set_scm].contains(&action)
+            || self
+                .modes()
+                .iter()
+                .any(|m| m.set_actions().any(|a| a == action))
+            || self.default_hold(action)
+    }
 
-/// The toggle whose state an action changes, if the core can read that state.
-pub fn toggle_for_action(action: &str) -> Option<&'static ToggleDef> {
-    TOGGLE_BY_ACTION.get(action).copied()
+    /// Whether a press of `action` works, and its status shows, only while in a ship's seat: the
+    /// player's actions file, else the shipped one, else always.
+    pub fn action_in_seat(&self, action: &str) -> bool {
+        self.player
+            .actions
+            .iter()
+            .chain(&self.shipped.actions)
+            .find_map(|a| a.in_seat.filter(|_| a.name == action))
+            .unwrap_or(false)
+    }
+
+    /// Every action [`Self::is_reviewed`] passes, for a page that works out holds itself: a press
+    /// needs a hold when its action's hold says so.
+    pub fn reviewed_actions(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .game_actions()
+            .iter()
+            .map(|a| a.name.clone())
+            .chain(
+                self.toggles()
+                    .iter()
+                    .flat_map(|t| t.actions())
+                    .map(str::to_owned),
+            )
+            .chain(
+                [MASTER_MODE.cycle, MASTER_MODE.set_nav, MASTER_MODE.set_scm]
+                    .into_iter()
+                    .map(str::to_owned),
+            )
+            .chain(
+                self.modes()
+                    .iter()
+                    .flat_map(|m| m.set_actions().map(str::to_owned)),
+            )
+            .chain(self.hold_actions())
+            .collect();
+        names.sort_unstable();
+        names.dedup();
+        names
+    }
+
+    /// Whether a press of `action` holds. Hold is a key on the action only: the player's actions
+    /// file, else the shipped one, else no hold.
+    pub fn default_hold(&self, action: &str) -> bool {
+        self.player
+            .actions
+            .iter()
+            .chain(&self.shipped.actions)
+            .find(|a| a.name == action && a.hold.is_some())
+            .and_then(|a| a.hold)
+            .unwrap_or(false)
+    }
+
+    /// The action that enters `position` of a state: a toggle's own on or off action, else its
+    /// flip; a mode's position's set action. Its hold is the hold of entering that state.
+    pub fn entering(&self, state: &str, position: &str) -> Option<String> {
+        if let Some(t) = self
+            .reading_toggle(state)
+            .or_else(|| self.player.toggle(state))
+        {
+            let own = match position {
+                ON => t.on.as_ref(),
+                OFF => t.off.as_ref(),
+                _ => return None,
+            };
+            return Some(own.unwrap_or(&t.toggle).clone());
+        }
+        self.find_mode(state)?.position(position)?.set.clone()
+    }
+
+    /// Every action [`Self::action_in_seat`] gives, for a page that greys a seat's tiles itself.
+    pub fn seat_actions(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .shipped
+            .actions
+            .iter()
+            .chain(&self.player.actions)
+            .map(|a| a.name.clone())
+            .filter(|a| self.action_in_seat(a))
+            .collect();
+        names.sort_unstable();
+        names.dedup();
+        names
+    }
+
+    /// Every action [`Self::default_hold`] holds, for a page that works out holds itself.
+    pub fn hold_actions(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .shipped
+            .actions
+            .iter()
+            .chain(&self.player.actions)
+            .map(|a| a.name.clone())
+            .filter(|a| self.default_hold(a))
+            .collect();
+        names.sort_unstable();
+        names.dedup();
+        names
+    }
+
+    /// The state a key bound to this toggle can show.
+    pub fn view_toggle(&self, state: &StateModel, id: &str) -> Option<ToggleView> {
+        let t = self.toggle_by_id(id)?;
+        let view = |freshness| ToggleView {
+            id: t.id.clone(),
+            label: t.label.clone(),
+            short: t.short.clone(),
+            freshness,
+            on: None,
+            moving_to: None,
+        };
+        if t.seated() && !state.in_vehicle() {
+            return Some(view(Freshness::Absent));
+        }
+        let (freshness, on, moving_to) = self.override_toggle(id).unwrap_or(t).reading(state);
+        Some(ToggleView {
+            on,
+            moving_to,
+            ..view(freshness)
+        })
+    }
+
+    /// The state a key bound to this game action can show, if the core can read it.
+    pub fn view_for_action(&self, state: &StateModel, action: &str) -> Option<ToggleView> {
+        self.view_toggle(state, &self.toggle_for_action(action)?.id)
+    }
 }
 
 /// "spaceship_movement.v_toggle_landing_system" (keybinding catalog id) to the game's action name.
@@ -374,9 +418,9 @@ pub fn game_action_name(action_id: &str) -> &str {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename = "toggle", rename_all = "camelCase")]
 pub struct ToggleView {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub short: &'static str,
+    pub id: String,
+    pub label: String,
+    pub short: String,
     pub freshness: Freshness,
     /// `None` when the state is not known (absent, stale, not in a vehicle).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -386,41 +430,31 @@ pub struct ToggleView {
     pub moving_to: Option<bool>,
 }
 
-/// The state a key bound to this toggle can show.
-pub fn view_toggle(state: &StateModel, id: &str) -> Option<ToggleView> {
-    let t = toggle_by_id(id)?;
-    let view = |freshness| ToggleView {
-        id: t.id,
-        label: t.label,
-        short: t.short,
-        freshness,
-        on: None,
-        moving_to: None,
-    };
-    if !state.in_vehicle() {
-        return Some(view(Freshness::Absent));
-    }
-    let r = state.read(t.path, t.fallback.as_ref());
-    if r.freshness != Freshness::Fresh {
-        return Some(view(r.freshness));
-    }
-    Some(ToggleView {
-        on: (t.is_on)(r.value),
-        moving_to: t.moving_to.and_then(|f| f(r.value)),
-        ..view(r.freshness)
-    })
-}
-
-/// The state a key bound to this game action can show, if the core can read it.
-pub fn view_for_action(state: &StateModel, action: &str) -> Option<ToggleView> {
-    view_toggle(state, toggle_for_action(action)?.id)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
     use std::collections::HashSet;
+    use std::sync::LazyLock;
+
+    static BUILT_IN: LazyLock<Catalog> = LazyLock::new(Catalog::built_in);
+    static TOGGLES: LazyLock<&[ToggleDef]> = LazyLock::new(|| BUILT_IN.toggles());
+
+    fn view_toggle(state: &StateModel, id: &str) -> Option<ToggleView> {
+        BUILT_IN.view_toggle(state, id)
+    }
+
+    fn toggle_for_action(action: &str) -> Option<&'static ToggleDef> {
+        BUILT_IN.toggle_for_action(action)
+    }
+
+    fn toggle_by_id(id: &str) -> Option<&'static ToggleDef> {
+        BUILT_IN.toggle_by_id(id)
+    }
+
+    const DEPLOYED: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED";
+    const DEPLOYING: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING";
+    const RETRACTING: &str = "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING";
 
     fn ship(state: Value) -> Value {
         let mut s = json!({ "name": "Test ship" });
@@ -439,15 +473,17 @@ mod tests {
         state.ingest(&ship(
             json!({ "flight": { "state": { "gear": DEPLOYED } }, "flight_extra": 1 }),
         ));
-        let v = view_for_action(&state, "v_toggle_landing_system").unwrap();
-        assert_eq!((v.id, v.on), ("gear", Some(true)));
+        let v = BUILT_IN
+            .view_for_action(&state, "v_toggle_landing_system")
+            .unwrap();
+        assert_eq!((v.id.as_str(), v.on), ("gear", Some(true)));
 
         state.ingest(&ship(
             json!({ "flight": { "state": { "gear": RETRACTING } } }),
         ));
         let gear = view_toggle(&state, "gear").unwrap();
         assert_eq!((gear.on, gear.moving_to), (None, Some(false)));
-        assert!(view_for_action(&state, "v_invoke_ping").is_none());
+        assert!(BUILT_IN.view_for_action(&state, "v_invoke_ping").is_none());
     }
 
     #[test]
@@ -471,6 +507,7 @@ mod tests {
             ("lights", false),
             ("gsafe", false),
             ("decoupled", true),
+            ("coupled", false),
             ("esp", false),
             ("light_amp", false),
         ] {
@@ -484,6 +521,8 @@ mod tests {
             "doors": { "lock_state": "DOOR_LOCK_STATE_LOCKED" },
         })));
         assert_eq!(view_toggle(&state, "decoupled").unwrap().on, Some(false));
+        // Coupled is Decoupled read the other way round (an old inverted Decoupled tile).
+        assert_eq!(view_toggle(&state, "coupled").unwrap().on, Some(true));
         assert_eq!(view_toggle(&state, "gsafe").unwrap().on, Some(true));
         assert_eq!(view_toggle(&state, "door_locks").unwrap().on, Some(true));
     }
@@ -502,21 +541,38 @@ mod tests {
 
     #[test]
     fn catalog_is_consistent() {
-        let ids: HashSet<_> = TOGGLES.iter().map(|t| t.id).collect();
+        let ids: HashSet<_> = TOGGLES.iter().map(|t| t.id.as_str()).collect();
         assert_eq!(ids.len(), TOGGLES.len());
         for t in TOGGLES.iter() {
             for a in t.actions() {
-                assert_eq!(toggle_for_action(a).unwrap().id, t.id);
-                // The door-lock toggle unlocks when locked, so it alone needs the hold.
+                // Coupled is Decoupled read the other way round: its presses are Decoupled's.
+                let owner = if t.id == "coupled" {
+                    "decoupled"
+                } else {
+                    t.id.as_str()
+                };
+                assert_eq!(toggle_for_action(a).unwrap().id, owner);
+                // Only what can unlock or open the doors holds: the door-lock flip, the unlock,
+                // and the doors' open and flip.
                 assert_eq!(
-                    needs_confirm(a),
-                    a == "v_toggle_all_doorlocks",
-                    "{a}: only the door-lock toggle may be a toggle action in the confirm group"
+                    BUILT_IN.default_hold(a),
+                    [
+                        "v_toggle_all_doorlocks",
+                        "v_unlock_all_doors",
+                        "v_open_all_doors",
+                        "v_toggle_all_doors"
+                    ]
+                    .contains(&a),
+                    "{a}: only the door unlocks and opens may be toggle actions set to hold"
                 );
             }
         }
-        assert!(needs_confirm("v_eject"));
-        assert!(!needs_confirm("v_lights"));
+        assert!(BUILT_IN.default_hold("v_eject"));
+        let reviewed = BUILT_IN.reviewed_actions();
+        assert!(reviewed.iter().all(|a| BUILT_IN.is_reviewed(a)));
+        assert!(!reviewed.iter().any(|a| a == "v_from_a_later_game"));
+        assert!(reviewed.iter().any(|a| a == "v_set_guns_mode"));
+        assert!(!BUILT_IN.default_hold("v_lights"));
         assert_eq!(
             MASTER_MODE.read(Some(&json!("VEHICLE_MASTER_MODE_SCM"))),
             Some(MasterMode::Scm)
@@ -527,5 +583,157 @@ mod tests {
             Some("v_master_mode_set_nav")
         );
         assert_eq!(MASTER_MODE.set(MasterMode::Stealth), None);
+    }
+
+    /// Each toggle read over the same values before its state functions became comparisons
+    /// (on: T F -, moving: t f -). The sample `{ "active": 1 }` is left out: a proto bool is never
+    /// 1, and the comparison reads only true and false there.
+    #[test]
+    fn every_toggle_reads_as_its_state_function_did() {
+        let samples = [
+            json!(null),
+            json!(true),
+            json!(false),
+            json!(0),
+            json!(1),
+            json!("x"),
+            json!([]),
+            json!({}),
+            json!({ "active": true }),
+            json!({ "active": false }),
+            json!(DEPLOYED),
+            json!("VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"),
+            json!(DEPLOYING),
+            json!(RETRACTING),
+            json!("DOOR_LOCK_STATE_LOCKED"),
+            json!("DOOR_LOCK_STATE_UNLOCKED"),
+        ];
+        let code = |on: Option<bool>, moving: Option<bool>| {
+            let on = match on {
+                Some(true) => 'T',
+                Some(false) => 'F',
+                None => '-',
+            };
+            let moving = match moving {
+                Some(true) => 't',
+                Some(false) => 'f',
+                None => '-',
+            };
+            format!("{on}{moving}")
+        };
+        let expected = [
+            ("gear", "--------------------T-F--t-f----"),
+            ("vtol", "--------------------T-F--t-f----"),
+            ("transform", "--------------------T-F--t-f----"),
+            ("lights", "--T-F---------------------------"),
+            ("power.shields", "--T-F---------------------------"),
+            ("power.thrusters", "--T-F---------------------------"),
+            ("power.weapons", "--T-F---------------------------"),
+            ("decoupled", "------------T-T-F-T-------------"),
+            ("gsafe", "------------F-F-T-F-------------"),
+            ("esp", "------------F-F-T-F-------------"),
+            ("proximity", "------------F-F-T-F-------------"),
+            ("light_amp", "--T-F---------------------------"),
+            ("door_locks", "----------------------------T-F-"),
+            ("flight.cruise", "--T-F---------------------------"),
+            (
+                "flight.gravity_compensation",
+                "--T-F---------------------------",
+            ),
+            ("flight.speed_limiter", "--T-F---------------------------"),
+            ("weapons.gimbals_locked", "--T-F---------------------------"),
+            (
+                "weapons.precision_lines",
+                "--T-F---------------------------",
+            ),
+            ("weapons.use_lag_pips", "--T-F---------------------------"),
+            (
+                "weapons.use_fading_pips",
+                "--T-F---------------------------",
+            ),
+            ("weapons.magnified_ui", "--T-F---------------------------"),
+            ("weapons.staggered_fire", "--T-F---------------------------"),
+            ("coupled", "------------F-F-T-F-------------"),
+            // The doors read their open state, which no sample above is.
+            ("ship.doors", "--------------------------------"),
+        ];
+        for (id, want) in expected {
+            let t = toggle_by_id(id).unwrap();
+            let got: String = samples
+                .iter()
+                .map(|s| code(t.is_on(Some(s)), t.moving_to(Some(s))))
+                .collect();
+            assert_eq!(got, want, "{id}");
+            assert_eq!((t.is_on(None), t.moving_to(None)), (None, None));
+        }
+        assert_eq!(expected.len(), TOGGLES.len());
+        let doors = toggle_by_id("ship.doors").unwrap();
+        assert_eq!(
+            doors.is_on(Some(&json!("DOOR_OPEN_STATE_OPENED"))),
+            Some(true)
+        );
+        assert_eq!(
+            doors.is_on(Some(&json!("DOOR_OPEN_STATE_CLOSED"))),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn every_shipped_state_is_in_seat_and_the_older_vehicle_key_still_reads() {
+        // The weapon settings are values too, which read on foot; their presses keep the seat on
+        // their actions.
+        let reads_on_foot: Vec<&str> = TOGGLES
+            .iter()
+            .filter(|t| !t.seated())
+            .map(|t| t.id.as_str())
+            .collect();
+        assert_eq!(
+            reads_on_foot,
+            [
+                "weapons.gimbals_locked",
+                "weapons.precision_lines",
+                "weapons.use_lag_pips",
+                "weapons.use_fading_pips",
+                "weapons.magnified_ui",
+                "weapons.staggered_fire",
+            ]
+        );
+        for t in TOGGLES.iter() {
+            assert!(t.actions().all(|a| BUILT_IN.action_in_seat(a)), "{}", t.id);
+        }
+        assert!(BUILT_IN.modes().iter().all(ModeDef::seated));
+        let file = r#"{ "format": 1,
+            "toggles": [{ "id": "t", "label": "T", "short": "T", "toggle": "v_t", "path": "actor.t",
+                          "onWhen": [true], "offWhen": [false], "vehicle": true }],
+            "modes": [{ "id": "m", "label": "M", "path": "actor.m", "vehicle": true, "positions": [] }] }"#;
+        let parsed = crate::engine::modes::parse_states::<String>(file).unwrap();
+        assert_eq!(parsed.toggles[0].in_seat, Some(true));
+        assert_eq!(parsed.modes[0].in_seat, Some(true));
+        // Written back, the mode says inSeat.
+        let back = serde_json::to_value(&parsed.modes[0]).unwrap();
+        assert_eq!(
+            (back.get("inSeat"), back.get("vehicle")),
+            (Some(&json!(true)), None)
+        );
+    }
+
+    #[test]
+    fn a_switch_in_seat_shows_nothing_on_foot_and_one_that_is_not_shows_its_state() {
+        let on_foot = {
+            let mut s = StateModel::default();
+            s.ingest(&json!({ "weapons": { "settings": { "gimbals_locked": true } } }));
+            s
+        };
+        let gimbals = toggle_by_id("weapons.gimbals_locked").unwrap();
+        assert_eq!(
+            view_toggle(&on_foot, &gimbals.id).unwrap().freshness,
+            Freshness::Fresh
+        );
+        assert_eq!(gimbals.view_as_mode(&on_foot).position.as_deref(), Some(ON));
+        let seated = ToggleDef {
+            in_seat: Some(true),
+            ..gimbals.clone()
+        };
+        assert_eq!(seated.view_as_mode(&on_foot).position, None);
     }
 }

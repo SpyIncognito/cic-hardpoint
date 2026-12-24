@@ -1,0 +1,54 @@
+{
+ "format": 3,
+ "widgets": {
+  "esp": {
+   "name": "ESP",
+   "category": "Ship",
+   "tip": "ESP as the game reports it. The game has only a toggle for it, so every key flips it.",
+   "data": "esp",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "action-button": {
+     "name": "Toggle key"
+    },
+    "push-round": {
+     "name": "Push, round cap",
+     "type": "push-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_toggle_esp"
+      }
+     }
+    },
+    "push-square": {
+     "name": "Push, square key",
+     "type": "push-square-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_toggle_esp"
+      }
+     }
+    },
+    "push-wide": {
+     "name": "Push, wide bar",
+     "type": "push-wide-momentary",
+     "states": {
+      "pressed": {
+       "action": "v_ifcs_toggle_esp"
+      }
+     }
+    },
+    "readout": {},
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {},
+    "rocker": {},
+    "rocker-vertical": {}
+   },
+   "default": "action-button"
+  }
+ }
+}

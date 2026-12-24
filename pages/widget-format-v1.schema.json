@@ -1,0 +1,1426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hardpoint.local/widget-format-v1.schema.json",
+  "title": "Hardpoint widget, format 1 (draft)",
+  "description": "docs/widget-format-v1.md. The page parses every formula and path again with the strict grammar; this schema checks the shape.",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "name",
+    "tip",
+    "layers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "tip": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "copiedFrom": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 20
+        }
+      }
+    },
+    "size": {
+      "type": "object",
+      "required": [
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        }
+      }
+    },
+    "binds": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/bind"
+      }
+    },
+    "tables": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/table"
+      }
+    },
+    "let": {
+      "$ref": "#/$defs/lets"
+    },
+    "state": {
+      "$ref": "#/$defs/formula"
+    },
+    "layers": {
+      "$ref": "#/$defs/layers"
+    },
+    "press": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/press"
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/numberOption"
+      },
+      "properties": {
+        "orientation": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "iconColours": {
+          "enum": [
+            "theme",
+            "file"
+          ]
+        }
+      },
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$"
+      }
+    },
+    "icons": {
+      "description": "On disk: per icon, per state, a file name in the widget's folder. The service sends geometry in its place (docs section 6a).",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "anyOf": [
+          {
+            "required": [
+              "idle"
+            ]
+          },
+          {
+            "required": [
+              "off"
+            ]
+          }
+        ],
+        "properties": {
+          "idle": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          },
+          "pressed": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          },
+          "on": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          },
+          "off": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          },
+          "changing": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          },
+          "refused": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          },
+          "nodata": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}\\.svg$"
+          }
+        }
+      }
+    },
+    "images": {
+      "description": "Draft: the widget pictures, by name, each a .png or .webp file in its folder, used only as masks.",
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,60}\\.(png|webp)$"
+      }
+    },
+    "keyWords": {
+      "description": "Draft: how the widget's keys size their words (section 6c): own, each alone (the default), or same, all at the size the longest needs.",
+      "enum": [
+        "own",
+        "same"
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,40}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^(?!app_|_)[A-Za-z][A-Za-z0-9_]{0,31}$",
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype",
+          "and",
+          "or",
+          "not",
+          "true",
+          "false",
+          "missing"
+        ]
+      }
+    },
+    "formula": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 400
+        },
+        {
+          "type": "number",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "lets": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/formula"
+      }
+    },
+    "bind": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.]{1,64}$"
+            },
+            "as": {
+              "enum": [
+                "number",
+                "text",
+                "on",
+                "fraction",
+                "tone",
+                "scaled",
+                "scale",
+                "lamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "as"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40})?$"
+            },
+            "as": {
+              "enum": [
+                "position",
+                "raw",
+                "spooled",
+                "movingTo"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "list"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "list": {
+              "enum": [
+                "shieldFaces",
+                "countermeasures"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "type": "number",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        }
+      ]
+    },
+    "table": {
+      "oneOf": [
+        {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "maxLength": 40,
+            "not": {
+              "enum": [
+                "__proto__",
+                "constructor",
+                "prototype"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": -1000000000,
+              "maximum": 1000000000
+            }
+          }
+        }
+      ]
+    },
+    "repeat": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "as",
+            "from",
+            "to",
+            "step"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "as": {
+              "$ref": "#/$defs/name"
+            },
+            "from": {
+              "$ref": "#/$defs/formula"
+            },
+            "to": {
+              "$ref": "#/$defs/formula"
+            },
+            "step": {
+              "$ref": "#/$defs/formula"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "each",
+            "as"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "each": {
+              "$ref": "#/$defs/name"
+            },
+            "as": {
+              "$ref": "#/$defs/name"
+            },
+            "index": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        }
+      ]
+    },
+    "common": {
+      "type": "object",
+      "properties": {
+        "show": {
+          "$ref": "#/$defs/formula"
+        },
+        "opacity": {
+          "$ref": "#/$defs/formula"
+        },
+        "role": {
+          "$ref": "#/$defs/formula"
+        },
+        "tone": {
+          "$ref": "#/$defs/formula"
+        },
+        "let": {
+          "$ref": "#/$defs/lets"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
+        "fill": {
+          "$ref": "#/$defs/formula"
+        },
+        "stroke": {
+          "$ref": "#/$defs/formula"
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/formula"
+        },
+        "filter": {
+          "$ref": "#/$defs/formula"
+        },
+        "dashes": {
+          "$ref": "#/$defs/formula"
+        },
+        "ends": {
+          "$ref": "#/$defs/formula"
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "textKeys": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/formula"
+        },
+        "size": {
+          "$ref": "#/$defs/formula"
+        },
+        "anchor": {
+          "$ref": "#/$defs/formula"
+        },
+        "scaleX": {
+          "$ref": "#/$defs/formula"
+        },
+        "fit": {
+          "type": "object",
+          "required": [
+            "width"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "$ref": "#/$defs/formula"
+            }
+          }
+        },
+        "overlap": {
+          "const": "skip"
+        },
+        "line": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "group"
+            },
+            "x": true,
+            "y": true,
+            "scale": true,
+            "layers": {
+              "$ref": "#/$defs/layers"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "tilt": {
+              "$ref": "#/$defs/formula"
+            },
+            "axis": {
+              "enum": [
+                "x",
+                "y"
+              ]
+            },
+            "clip": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "^[MLHVCSQTAZmlhvcsqtaz0-9eE .,+-]+$"
+            },
+            "dashes": true,
+            "mask": {
+              "description": "Draft: the group seen through one of the widget images (section 6).",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "image",
+                "x",
+                "y",
+                "w",
+                "h"
+              ],
+              "properties": {
+                "image": {
+                  "$ref": "#/$defs/id"
+                },
+                "x": {
+                  "$ref": "#/$defs/formula"
+                },
+                "y": {
+                  "$ref": "#/$defs/formula"
+                },
+                "w": {
+                  "$ref": "#/$defs/formula"
+                },
+                "h": {
+                  "$ref": "#/$defs/formula"
+                }
+              }
+            },
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "line"
+            },
+            "x1": {
+              "$ref": "#/$defs/formula"
+            },
+            "y1": {
+              "$ref": "#/$defs/formula"
+            },
+            "x2": {
+              "$ref": "#/$defs/formula"
+            },
+            "y2": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dash": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashOffset": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "rect"
+            },
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "w": {
+              "$ref": "#/$defs/formula"
+            },
+            "h": {
+              "$ref": "#/$defs/formula"
+            },
+            "rx": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dash": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashOffset": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "circle"
+            },
+            "cx": {
+              "$ref": "#/$defs/formula"
+            },
+            "cy": {
+              "$ref": "#/$defs/formula"
+            },
+            "r": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dash": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashOffset": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "arc"
+            },
+            "cx": {
+              "$ref": "#/$defs/formula"
+            },
+            "cy": {
+              "$ref": "#/$defs/formula"
+            },
+            "r": {
+              "$ref": "#/$defs/formula"
+            },
+            "from": {
+              "$ref": "#/$defs/formula"
+            },
+            "to": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dash": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashOffset": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "d"
+          ],
+          "properties": {
+            "type": {
+              "const": "path"
+            },
+            "d": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "^[MLHVCSQTAZmlhvcsqtaz0-9eE .,+-]+$"
+            },
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dash": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashOffset": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/textKeys"
+            }
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "text": true,
+            "size": true,
+            "anchor": true,
+            "scaleX": true,
+            "fit": true,
+            "overlap": true,
+            "line": true,
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "row"
+            },
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "width": {
+              "$ref": "#/$defs/formula"
+            },
+            "anchor": {
+              "$ref": "#/$defs/formula"
+            },
+            "gap": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "$ref": "#/$defs/formula"
+                }
+              ]
+            },
+            "line": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/rowItem"
+              }
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "sample"
+          ],
+          "properties": {
+            "type": {
+              "const": "trace"
+            },
+            "x0": {
+              "$ref": "#/$defs/formula"
+            },
+            "x1": {
+              "$ref": "#/$defs/formula"
+            },
+            "seconds": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "amp": {
+              "$ref": "#/$defs/formula"
+            },
+            "sample": {
+              "$ref": "#/$defs/formula"
+            },
+            "head": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "dashes": true,
+            "sweep": {
+              "type": "boolean",
+              "description": "Draft: write left to right and start again, as a monitor does."
+            },
+            "ends": true
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "icon"
+            },
+            "name": {
+              "description": "One of the app's icon names, or one per state (draft).",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,40}$"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "properties": {
+                    "idle": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "pressed": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "off": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "changing": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "nodata": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "size": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": true,
+            "opacity": true,
+            "role": true,
+            "tone": true,
+            "let": true,
+            "repeat": true,
+            "fill": true,
+            "stroke": true,
+            "strokeWidth": true,
+            "filter": true,
+            "file": {
+              "description": "One of the widget's own icons, or one per state (draft).",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,40}$"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "properties": {
+                    "idle": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "pressed": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "off": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "changing": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "nodata": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/formula"
+            },
+            "dashes": true,
+            "ends": true
+          },
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "name"
+              ],
+              "not": {
+                "required": [
+                  "file"
+                ]
+              }
+            },
+            {
+              "required": [
+                "file"
+              ],
+              "not": {
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "description": "Draft: the app's key, drawn from data only (section 6c). No look keys: the app draws it.",
+          "properties": {
+            "type": {
+              "const": "key"
+            },
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            },
+            "w": {
+              "$ref": "#/$defs/formula"
+            },
+            "h": {
+              "$ref": "#/$defs/formula"
+            },
+            "show": {
+              "$ref": "#/$defs/formula"
+            },
+            "label": {
+              "$ref": "#/$defs/formula"
+            },
+            "meaning": {
+              "$ref": "#/$defs/formula"
+            },
+            "words": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/$defs/formula"
+              }
+            },
+            "sub": {
+              "$ref": "#/$defs/formula",
+              "description": "Draft: a small label line under the words."
+            },
+            "short": {
+              "$ref": "#/$defs/formula",
+              "description": "The first word's short form, drawn in its place when the word does not fit on one line."
+            },
+            "wordsWhenSmall": {
+              "description": "Draft: hide, the key shows its icon alone when there is no room for it beside the words; keep (the default).",
+              "enum": [
+                "hide",
+                "keep"
+              ]
+            },
+            "icon": {
+              "description": "One of the app's icon names, or one per meaning.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,40}$"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "properties": {
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "off": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "warn": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "bad": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "sel": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "arm": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "nd": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "ok": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "file": {
+              "description": "One of the widget's own icons, or one per meaning.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,40}$"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "properties": {
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "off": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "warn": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "bad": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "sel": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "arm": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    },
+                    "nd": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]{1,40}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "press": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$"
+            }
+          },
+          "required": [
+            "type",
+            "x",
+            "y",
+            "w",
+            "h",
+            "meaning"
+          ],
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "icon",
+              "file"
+            ]
+          }
+        }
+      ]
+    },
+    "rowItem": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/textKeys"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "text": true,
+        "size": true,
+        "anchor": true,
+        "scaleX": true,
+        "fit": true,
+        "overlap": true,
+        "align": {
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "shorten": {
+          "type": "boolean"
+        },
+        "show": {
+          "$ref": "#/$defs/formula"
+        },
+        "opacity": {
+          "$ref": "#/$defs/formula"
+        },
+        "role": {
+          "$ref": "#/$defs/formula"
+        },
+        "tone": {
+          "$ref": "#/$defs/formula"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "press": {
+      "type": "object",
+      "required": [
+        "id",
+        "x",
+        "y",
+        "w",
+        "h",
+        "send"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "x": {
+          "$ref": "#/$defs/formula"
+        },
+        "y": {
+          "$ref": "#/$defs/formula"
+        },
+        "w": {
+          "$ref": "#/$defs/formula"
+        },
+        "h": {
+          "$ref": "#/$defs/formula"
+        },
+        "show": {
+          "$ref": "#/$defs/formula"
+        },
+        "send": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "action"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_]{1,80}$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "position"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40})?$"
+                },
+                "position": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,40}$"
+                }
+              }
+            }
+          ]
+        },
+        "until": {
+          "$ref": "#/$defs/formula"
+        },
+        "wait": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "tip": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "steps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pressed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "sent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "refused": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          }
+        },
+        "ring": {
+          "description": "Where the hold ring's centre sits, in widget px; without it the ring sits in the area's top right corner.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/formula"
+            },
+            "y": {
+              "$ref": "#/$defs/formula"
+            }
+          }
+        }
+      }
+    },
+    "numberOption": {
+      "description": "Draft. A number the player sets on the board; its name is a formula name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "number": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    }
+  }
+}

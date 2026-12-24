@@ -1,0 +1,21 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "actor.external_temperature",
+    "name": "External temperature",
+    "group": "Actor",
+    "tip": "The temperature outside, on a dial with the catalog's caution and danger bands.",
+    "type": "number",
+    "data": {
+      "value": "actor.external_temperature"
+    },
+    "default": "readout",
+    "looks": {
+      "dial": {
+        "use": "gauge-dial",
+        "textBoxes": {"title": {"text": "Outside temp"}}
+      },
+      "*": {}
+    }
+  }
+}

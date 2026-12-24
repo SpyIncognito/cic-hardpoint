@@ -1,0 +1,25 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.fuel": {
+   "name": "Fuel",
+   "category": "Panels",
+   "tip": "Hydrogen and quantum fuel together.",
+   "data": {
+    "hydrogen": "ship.hydrogen_fuel",
+    "quantum": "ship.quantum_fuel"
+   },
+   "theme": "default",
+   "types": {
+    "bars": {
+     "type": "fuel-bars"
+    },
+    "low-warn": {
+     "type": "fuel-low-warn"
+    },
+    "*": {}
+   },
+   "default": "bars"
+  }
+ }
+}

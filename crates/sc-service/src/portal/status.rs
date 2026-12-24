@@ -6,7 +6,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 use sc_core::ControlCore;
-use sc_core::engine::{SequenceProgress, TOGGLES, ToggleView};
+use sc_core::catalog::Catalog;
+use sc_core::engine::{SequenceProgress, ToggleView};
 use sc_core::js;
 use sc_core::state::values::DASH;
 use sc_core::state::{Freshness, StateModel};
@@ -17,10 +18,10 @@ pub use fleet_proto::card::{Reading, Tone};
 
 /// `action`: the game's toggle for it, sent when its state is not known.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct ToggleTile {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub action: &'static str,
+pub struct ToggleTile<'a> {
+    pub id: &'a str,
+    pub label: &'a str,
+    pub action: &'a str,
     pub state: String,
     pub tone: Tone,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -35,13 +36,13 @@ pub struct Shields {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct StatusModel {
+pub struct StatusModel<'a> {
     pub link: LinkStatus,
     pub in_ship: bool,
     pub ship: String,
     pub flight: Vec<Reading>,
     pub power: Vec<Reading>,
-    pub toggles: Vec<ToggleTile>,
+    pub toggles: Vec<ToggleTile<'a>>,
     pub master_mode: String,
     pub shields: Shields,
     pub hull: Reading,
@@ -71,12 +72,12 @@ pub fn tone_of_text(text: &str, fraction: Option<f64>, on: Option<bool>) -> Tone
 }
 
 /// A toggle as a tile: the game's words for its states, MOVING while it moves.
-pub fn tile(
-    id: &'static str,
-    label: &'static str,
-    action: &'static str,
+pub fn tile<'a>(
+    id: &'a str,
+    label: &'a str,
+    action: &'a str,
     view: Option<&ToggleView>,
-) -> ToggleTile {
+) -> ToggleTile<'a> {
     let (on_word, off_word) = match id {
         "gear" => ("DOWN", "UP"),
         "door_locks" => ("LOCKED", "UNLOCKED"),
@@ -110,8 +111,8 @@ pub fn tile(
     }
 }
 
-fn read(core: &ControlCore, id: &str, label: Option<&str>) -> Reading {
-    let v = core.value(id);
+fn read(core: &ControlCore, cat: &Catalog, id: &str, label: Option<&str>) -> Reading {
+    let v = core.value(cat, id);
     let text = v
         .as_ref()
         .map_or_else(|| DASH.to_owned(), |v| v.text.clone());
@@ -127,8 +128,8 @@ fn read(core: &ControlCore, id: &str, label: Option<&str>) -> Reading {
     }
 }
 
-fn reads(core: &ControlCore, ids: &[&str]) -> Vec<Reading> {
-    ids.iter().map(|id| read(core, id, None)).collect()
+fn reads(core: &ControlCore, cat: &Catalog, ids: &[&str]) -> Vec<Reading> {
+    ids.iter().map(|id| read(core, cat, id, None)).collect()
 }
 
 fn info(label: &str, text: String, known: bool) -> Reading {
@@ -218,7 +219,7 @@ fn weapon_counts(state: &StateModel) -> Vec<Reading> {
     ]
 }
 
-pub fn build_status(core: &ControlCore) -> StatusModel {
+pub fn build_status<'a>(core: &ControlCore, cat: &'a Catalog) -> StatusModel<'a> {
     let (in_ship, faces, counts) = {
         let state = core
             .state()
@@ -227,7 +228,7 @@ pub fn build_status(core: &ControlCore) -> StatusModel {
         let in_ship = state.in_vehicle();
         (in_ship, shield_faces(&state), weapon_counts(&state))
     };
-    let text_of = |id: &str| core.value(id).map(|v| v.text);
+    let text_of = |id: &str| core.value(cat, id).map(|v| v.text);
     let cautions = [
         "pwr", "wpn", "thr", "shld", "cool", "qdrv", "radr", "prox", "hit", "misl",
     ];
@@ -241,6 +242,7 @@ pub fn build_status(core: &ControlCore) -> StatusModel {
         },
         flight: reads(
             core,
+            cat,
             &[
                 "ship.speed",
                 "ship.altitude",
@@ -252,6 +254,7 @@ pub fn build_status(core: &ControlCore) -> StatusModel {
         ),
         power: reads(
             core,
+            cat,
             &[
                 "power.powerplants",
                 "power.coolers",
@@ -261,26 +264,28 @@ pub fn build_status(core: &ControlCore) -> StatusModel {
                 "power.shield_emitters",
             ],
         ),
-        toggles: TOGGLES
+        toggles: cat
+            .toggles()
             .iter()
-            .map(|t| tile(t.id, t.label, t.toggle, core.view_toggle(t.id).as_ref()))
+            .map(|t| tile(&t.id, &t.label, &t.toggle, core.view_toggle(&t.id).as_ref()))
             .collect(),
         master_mode: text_of("ship.master_mode").unwrap_or_else(|| DASH.to_owned()),
         shields: Shields {
-            level: read(core, "ship.shields", None),
+            level: read(core, cat, "ship.shields", None),
             faces,
         },
-        hull: read(core, "ship.hull", None),
-        fuel: reads(core, &["ship.hydrogen_fuel", "ship.quantum_fuel"]),
+        hull: read(core, cat, "ship.hull", None),
+        fuel: reads(core, cat, &["ship.hydrogen_fuel", "ship.quantum_fuel"]),
         cautions: cautions
             .iter()
-            .map(|k| read(core, &format!("caution.{k}"), Some(&k.to_uppercase())))
+            .map(|k| read(core, cat, &format!("caution.{k}"), Some(&k.to_uppercase())))
             .collect(),
-        weapons: std::iter::once(read(core, "weapons.preset", None))
+        weapons: std::iter::once(read(core, cat, "weapons.preset", None))
             .chain(counts)
             .collect(),
         vitals: reads(
             core,
+            cat,
             &[
                 "actor.health",
                 "actor.oxygen",
@@ -312,9 +317,9 @@ mod tests {
     #[test]
     fn tiles_use_the_games_words() {
         let view = |on, moving_to, freshness| ToggleView {
-            id: "gear",
-            label: "Gear",
-            short: "GEAR",
+            id: "gear".into(),
+            label: "Gear".into(),
+            short: "GEAR".into(),
             freshness,
             on,
             moving_to,

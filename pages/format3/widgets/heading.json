@@ -1,0 +1,18 @@
+{
+ "format": 3,
+ "widgets": {
+  "ship.heading": {
+   "name": "Heading",
+   "category": "Ship",
+   "tip": "The ship's heading as the game reports it, 0 to 360 degrees.",
+   "data": "ship.heading",
+   "theme": "default",
+   "types": {
+    "compass": {},
+    "compass-tape": {},
+    "*": {}
+   },
+   "default": "compass"
+  }
+ }
+}

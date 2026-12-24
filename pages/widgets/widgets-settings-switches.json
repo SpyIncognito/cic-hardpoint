@@ -1,0 +1,701 @@
+{
+  "format": 2,
+  "widgets": [
+    {
+      "id": "flight.cruise",
+      "name": "Cruise mode",
+      "group": "Flight",
+      "tip": "Cruise mode as the game reports it. Enable, disable and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "flight.cruise"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "CRUISE"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "flight.gravity_compensation",
+      "name": "Gravity compensation",
+      "group": "Flight",
+      "tip": "Gravity compensation as the game reports it. Enable, disable and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "flight.gravity_compensation"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "GRAV CMP"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "flight.speed_limiter",
+      "name": "Speed limiter",
+      "group": "Flight",
+      "tip": "The speed limiter as the game reports it. Enable, disable and toggle are its presses; raise and lower stay their own actions.",
+      "type": "switch",
+      "data": {
+        "state": "flight.speed_limiter"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "SPD LIM"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "weapons.gimbals_locked",
+      "name": "Gimbals locked",
+      "group": "Weapons",
+      "tip": "Whether the gimbals are locked, as the game reports it. Lock, unlock and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "weapons.gimbals_locked"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "GMBL LCK"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "Lock key",
+          "options": {
+            "phrase": "Lock"
+          }
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Unlock key",
+          "options": {
+            "phrase": "Unlock"
+          }
+        },
+        "rocker": {"use": "rocker", "size": [4, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [4, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "weapons.precision_lines",
+      "name": "Precision lines",
+      "group": "Weapons",
+      "tip": "The PIP precision lines as the game reports them. On, off and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "weapons.precision_lines"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "PREC LN"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "weapons.use_lag_pips",
+      "name": "Lead or lag pips",
+      "group": "Weapons",
+      "tip": "Lag or lead PIPs, as the game reports them. Set lag, set lead and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "weapons.use_lag_pips"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "LAG PIP"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "Lag key",
+          "options": {
+            "phrase": "Set lag"
+          }
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Lead key",
+          "options": {
+            "phrase": "Set lead"
+          }
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "weapons.use_fading_pips",
+      "name": "Fade pips",
+      "group": "Weapons",
+      "tip": "PIP fading as the game reports it. On, off and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "weapons.use_fading_pips"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "FADE PIP"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical", "size": [2, 4]},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "weapons.magnified_ui",
+      "name": "Magnify symbology",
+      "group": "Weapons",
+      "tip": "The gunnery UI magnification as the game reports it. On, off and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "weapons.magnified_ui"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "MAGNIFY"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "weapons.staggered_fire",
+      "name": "Staggered fire",
+      "group": "Weapons",
+      "tip": "Staggered fire as the game reports it. On, off and toggle are its presses.",
+      "type": "switch",
+      "data": {
+        "state": "weapons.staggered_fire"
+      },
+      "default": "button",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "STAGGER"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "On key"
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Off key"
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "ship.doors",
+      "name": "Doors",
+      "group": "Ship",
+      "tip": "Whether the doors are open, as the game reports it. Open, close and toggle all doors are its presses; opening needs a hold.",
+      "type": "switch",
+      "data": {
+        "state": "ship.doors"
+      },
+      "default": "readout",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "button": {
+          "use": "button"
+        },
+        "light-switch": {
+          "use": "light-switch"
+        },
+        "push": {
+          "use": "push-round",
+          "type": "action",
+          "press": "latch",
+          "textBoxes": {
+            "word": {"text": "DOORS"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-key": {
+          "use": "on-key",
+          "name": "Open key",
+          "options": {
+            "phrase": "Open"
+          }
+        },
+        "off-key": {
+          "use": "off-key",
+          "name": "Close key",
+          "options": {
+            "phrase": "Close"
+          }
+        },
+        "rocker": {"use": "rocker", "size": [3, 2], "name": "Rocker, two way"},
+        "rocker-vertical": {"use": "rocker", "size": [3, 4], "options": {"orientation": "vertical"}, "name": "Rocker, two way, vertical"},
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "v_ifcs_core_toggle",
+      "name": "IFCS core",
+      "group": "Flight",
+      "tip": "IFCS core: enable, disable and toggle. The game does not report it, so the latch shows the last press sent.",
+      "type": "action",
+      "data": {
+        "action": "v_ifcs_core_toggle"
+      },
+      "default": "latch",
+      "looks": {
+        "latch": {
+          "use": "push-round",
+          "name": "Latch, last press",
+          "press": "latch",
+          "fill": {
+            "on": "v_ifcs_core_on",
+            "off": "v_ifcs_core_off"
+          },
+          "textBoxes": {
+            "word": {"text": "CORE"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-push": {
+          "use": "push-square",
+          "name": "Push, enable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_core_on"
+          },
+          "textBoxes": {
+            "word": {"text": "CORE ON"}
+          }
+        },
+        "off-push": {
+          "use": "push-square",
+          "name": "Push, disable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_core_off"
+          },
+          "textBoxes": {
+            "word": {"text": "CORE OFF"}
+          }
+        },
+        "*": {}
+      }
+    },
+    {
+      "id": "v_ifcs_stability_toggle",
+      "name": "IFCS stability",
+      "group": "Flight",
+      "tip": "IFCS stability: enable, disable and toggle. The game does not report it, so the latch shows the last press sent.",
+      "type": "action",
+      "data": {
+        "action": "v_ifcs_stability_toggle"
+      },
+      "default": "latch",
+      "looks": {
+        "latch": {
+          "use": "push-round",
+          "name": "Latch, last press",
+          "press": "latch",
+          "fill": {
+            "on": "v_ifcs_stability_on",
+            "off": "v_ifcs_stability_off"
+          },
+          "textBoxes": {
+            "word": {"text": "STABILITY"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-push": {
+          "use": "push-square",
+          "name": "Push, enable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_stability_on"
+          },
+          "textBoxes": {
+            "word": {"text": "STABILITY ON"}
+          }
+        },
+        "off-push": {
+          "use": "push-square",
+          "name": "Push, disable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_stability_off"
+          },
+          "textBoxes": {
+            "word": {"text": "STABILITY OFF"}
+          }
+        },
+        "*": {}
+      }
+    },
+    {
+      "id": "v_ifcs_wind_compensation_toggle",
+      "name": "Wind compensation",
+      "group": "Flight",
+      "tip": "Wind compensation: enable, disable and toggle. The game does not report it, so the latch shows the last press sent.",
+      "type": "action",
+      "data": {
+        "action": "v_ifcs_wind_compensation_toggle"
+      },
+      "default": "latch",
+      "looks": {
+        "latch": {
+          "use": "push-round",
+          "name": "Latch, last press",
+          "press": "latch",
+          "fill": {
+            "on": "v_ifcs_wind_compensation_on",
+            "off": "v_ifcs_wind_compensation_off"
+          },
+          "textBoxes": {
+            "word": {"text": "WIND COMP"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-push": {
+          "use": "push-square",
+          "name": "Push, enable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_wind_compensation_on"
+          },
+          "textBoxes": {
+            "word": {"text": "WIND COMP ON"}
+          }
+        },
+        "off-push": {
+          "use": "push-square",
+          "name": "Push, disable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_wind_compensation_off"
+          },
+          "textBoxes": {
+            "word": {"text": "WIND COMP OFF"}
+          }
+        },
+        "*": {}
+      }
+    },
+    {
+      "id": "v_ifcs_command_toggle",
+      "name": "IFCS command behaviour",
+      "group": "Flight",
+      "tip": "IFCS command behaviour: enable, disable and toggle. The game does not report it, so the latch shows the last press sent.",
+      "type": "action",
+      "data": {
+        "action": "v_ifcs_command_toggle"
+      },
+      "default": "latch",
+      "looks": {
+        "latch": {
+          "use": "push-round",
+          "name": "Latch, last press",
+          "press": "latch",
+          "fill": {
+            "on": "v_ifcs_command_on",
+            "off": "v_ifcs_command_off"
+          },
+          "textBoxes": {
+            "word": {"text": "COMMAND"}
+          }
+        },
+        "action-button": {
+          "use": "action-button",
+          "name": "Toggle key"
+        },
+        "on-push": {
+          "use": "push-square",
+          "name": "Push, enable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_command_on"
+          },
+          "textBoxes": {
+            "word": {"text": "COMMAND ON"}
+          }
+        },
+        "off-push": {
+          "use": "push-square",
+          "name": "Push, disable",
+          "press": "single",
+          "fill": {
+            "action": "v_ifcs_command_off"
+          },
+          "textBoxes": {
+            "word": {"text": "COMMAND OFF"}
+          }
+        },
+        "*": {}
+      }
+    }
+  ]
+}

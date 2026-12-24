@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "drake",
+  "name": "Drake",
+  "base": "drake",
+  "bars": "segmented",
+  "leadingZeros": false,
+  "faces": {
+    "condensed": ["Barlow Semi Condensed", "Bahnschrift SemiCondensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", "sans-serif"],
+    "mono": ["Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "monospace"],
+    "sans": ["system-ui", "Segoe UI", "DejaVu Sans", "sans-serif"]
+  },
+  "fonts": {
+    "text": "mono",
+    "ui": "mono",
+    "title": "mono",
+    "label": "mono",
+    "value": "mono",
+    "mono": "mono"
+  },
+  "sizes": {
+    "48": {"label": 11, "small": 12, "value": 15, "big": 22},
+    "64": {"label": 11, "small": 13, "value": 18, "big": 28},
+    "72": {"label": 12, "small": 14, "value": 20, "big": 32}
+  },
+  "colors": {
+    "bg": "#140d03",
+    "panel": "#1b1305",
+    "panel-2": "#251a08",
+    "line": "#7a5c18",
+    "fg": "#ffdc82",
+    "dim": "#d4ad52",
+    "faint": "#7d6124",
+    "value": "#ffa43a",
+    "accent": "#ffd257",
+    "select": "#ffe7a1",
+    "select-fg": "#1a1104",
+    "title-bg": "#ffe7a1",
+    "title-fg": "#1a1104",
+    "bar": "#ffe08f",
+    "ok": "#ffdc82",
+    "warn": "#ff9d2e",
+    "bad": "#ff6233",
+    "off": "#a58137",
+    "lamp-off-bg": "#170f04",
+    "lamp-off-fg": "#c8a050",
+    "lamp-nominal-bg": "#251a08",
+    "lamp-nominal-fg": "#e6c061",
+    "lamp-on-bg": "#4d3c10",
+    "lamp-on-fg": "#ffe7a1",
+    "lamp-minor-bg": "#4d2f05",
+    "lamp-minor-fg": "#ffad42",
+    "lamp-major-bg": "#4d1606",
+    "lamp-major-fg": "#ff7a4d",
+    "input-bg": "#0d0802",
+    "input-fg": "#ffdc82",
+    "input-border": "#8a6a22",
+    "input-placeholder": "#b08b3c",
+    "input-focus": "#ffd257"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "active": "generic",
+  "switchOnShipChange": false,
+  "dashboards": [
+    {
+      "id": "generic",
+      "name": "Generic",
+      "theme": "drake",
+      "cell": 64,
+      "tabs": [
+        {
+          "id": "main",
+          "name": "Main",
+          "rows": 14,
+          "widgets": [
+            {
+              "id": "mode",
+              "kind": "mode",
+              "x": 20,
+              "y": 1,
+              "w": 4,
+              "h": 4,
+              "bind": {
+                "kind": "mode"
+              },
+              "look": "selector"
+            },
+            {
+              "id": "lights",
+              "kind": "toggle",
+              "x": 0,
+              "y": 10,
+              "w": 6,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "lights"
+              },
+              "look": "switch",
+              "label": "Lights"
+            }
+          ]
+        },
+        {
+          "id": "mfd",
+          "name": "MFD left",
+          "rows": 20,
+          "widgets": [
+            {
+              "id": "status",
+              "kind": "status",
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 1,
+              "bind": {
+                "kind": "status"
+              },
+              "look": "strip"
+            },
+            {
+              "id": "speed",
+              "kind": "readout",
+              "x": 0,
+              "y": 1,
+              "w": 6,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "ship.speed"
+              },
+              "look": "number"
+            },
+            {
+              "id": "pwr",
+              "kind": "lamp",
+              "x": 22,
+              "y": 19,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.pwr"
+              },
+              "look": "square",
+              "label": "PWR"
+            }
+          ],
+          "placement": {
+            "displayLabel": "MFD Left",
+            "fullscreen": true
+          },
+          "bezel": {
+            "gamepadId": "Thrustmaster MFD #1",
+            "buttons": [
+              {
+                "button": 0,
+                "bind": {
+                  "kind": "toggle",
+                  "id": "gear"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "drake-corsair",
+      "name": "Corsair",
+      "ship": {
+        "manufacturer": "Drake Interplanetary",
+        "model": "Corsair",
+        "className": "DRAK_Corsair"
+      },
+      "theme": "drake",
+      "tabs": [
+        {
+          "id": "drake-corsair-main",
+          "name": "Main",
+          "rows": 14,
+          "widgets": [
+            {
+              "id": "mode",
+              "kind": "mode",
+              "x": 20,
+              "y": 1,
+              "w": 4,
+              "h": 4,
+              "bind": {
+                "kind": "mode"
+              },
+              "look": "selector"
+            },
+            {
+              "id": "lights",
+              "kind": "toggle",
+              "x": 0,
+              "y": 10,
+              "w": 6,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "lights"
+              },
+              "look": "switch",
+              "label": "Lights"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

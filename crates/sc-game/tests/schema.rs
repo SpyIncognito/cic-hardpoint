@@ -158,3 +158,75 @@ fn an_explicit_zero_on_the_wire_for_a_field_without_presence_is_absent() {
     // VehicleShields.level (field 1, fixed32) = 0.
     assert_eq!(decode("VehicleShields", &[0x0d, 0, 0, 0, 0]), json!({}));
 }
+
+#[test]
+fn decodes_the_5_0_fields_with_the_game_s_field_numbers() {
+    let frame = json!({
+        "header": { "sequence": "42", "game_time_unix_ms": "1797640000000" },
+        "vehicle": { "state": {
+            "class_name": "SHIP_CLASS",
+            "quantum_travel": {
+                "state": "QUANTUM_TRAVEL_STATE_TRAVELING",
+                "spool_ratio": 1,
+                "calibration_ratio": 1,
+                "destination": { "id": "Crusader", "display_name": "Crusader" },
+                "eta_seconds": 12.5,
+                "remaining_distance_m": 1500000,
+            },
+        } },
+        "actor": { "state": {
+            "operator_mode": "ACTOR_OPERATOR_MODE_FLIGHT",
+            "location": {
+                "hierarchy": [
+                    { "id": "Stanton", "display_name": "Stanton" },
+                    { "id": "Crusader", "display_name": "Crusader" },
+                ],
+                "jurisdiction": { "id": "Crusader", "display_name": "Crusader Industries" },
+                "armistice_zone": true,
+            },
+            "tracked_contract": {
+                "revision": 3,
+                "details": {
+                    "contract_id": "c-1",
+                    "title": "Delivery",
+                    "giver_name": "Giver",
+                    "current_objective": { "text": "Deliver 0/1 SCU" },
+                    "objectives_total": 1,
+                    "ends_at_unix_ms": "1797640778000",
+                },
+            },
+            "crime_stat": 2,
+        } },
+        "game": {
+            "state": "GAME_STATE_IN_GAME",
+            "menu_open": true,
+            "game_mode": "SC_Default",
+            "debug": { "fps": 60, "frame_time_ms": 16.5, "network": { "ping_ms": 40 }, "server": { "fps": 30 } },
+        },
+    });
+    assert_eq!(round_trip("TelemetryStreamResponse", &frame), frame);
+    // Hand-encoded wire bytes for the numbers the game uses: actor (6) > state (2) > crime_stat (8),
+    // and game (9) > state (1).
+    let crime = [0x32, 0x04, 0x12, 0x02, 0x40, 0x05];
+    assert_eq!(
+        decode("TelemetryStreamResponse", &crime),
+        json!({ "actor": { "state": { "crime_stat": 5 } } })
+    );
+    let game = [0x4a, 0x02, 0x08, 0x03];
+    assert_eq!(
+        decode("TelemetryStreamResponse", &game),
+        json!({ "game": { "state": "GAME_STATE_IN_GAME" } })
+    );
+}
+
+#[test]
+fn the_player_name_is_never_decoded() {
+    // actor (6) > state (2) > player_name (9) = "Pilot"
+    let bytes = [
+        0x32, 0x09, 0x12, 0x07, 0x4a, 0x05, b'P', b'i', b'l', b'o', b't',
+    ];
+    assert_eq!(
+        decode("TelemetryStreamResponse", &bytes),
+        json!({ "actor": { "state": {} } })
+    );
+}

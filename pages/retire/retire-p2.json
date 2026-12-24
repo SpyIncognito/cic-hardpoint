@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "rows": [
+    {"kind": "file", "look": "file", "of": "rocker-qtm-flt", "widget": "operator_mode", "to": "rocker-qtm-flt", "title": "Operator"},
+    {"kind": "file", "look": "file", "of": "rocker-qtm-scan-flt", "widget": "operator_mode", "to": "rocker-qtm-scan-flt", "title": "Operator"},
+    {"kind": "file", "look": "file", "of": "rocker-gun-msl", "widget": "operator_mode", "to": "rocker-gun-msl", "title": "Weapons"},
+    {"kind": "file", "look": "file", "of": "rocker-gun-centre-msl", "widget": "operator_mode", "to": "rocker-gun-centre-msl", "title": "Weapons"},
+    {"kind": "action", "look": "*", "of": "v_set_quantum_mode", "widget": "operator_mode", "to": "set-qtm-button", "title": "Set Quantum Operator Mode"},
+    {"kind": "action", "look": "*", "of": "v_set_scan_mode", "widget": "operator_mode", "to": "set-scan-button", "title": "Set Scanning Operator Mode"},
+    {"kind": "action", "look": "*", "of": "v_set_flight_mode", "widget": "operator_mode", "to": "set-flt-button", "title": "Set Flight Operator Mode"},
+    {"kind": "action", "look": "*", "of": "v_set_guns_mode", "widget": "operator_mode", "to": "set-gun-button", "title": "Set Guns Operator Mode"},
+    {"kind": "widget", "look": "*", "of": "operator_mode", "does": "qtm", "widget": "operator_mode", "to": "set-qtm-button"},
+    {"kind": "widget", "look": "*", "of": "operator_mode", "does": "scan", "widget": "operator_mode", "to": "set-scan-button"},
+    {"kind": "widget", "look": "*", "of": "operator_mode", "does": "flt", "widget": "operator_mode", "to": "set-flt-button"},
+    {"kind": "widget", "look": "*", "of": "operator_mode", "does": "gun", "widget": "operator_mode", "to": "set-gun-button"},
+
+    {"kind": "action", "look": "*", "of": "v_transform_cycle", "widget": "transform", "to": "action-button", "title": "Transform cycle"},
+    {"kind": "action", "look": "*", "of": "v_transform_deploy", "widget": "transform", "to": "deploy-button", "title": "Transform deploy"},
+    {"kind": "action", "look": "*", "of": "v_transform_retract", "widget": "transform", "to": "retract-button", "title": "Transform retract"},
+    {"kind": "widget", "look": "*", "of": "transform", "does": "on", "widget": "transform", "to": "deploy-button"},
+    {"kind": "widget", "look": "*", "of": "transform", "does": "off", "widget": "transform", "to": "retract-button"},
+
+    {"kind": "action", "look": "*", "of": "v_invoke_ping", "widget": "v_invoke_ping", "to": "action-button"},
+    {"kind": "file", "look": "file", "of": "push-round-ping", "widget": "v_invoke_ping", "to": "push-round", "word": "PING"},
+    {"kind": "file", "look": "file", "of": "push-square-ping", "widget": "v_invoke_ping", "to": "push-square", "word": "PING"},
+    {"kind": "file", "look": "file", "of": "push-wide-ping", "widget": "v_invoke_ping", "to": "push-wide", "word": "RADAR PING"},
+
+    {"kind": "file", "look": "file", "of": "g-force-peak", "widget": "ship.g_force", "to": "g-force-peak"},
+    {"kind": "file", "look": "file", "of": "heading-tape", "widget": "ship.heading", "to": "compass-tape"},
+    {"kind": "readout", "look": "tape", "of": "ship.heading", "widget": "ship.heading", "to": "compass-tape"},
+
+    {"kind": "file", "look": "file", "of": "boost-meter", "widget": "panel.boost", "to": "boost-meter"},
+    {"kind": "readout", "look": "boost-meter", "of": "ship.boost_reserves", "widget": "panel.boost", "to": "boost-meter"},
+    {"kind": "fuel", "look": "bars", "of": "", "widget": "panel.fuel", "to": "bars"},
+    {"kind": "file", "look": "file", "of": "fuel-low-warn", "widget": "panel.fuel", "to": "low-warn"},
+    {"kind": "quantum", "look": "card", "of": "", "widget": "panel.quantum", "to": "card"},
+    {"kind": "weapons", "look": "list", "of": "", "widget": "list.weapons", "to": "rows"}
+  ]
+}

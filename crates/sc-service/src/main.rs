@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use sc_game::{GameApi, GameClient, GameClientOptions, ReplayGame, ReplayOptions, parse_recording};
+use sc_game::{GameApi, ReplayGame, ReplayOptions, parse_recording};
 use sc_service::paths;
 use sc_service::{DEFAULT_PORT, Service, ServiceOptions};
 
@@ -48,7 +48,8 @@ fn parse_args() -> Result<Args, String> {
     Ok(args)
 }
 
-/// The game to follow: a recording, another telemetry server, or the local game.
+/// A recording to follow instead of the game; the game itself is set up by the service from
+/// Settings > Game connection (with `--game` or SC_GAME_ADDRESS over the saved address).
 fn game(args: &Args) -> Result<Option<Arc<dyn GameApi>>, String> {
     if let Some(file) = &args.replay {
         let text = std::fs::read_to_string(file)
@@ -61,20 +62,18 @@ fn game(args: &Args) -> Result<Option<Arc<dyn GameApi>>, String> {
         let replay = ReplayGame::new(frames, options).map_err(|e| e.to_string())?;
         return Ok(Some(Arc::new(replay)));
     }
+    Ok(None)
+}
+
+fn game_address(args: &Args) -> Result<Option<String>, String> {
     let address = args.game.clone().or_else(|| {
         std::env::var("SC_GAME_ADDRESS")
             .ok()
             .filter(|a| !a.is_empty())
     });
-    let Some(address) = address else {
-        return Ok(None);
-    };
-    let client = GameClient::new(GameClientOptions {
-        address,
-        ..GameClientOptions::default()
-    })
-    .map_err(|e| e.to_string())?;
-    Ok(Some(Arc::new(client)))
+    address
+        .map(|a| sc_service::game_connection::check_address(&a))
+        .transpose()
 }
 
 /// As the TS service: SC_MIP_PORT when it is a port other than 0, the default otherwise.
@@ -130,9 +129,17 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let game_address = match game_address(&args) {
+        Ok(a) => a,
+        Err(problem) => {
+            eprintln!("{problem}");
+            return ExitCode::FAILURE;
+        }
+    };
     let options = ServiceOptions {
         port: port(&args),
         game,
+        game_address,
         ..ServiceOptions::standard()
     };
     let service = match Service::start(options).await {

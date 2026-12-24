@@ -1,0 +1,47 @@
+{
+ "format": 3,
+ "widgets": {
+  "gear": {
+   "name": "Landing gear",
+   "category": "Ship",
+   "tip": "The landing gear as the game reports it. Deploy, retract and toggle are its presses.",
+   "data": "gear",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "button": {},
+    "light-switch": {},
+    "lever": {},
+    "gear-tile": {},
+    "gear-key": {},
+    "push": {
+     "type": "push-round-latching"
+    },
+    "toggle-button": {},
+    "deploy-button": {
+     "type": "on-key",
+     "options": {
+      "phrase": "Deploy"
+     },
+     "name": "Deploy key"
+    },
+    "retract-button": {
+     "type": "off-key",
+     "options": {
+      "phrase": "Retract"
+     },
+     "name": "Retract key"
+    },
+    "push-square-latching": {},
+    "push-wide-latching": {},
+    "push-square-momentary": {},
+    "push-wide-momentary": {},
+    "push-momentary": {},
+    "rocker": {},
+    "rocker-vertical": {},
+    "*": {}
+   },
+   "default": "lever"
+  }
+ }
+}

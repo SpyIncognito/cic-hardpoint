@@ -1,0 +1,138 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "gear-key": {
+        "name": "Landing gear key",
+        "tip": "The landing gear as a key: DOWN or UP as the game reports it, DEPLOYING or RETRACTING while it moves. A press sets the other position.",
+        "fits": [
+          "switch"
+        ],
+        "needs": { "settable": 2, "reported": true, "of": ["gear"] },
+        "size": [
+          3,
+          2
+        ],
+        "state": "known(slot.value) or known(slot.movingTo) ? '' : 'nd'",
+        "let": {
+          "down": "known(slot.value) and slot.value == 'on'",
+          "word": "known(slot.movingTo) ? (slot.movingTo == 'on' ? 'DEPLOYING' : 'RETRACTING') : known(slot.value) ? (down ? 'DOWN' : 'UP') : ''",
+          "meaning": "known(slot.movingTo) ? 'arm' : known(slot.value) ? (down ? 'on' : 'off') : missing"
+        },
+        "layers": [
+          {
+            "type": "key",
+            "show": "not down",
+            "press": "deploy",
+            "x": "pad",
+            "y": "pad",
+            "w": "W - 2 * pad",
+            "h": "H - 2 * pad",
+            "label": "'GEAR'",
+            "words": [
+              "word"
+            ],
+            "meaning": "meaning",
+            "icon": {
+              "on": "gear-down",
+              "off": "gear-up",
+              "arm": "gear-moving",
+              "nd": "gear"
+            }
+          },
+          {
+            "type": "key",
+            "show": "down",
+            "press": "retract",
+            "x": "pad",
+            "y": "pad",
+            "w": "W - 2 * pad",
+            "h": "H - 2 * pad",
+            "label": "'GEAR'",
+            "words": [
+              "word"
+            ],
+            "meaning": "meaning",
+            "icon": {
+              "on": "gear-down",
+              "off": "gear-up",
+              "arm": "gear-moving",
+              "nd": "gear"
+            }
+          }
+        ],
+        "press": [
+          {
+            "id": "deploy",
+            "show": "not down",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "until": "known(slot.value) and slot.value == 'on'",
+            "wait": 10,
+            "tip": "Lower the gear"
+          },
+          {
+            "id": "retract",
+            "show": "down",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "until": "known(slot.value) and slot.value == 'off'",
+            "wait": 10,
+            "tip": "Raise the gear"
+          }
+        ]
+      },
+      "gear-tile": {
+        "name": "Gear",
+        "tip": "The landing gear: UP, DOWN, MOVING while it deploys or retracts.",
+        "fits": [
+          "switch"
+        ],
+        "needs": { "reported": true, "of": ["gear"] },
+        "size": [
+          3,
+          2
+        ],
+        "let": {
+          "down": "known(slot.value) and slot.value == 'on'",
+          "isLanded": "false"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "label": "box.title",
+            "words": [
+              "known(slot.movingTo) ? 'MOVING' : not known(slot.value) ? '--' : isLanded ? 'LANDED' : down ? 'DOWN' : 'UP'"
+            ],
+            "sub": "known(slot.movingTo) ? (slot.movingTo == 'on' ? 'DEPLOYING' : 'RETRACTING') : ''",
+            "meaning": "known(slot.movingTo) ? 'arm' : not known(slot.value) ? missing : isLanded ? 'ok' : down ? 'on' : 'off'",
+            "icon": {
+              "arm": "gear-moving",
+              "ok": "gear-down",
+              "on": "gear-down",
+              "off": "gear-up",
+              "nd": "gear"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

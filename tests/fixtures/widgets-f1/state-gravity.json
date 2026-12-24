@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "state-gravity",
+  "version": "1.0.0",
+  "name": "Gravity",
+  "tip": "The local gravity in G, on a key that warns when it is high or low.",
+  "size": { "w": 3, "h": 2 },
+  "binds": {
+    "g": { "value": "actor.gravity", "as": "scaled" },
+    "gTone": { "value": "actor.gravity", "as": "tone" }
+  },
+  "layers": [
+    {
+      "type": "key", "x": 0, "y": 0, "w": "W", "h": "H",
+      "label": "label != '' ? label : 'Gravity'",
+      "words": ["known(g) ? g + ' G' : '--'"],
+      "sub": "known(g) ? 'LOCAL' : ''",
+      "meaning": "not known(g) ? missing : gTone == 'warn' or gTone == 'bad' ? gTone : 'off'",
+      "icon": "gravity"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+ "format": 3,
+ "widgets": {
+  "v_invoke_ping": {
+   "name": "Invoke ping",
+   "category": "Actions: Radar",
+   "tip": "Sends a radar ping. The game does not report the ping.",
+   "data": "v_invoke_ping",
+   "theme": "default",
+   "types": {
+    "action-button": {},
+    "push-round": {},
+    "push-square": {},
+    "push-wide": {},
+    "*": {}
+   },
+   "default": "push-round"
+  }
+ }
+}

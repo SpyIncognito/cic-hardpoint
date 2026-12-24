@@ -1,0 +1,1021 @@
+{
+  "schemaVersion": 2,
+  "active": "generic",
+  "switchOnShipChange": false,
+  "dashboards": [
+    {
+      "id": "generic",
+      "name": "Generic",
+      "theme": "rsi",
+      "cell": 72,
+      "tabs": [
+        {
+          "id": "rsi",
+          "name": "RSI",
+          "rows": 14,
+          "widgets": [
+            {
+              "id": "lamp-1",
+              "kind": "lamp",
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "decoupled",
+                "invert": true
+              },
+              "look": "square",
+              "label": "COUPLED"
+            },
+            {
+              "id": "lamp-2",
+              "kind": "lamp",
+              "x": 2,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "esp"
+              },
+              "look": "square",
+              "label": "ESP"
+            },
+            {
+              "id": "lamp-3",
+              "kind": "lamp",
+              "x": 4,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "gsafe"
+              },
+              "look": "square",
+              "label": "G-SAFE"
+            },
+            {
+              "id": "lamp-4",
+              "kind": "lamp",
+              "x": 6,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "flight.cruise"
+              },
+              "look": "square",
+              "label": "CRUISE"
+            },
+            {
+              "id": "lamp-5",
+              "kind": "lamp",
+              "x": 0,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "flight.speed_limiter"
+              },
+              "look": "square",
+              "label": "LIMITER"
+            },
+            {
+              "id": "lamp-6",
+              "kind": "lamp",
+              "x": 2,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "proximity"
+              },
+              "look": "square",
+              "label": "PROX"
+            },
+            {
+              "id": "lamp-7",
+              "kind": "lamp",
+              "x": 4,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "flight.gravity_compensation"
+              },
+              "look": "square",
+              "label": "GRAV C"
+            },
+            {
+              "id": "lamp-8",
+              "kind": "lamp",
+              "x": 6,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "light_amp"
+              },
+              "look": "square",
+              "label": "LT AMP"
+            },
+            {
+              "id": "lamp-9",
+              "kind": "lamp",
+              "x": 0,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "hud.advanced_scm"
+              },
+              "look": "square",
+              "label": "ADV HUD"
+            },
+            {
+              "id": "lamp-10",
+              "kind": "lamp",
+              "x": 2,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "hud.advanced_labels"
+              },
+              "look": "square",
+              "label": "LABELS"
+            },
+            {
+              "id": "lamp-11",
+              "kind": "lamp",
+              "x": 4,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "weapons.gimbals_locked"
+              },
+              "look": "square",
+              "label": "GIMBAL L"
+            },
+            {
+              "id": "lamp-12",
+              "kind": "lamp",
+              "x": 6,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "weapons.staggered_fire"
+              },
+              "look": "square",
+              "label": "STAGGER"
+            },
+            {
+              "id": "lamp-13",
+              "kind": "lamp",
+              "x": 0,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.shld"
+              },
+              "look": "square",
+              "label": "SHLD"
+            },
+            {
+              "id": "lamp-14",
+              "kind": "lamp",
+              "x": 2,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.wpn"
+              },
+              "look": "square",
+              "label": "WPN"
+            },
+            {
+              "id": "lamp-15",
+              "kind": "lamp",
+              "x": 4,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.hit"
+              },
+              "look": "square",
+              "label": "HIT"
+            },
+            {
+              "id": "lamp-16",
+              "kind": "lamp",
+              "x": 6,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.misl"
+              },
+              "look": "square",
+              "label": "MISL"
+            },
+            {
+              "id": "power-17",
+              "kind": "power",
+              "x": 8,
+              "y": 0,
+              "w": 9,
+              "h": 5,
+              "bind": {
+                "kind": "power"
+              },
+              "look": "columns"
+            },
+            {
+              "id": "shields-18",
+              "kind": "shields",
+              "x": 17,
+              "y": 0,
+              "w": 6,
+              "h": 6,
+              "bind": {
+                "kind": "shields"
+              },
+              "look": "outline"
+            },
+            {
+              "id": "toggle-19",
+              "kind": "toggle",
+              "x": 0,
+              "y": 4,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "toggle",
+                "id": "lights"
+              },
+              "look": "button",
+              "label": "Lights"
+            },
+            {
+              "id": "mode-20",
+              "kind": "mode",
+              "x": 3,
+              "y": 4,
+              "w": 4,
+              "h": 2,
+              "bind": {
+                "kind": "mode"
+              },
+              "look": "selector"
+            },
+            {
+              "id": "readout-21",
+              "kind": "readout",
+              "x": 0,
+              "y": 6,
+              "w": 4,
+              "h": 4,
+              "bind": {
+                "kind": "value",
+                "id": "ship.heading"
+              },
+              "look": "compass"
+            },
+            {
+              "id": "readout-22",
+              "kind": "readout",
+              "x": 4,
+              "y": 6,
+              "w": 6,
+              "h": 4,
+              "bind": {
+                "kind": "value",
+                "id": "ship.altitude"
+              },
+              "look": "number"
+            },
+            {
+              "id": "toggle-23",
+              "kind": "toggle",
+              "x": 10,
+              "y": 6,
+              "w": 3,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "gear"
+              },
+              "look": "lever"
+            },
+            {
+              "id": "readout-24",
+              "kind": "readout",
+              "x": 13,
+              "y": 6,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "actor.health"
+              },
+              "look": "arc"
+            },
+            {
+              "id": "readout-25",
+              "kind": "readout",
+              "x": 16,
+              "y": 6,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "ship.g_force"
+              },
+              "look": "dial"
+            },
+            {
+              "id": "readout-26",
+              "kind": "readout",
+              "x": 19,
+              "y": 6,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "actor.pressure"
+              },
+              "look": "dial"
+            },
+            {
+              "id": "quantum-27",
+              "kind": "quantum",
+              "x": 0,
+              "y": 10,
+              "w": 5,
+              "h": 2,
+              "bind": {
+                "kind": "quantum"
+              },
+              "look": "card"
+            },
+            {
+              "id": "contract-28",
+              "kind": "contract",
+              "x": 5,
+              "y": 10,
+              "w": 5,
+              "h": 3,
+              "bind": {
+                "kind": "contract"
+              },
+              "look": "card"
+            }
+          ],
+          "theme": "rsi"
+        },
+        {
+          "id": "drake",
+          "name": "DRAKE",
+          "rows": 14,
+          "widgets": [
+            {
+              "id": "lamp-29",
+              "kind": "lamp",
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "decoupled",
+                "invert": true
+              },
+              "look": "square",
+              "label": "COUPLED"
+            },
+            {
+              "id": "lamp-30",
+              "kind": "lamp",
+              "x": 2,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "esp"
+              },
+              "look": "square",
+              "label": "ESP"
+            },
+            {
+              "id": "lamp-31",
+              "kind": "lamp",
+              "x": 4,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "gsafe"
+              },
+              "look": "square",
+              "label": "G-SAFE"
+            },
+            {
+              "id": "lamp-32",
+              "kind": "lamp",
+              "x": 6,
+              "y": 0,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "flight.cruise"
+              },
+              "look": "square",
+              "label": "CRUISE"
+            },
+            {
+              "id": "lamp-33",
+              "kind": "lamp",
+              "x": 0,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "flight.speed_limiter"
+              },
+              "look": "square",
+              "label": "LIMITER"
+            },
+            {
+              "id": "lamp-34",
+              "kind": "lamp",
+              "x": 2,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "proximity"
+              },
+              "look": "square",
+              "label": "PROX"
+            },
+            {
+              "id": "lamp-35",
+              "kind": "lamp",
+              "x": 4,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "flight.gravity_compensation"
+              },
+              "look": "square",
+              "label": "GRAV C"
+            },
+            {
+              "id": "lamp-36",
+              "kind": "lamp",
+              "x": 6,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "light_amp"
+              },
+              "look": "square",
+              "label": "LT AMP"
+            },
+            {
+              "id": "lamp-37",
+              "kind": "lamp",
+              "x": 0,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "hud.advanced_scm"
+              },
+              "look": "square",
+              "label": "ADV HUD"
+            },
+            {
+              "id": "lamp-38",
+              "kind": "lamp",
+              "x": 2,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "hud.advanced_labels"
+              },
+              "look": "square",
+              "label": "LABELS"
+            },
+            {
+              "id": "lamp-39",
+              "kind": "lamp",
+              "x": 4,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "weapons.gimbals_locked"
+              },
+              "look": "square",
+              "label": "GIMBAL L"
+            },
+            {
+              "id": "lamp-40",
+              "kind": "lamp",
+              "x": 6,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "weapons.staggered_fire"
+              },
+              "look": "square",
+              "label": "STAGGER"
+            },
+            {
+              "id": "lamp-41",
+              "kind": "lamp",
+              "x": 0,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.shld"
+              },
+              "look": "square",
+              "label": "SHLD"
+            },
+            {
+              "id": "lamp-42",
+              "kind": "lamp",
+              "x": 2,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.wpn"
+              },
+              "look": "square",
+              "label": "WPN"
+            },
+            {
+              "id": "lamp-43",
+              "kind": "lamp",
+              "x": 4,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.hit"
+              },
+              "look": "square",
+              "label": "HIT"
+            },
+            {
+              "id": "lamp-44",
+              "kind": "lamp",
+              "x": 6,
+              "y": 3,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.misl"
+              },
+              "look": "square",
+              "label": "MISL"
+            },
+            {
+              "id": "power-45",
+              "kind": "power",
+              "x": 8,
+              "y": 0,
+              "w": 9,
+              "h": 5,
+              "bind": {
+                "kind": "power"
+              },
+              "look": "columns"
+            },
+            {
+              "id": "shields-46",
+              "kind": "shields",
+              "x": 17,
+              "y": 0,
+              "w": 6,
+              "h": 6,
+              "bind": {
+                "kind": "shields"
+              },
+              "look": "outline"
+            },
+            {
+              "id": "toggle-47",
+              "kind": "toggle",
+              "x": 0,
+              "y": 4,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "toggle",
+                "id": "lights"
+              },
+              "look": "button",
+              "label": "Lights"
+            },
+            {
+              "id": "mode-48",
+              "kind": "mode",
+              "x": 3,
+              "y": 4,
+              "w": 4,
+              "h": 2,
+              "bind": {
+                "kind": "mode"
+              },
+              "look": "selector"
+            },
+            {
+              "id": "readout-49",
+              "kind": "readout",
+              "x": 0,
+              "y": 6,
+              "w": 4,
+              "h": 4,
+              "bind": {
+                "kind": "value",
+                "id": "ship.heading"
+              },
+              "look": "compass"
+            },
+            {
+              "id": "readout-50",
+              "kind": "readout",
+              "x": 4,
+              "y": 6,
+              "w": 6,
+              "h": 4,
+              "bind": {
+                "kind": "value",
+                "id": "ship.altitude"
+              },
+              "look": "number"
+            },
+            {
+              "id": "toggle-51",
+              "kind": "toggle",
+              "x": 10,
+              "y": 6,
+              "w": 3,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "gear"
+              },
+              "look": "lever"
+            },
+            {
+              "id": "readout-52",
+              "kind": "readout",
+              "x": 13,
+              "y": 6,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "actor.health"
+              },
+              "look": "arc"
+            },
+            {
+              "id": "readout-53",
+              "kind": "readout",
+              "x": 16,
+              "y": 6,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "ship.g_force"
+              },
+              "look": "dial"
+            },
+            {
+              "id": "readout-54",
+              "kind": "readout",
+              "x": 19,
+              "y": 6,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "actor.pressure"
+              },
+              "look": "dial"
+            },
+            {
+              "id": "quantum-55",
+              "kind": "quantum",
+              "x": 0,
+              "y": 10,
+              "w": 5,
+              "h": 2,
+              "bind": {
+                "kind": "quantum"
+              },
+              "look": "card"
+            },
+            {
+              "id": "contract-56",
+              "kind": "contract",
+              "x": 5,
+              "y": 10,
+              "w": 5,
+              "h": 3,
+              "bind": {
+                "kind": "contract"
+              },
+              "look": "card"
+            }
+          ],
+          "theme": "drake"
+        },
+        {
+          "id": "act-rsi",
+          "name": "ACT RSI",
+          "rows": 6,
+          "widgets": [
+            {
+              "id": "action-57",
+              "kind": "action",
+              "x": 0,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_toggle_landing_system"
+              },
+              "look": "square"
+            },
+            {
+              "id": "action-58",
+              "kind": "action",
+              "x": 3,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_toggle_landing_system"
+              },
+              "look": "square",
+              "label": "Gear"
+            },
+            {
+              "id": "action-59",
+              "kind": "action",
+              "x": 6,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_master_mode_cycle"
+              },
+              "look": "square",
+              "label": "Mode"
+            },
+            {
+              "id": "action-60",
+              "kind": "action",
+              "x": 9,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_eject"
+              },
+              "look": "square",
+              "label": "Eject"
+            },
+            {
+              "id": "action-61",
+              "kind": "action",
+              "x": 0,
+              "y": 2,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "action",
+                "id": "v_flight_advanced_hud_toggle"
+              },
+              "look": "round",
+              "label": "HUD"
+            },
+            {
+              "id": "action-62",
+              "kind": "action",
+              "x": 3,
+              "y": 2,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "action",
+                "id": "v_eject"
+              },
+              "look": "round",
+              "label": "Eject"
+            },
+            {
+              "id": "action-63",
+              "kind": "action",
+              "x": 6,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "action",
+                "id": "v_master_mode_cycle"
+              },
+              "look": "square",
+              "label": "Mode"
+            },
+            {
+              "id": "sequence-64",
+              "kind": "sequence",
+              "x": 9,
+              "y": 2,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "sequence",
+                "id": "landing_prep"
+              },
+              "look": "square"
+            }
+          ],
+          "theme": "rsi"
+        },
+        {
+          "id": "act-drake",
+          "name": "ACT DRAKE",
+          "rows": 6,
+          "widgets": [
+            {
+              "id": "action-65",
+              "kind": "action",
+              "x": 0,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_toggle_landing_system"
+              },
+              "look": "square"
+            },
+            {
+              "id": "action-66",
+              "kind": "action",
+              "x": 3,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_toggle_landing_system"
+              },
+              "look": "square",
+              "label": "Gear"
+            },
+            {
+              "id": "action-67",
+              "kind": "action",
+              "x": 6,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_master_mode_cycle"
+              },
+              "look": "square",
+              "label": "Mode"
+            },
+            {
+              "id": "action-68",
+              "kind": "action",
+              "x": 9,
+              "y": 0,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_eject"
+              },
+              "look": "square",
+              "label": "Eject"
+            },
+            {
+              "id": "action-69",
+              "kind": "action",
+              "x": 0,
+              "y": 2,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "action",
+                "id": "v_flight_advanced_hud_toggle"
+              },
+              "look": "round",
+              "label": "HUD"
+            },
+            {
+              "id": "action-70",
+              "kind": "action",
+              "x": 3,
+              "y": 2,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "action",
+                "id": "v_eject"
+              },
+              "look": "round",
+              "label": "Eject"
+            },
+            {
+              "id": "action-71",
+              "kind": "action",
+              "x": 6,
+              "y": 2,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "action",
+                "id": "v_master_mode_cycle"
+              },
+              "look": "square",
+              "label": "Mode"
+            },
+            {
+              "id": "sequence-72",
+              "kind": "sequence",
+              "x": 9,
+              "y": 2,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "sequence",
+                "id": "landing_prep"
+              },
+              "look": "square"
+            }
+          ],
+          "theme": "drake"
+        }
+      ]
+    }
+  ]
+}

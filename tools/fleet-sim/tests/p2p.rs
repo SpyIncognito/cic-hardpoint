@@ -52,9 +52,11 @@ async fn hardpoint(dir: &std::path::Path) -> Service {
     Service::start(ServiceOptions {
         port: 0,
         settings_dir: Some(dir.to_owned()),
+        shipped_dir: None,
         bus_file: dir.join("bus.json"),
         game: Some(Arc::new(game) as Arc<dyn GameApi>),
         engine: EngineOptions::default(),
+        game_address: None,
         fleet_connector: None,
         relay: sc_service::relay::RelayOptions {
             bind: IpAddr::V4(Ipv4Addr::LOCALHOST),

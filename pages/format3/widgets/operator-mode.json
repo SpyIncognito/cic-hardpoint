@@ -1,0 +1,68 @@
+{
+ "format": 3,
+ "widgets": {
+  "operator_mode": {
+   "name": "Operator mode",
+   "category": "Ship",
+   "tip": "Your seat's operator mode as the game reports it: QTM, SCAN, FLT or GUN. Each position the game can set is a press.",
+   "data": "operator_mode",
+   "theme": "default",
+   "types": {
+    "rocker-qtm-flt": {
+     "type": "rocker-vertical",
+     "size": [
+      2,
+      3
+     ],
+     "name": "QTM/FLT rocker",
+     "states": {
+      "left": {
+       "action": {
+        "set": "qtm"
+       }
+      },
+      "right": {
+       "action": {
+        "set": "flt"
+       }
+      }
+     }
+    },
+    "rocker-qtm-flt-horizontal": {
+     "type": "rocker",
+     "size": [
+      3,
+      2
+     ],
+     "name": "QTM/FLT rocker, horizontal",
+     "states": {
+      "left": {
+       "action": {
+        "set": "qtm"
+       }
+      },
+      "right": {
+       "action": {
+        "set": "flt"
+       }
+      }
+     }
+    },
+    "rocker-qtm-scan-flt": {},
+    "rocker-gun-msl": {},
+    "rocker-gun-centre-msl": {},
+    "set-qtm-button": {},
+    "set-scan-button": {},
+    "set-flt-button": {},
+    "set-gun-button": {},
+    "action-button": {},
+    "push-round": {},
+    "push-square": {},
+    "push-wide": {},
+    "readout": {},
+    "*": {}
+   },
+   "default": "rocker-qtm-flt"
+  }
+ }
+}

@@ -14,6 +14,12 @@ This product includes the following, each under its own licence, kept beside it:
   Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow).
   pages/vendor/barlow-semi-condensed/ (licence: pages/vendor/barlow-semi-condensed/LICENSE)
 
+- The x-ray body pictures (pages/widgets/images/body-*.webp) are made from BodyParts3D,
+  "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0
+  International" (https://creativecommons.org/licenses/by/4.0/). We changed them: skin and bones
+  only, posed, rendered as white-on-black masks. The changes are listed in
+  pages/widgets/images/LICENSE-ASSETS.md.
+
 - The Hardpoint Fleet Status Stream Deck plugin (streamdeck/) bundles @elgato/streamdeck 3.0.4,
   @elgato/utils, @elgato/schemas, ws 8.22.1 and zod, each under the MIT License. Their licence
   texts ship in the packaged plugin as bin/THIRD_PARTY_LICENSES.txt.

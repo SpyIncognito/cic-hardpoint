@@ -1,18 +1,23 @@
 //! Every value and toggle the core can show, keyed by id, so a dashboard widget binds to any of
 //! them by id without the service knowing the layout. Absent data stays a dash.
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 use serde::ser::{SerializeMap, Serializer};
 use serde_json::Value;
 
 use sc_core::ControlCore;
-use sc_core::engine::{SequenceProgress, TOGGLES};
+use sc_core::catalog::Catalog;
+use sc_core::engine::overrides::Mark;
+use sc_core::engine::{ModeView, SequenceProgress};
 use sc_core::js;
 use sc_core::state::values::DASH;
-use sc_core::state::{Freshness, VALUES, ValueView, value_def};
+use sc_core::state::{Freshness, ValueView};
 use sc_game::LinkStatus;
 
 use super::model::OnOff;
+use crate::fleet::card::{LIFE_VALUE, Life, life_reading};
 use crate::json::js_string;
 use crate::portal::status::{Reading, ToggleTile, Tone, shield_faces, tile, tone_of_text};
 
@@ -53,24 +58,27 @@ impl LampState {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct ValueEntry {
+pub struct ValueEntry<'a> {
     #[serde(flatten)]
-    pub view: ValueView,
+    pub view: ValueView<'a>,
     pub tone: Tone,
     pub lamp: LampState,
+    /// Read through the player's catalog entry: `override` and its note.
+    #[serde(flatten)]
+    pub mark: Option<Mark>,
 }
 
 /// What a click on a widget sends: set-to-state when the state is known, else the game's own
 /// toggle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
-pub enum Click {
-    Set { toggle: &'static str, to: OnOff },
-    Press { action: &'static str },
+pub enum Click<'a> {
+    Set { toggle: &'a str, to: OnOff },
+    Press { action: &'a str },
 }
 
-impl Click {
-    fn toggle(id: &'static str, action: &'static str, on: Option<bool>) -> Self {
+impl<'a> Click<'a> {
+    fn toggle(id: &'a str, action: &'a str, on: Option<bool>) -> Self {
         match on {
             None => Self::Press { action },
             Some(on) => Self::Set {
@@ -83,14 +91,23 @@ impl Click {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ToggleEntry {
+pub struct ToggleEntry<'a> {
     #[serde(flatten)]
-    pub tile: ToggleTile,
+    pub tile: ToggleTile<'a>,
     pub lamp: LampState,
     /// Deploying (true) or retracting (false) while the game reports it moving.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub moving_to: Option<bool>,
-    pub click: Click,
+    pub click: Click<'a>,
+    /// The action the click sends, when it is set to hold: the click holds, timed by it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hold: Option<String>,
+    /// By position, the action that enters it when that one is set to hold: a set to that
+    /// position holds, timed by it.
+    #[serde(rename = "holdTo", skip_serializing_if = "BTreeMap::is_empty")]
+    pub hold_to: BTreeMap<&'static str, String>,
+    #[serde(flatten)]
+    pub mark: Option<Mark>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -126,22 +143,22 @@ pub enum ConfigGroup {
 
 /// One row of the in-game Configuration pages; `click` only where the game has an action for it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct ConfigRow {
-    pub id: &'static str,
+pub struct ConfigRow<'a> {
+    pub id: &'a str,
     pub group: ConfigGroup,
-    pub label: &'static str,
+    pub label: &'a str,
     pub text: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub on: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub click: Option<Click>,
+    pub click: Option<Click<'a>>,
 }
 
 /// Entries keyed by id, in catalog order.
 #[derive(Debug, Clone, PartialEq)]
-pub struct ById<T>(pub Vec<(&'static str, T)>);
+pub struct ById<'a, T>(pub Vec<(&'a str, T)>);
 
-impl<T: Serialize> Serialize for ById<T> {
+impl<T: Serialize> Serialize for ById<'_, T> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         let mut map = s.serialize_map(Some(self.0.len()))?;
         for (id, entry) in &self.0 {
@@ -153,17 +170,26 @@ impl<T: Serialize> Serialize for ById<T> {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ValuesModel {
+pub struct ValuesModel<'a> {
     pub link: LinkStatus,
     pub in_ship: bool,
+    /// The game reports the player not in a ship's seat: an `"inSeat"` tile is greyed and its
+    /// press refused. False with no report of the player, so then every tile works.
+    pub out_of_seat: bool,
     pub running: Option<SequenceProgress>,
-    pub values: ById<ValueEntry>,
-    pub toggles: ById<ToggleEntry>,
+    pub values: ById<'a, ValueEntry<'a>>,
+    pub toggles: ById<'a, ToggleEntry<'a>>,
+    /// The modes of the shipped states file: the reported position, or none of these with the
+    /// game's own name for what it reports.
+    pub modes: ById<'a, ModeView>,
     /// Shield faces by index; which side each index is has not been checked in game.
     pub shield_faces: Vec<Reading>,
     /// `None` (null) while the game sends no weapons section.
     pub weapons: Option<WeaponsEntry>,
-    pub config: Vec<ConfigRow>,
+    pub config: Vec<ConfigRow<'a>>,
+    /// The catalog's lists (actions.json data) the game sends fresh, by list id; none, no key.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub lists: std::collections::BTreeMap<String, Vec<serde_json::Map<String, Value>>>,
 }
 
 /// Names as the game sends them, cut to a length a row can show.
@@ -245,16 +271,13 @@ const CONFIG_VALUES: &[(ConfigGroup, &str)] = &[
 ];
 const HUD_CLICKABLE: &[&str] = &["hud.advanced_scm", "hud.advanced_nav"];
 
-fn build_config(values: &ById<ValueEntry>, toggles: &ById<ToggleEntry>) -> Vec<ConfigRow> {
-    let find = |id| {
-        toggles
-            .0
-            .iter()
-            .find(|(t, _)| *t == id)
-            .map(|(_, e)| e)
-            .expect("the core has the toggle")
-    };
-    let from_toggle = |id, label, on: Option<bool>, click: &Click| ConfigRow {
+/// A row whose value or toggle a shipped file beside the exe left out is left out too.
+fn build_config<'a>(
+    values: &ById<'a, ValueEntry<'a>>,
+    toggles: &ById<'a, ToggleEntry<'a>>,
+) -> Vec<ConfigRow<'a>> {
+    let find = |id| toggles.0.iter().find(|(t, _)| *t == id).map(|(_, e)| e);
+    let from_toggle = |id, label, on: Option<bool>, click: &Click<'a>| ConfigRow {
         id,
         group: ConfigGroup::Flight,
         label,
@@ -266,23 +289,18 @@ fn build_config(values: &ById<ValueEntry>, toggles: &ById<ToggleEntry>) -> Vec<C
         on,
         click: Some(click.clone()),
     };
-    let decoupled = find("decoupled");
-    let gsafe = find("gsafe");
-    let mut rows = vec![
-        from_toggle(
-            "coupled",
-            "Coupled",
-            decoupled.tile.on.map(|on| !on),
-            &decoupled.click,
-        ),
-        from_toggle("gsafe", "G-safe", gsafe.tile.on, &gsafe.click),
-    ];
+    let mut rows = Vec::new();
+    if let Some(decoupled) = find("decoupled") {
+        let on = decoupled.tile.on.map(|on| !on);
+        rows.push(from_toggle("coupled", "Coupled", on, &decoupled.click));
+    }
+    if let Some(gsafe) = find("gsafe") {
+        rows.push(from_toggle("gsafe", "G-safe", gsafe.tile.on, &gsafe.click));
+    }
     for &(group, id) in CONFIG_VALUES {
-        let (id, v) = values
-            .0
-            .iter()
-            .find(|(v, _)| *v == id)
-            .expect("the core has the value");
+        let Some((id, v)) = values.0.iter().find(|(v, _)| *v == id) else {
+            continue;
+        };
         rows.push(ConfigRow {
             id,
             group,
@@ -298,8 +316,8 @@ fn build_config(values: &ById<ValueEntry>, toggles: &ById<ToggleEntry>) -> Vec<C
 }
 
 /// The caution's own state: its display text folds steady and flashing together.
-fn caution_lamp(core: &ControlCore, view: &ValueView) -> LampState {
-    let Some(def) = value_def(view.id) else {
+fn caution_lamp(core: &ControlCore, cat: &Catalog, view: &ValueView) -> LampState {
+    let Some(def) = cat.read_def(view.id) else {
         return LampState::Unknown;
     };
     if view.freshness != Freshness::Fresh || view.text == DASH {
@@ -317,63 +335,150 @@ fn caution_lamp(core: &ControlCore, view: &ValueView) -> LampState {
         })
 }
 
-pub fn build_values(core: &ControlCore) -> ValuesModel {
-    build_values_with(core, |_| false)
+pub fn build_values<'a>(core: &ControlCore, cat: &'a Catalog) -> ValuesModel<'a> {
+    build_values_with(core, cat, |_| false, None)
+}
+
+fn life_entry(life: Life, link: LinkStatus) -> ValueEntry<'static> {
+    let (text, tone) = life_reading(life);
+    let live = link == LinkStatus::Live;
+    ValueEntry {
+        view: ValueView {
+            id: LIFE_VALUE,
+            label: "Life",
+            short: "LIFE",
+            freshness: if live {
+                Freshness::Fresh
+            } else {
+                Freshness::Stale
+            },
+            text: if live { text } else { DASH }.to_owned(),
+            fraction: None,
+            unit: None,
+            on: None,
+        },
+        tone: if live { tone } else { Tone::Unknown },
+        lamp: LampState::Unknown,
+        mark: None,
+    }
 }
 
 /// As [`build_values`], with `greyed` telling which toggles the ship lacks: a click on one of
 /// them sends the game's own toggle, never set-to-state, since the state the game would confirm
-/// is not reported.
-pub fn build_values_with(core: &ControlCore, greyed: impl Fn(&str) -> bool) -> ValuesModel {
-    let values = VALUES
+/// is not reported. `life`, when given, is added as [`LIFE_VALUE`].
+pub fn build_values_with<'a>(
+    core: &ControlCore,
+    cat: &'a Catalog,
+    greyed: impl Fn(&str) -> bool,
+    life: Option<Life>,
+) -> ValuesModel<'a> {
+    let link = core.link_status();
+    let mut values: Vec<_> = cat
+        .values()
         .iter()
-        .filter_map(|def| core.value(&def.id))
+        .filter_map(|def| core.value(cat, &def.id))
         .map(|view| {
             let lamp = if view.id.starts_with("caution.") {
-                caution_lamp(core, &view)
+                caution_lamp(core, cat, &view)
             } else {
                 LampState::of_on(view.on)
             };
             let tone = tone_of_text(&view.text, view.fraction, view.on);
-            (view.id, ValueEntry { view, tone, lamp })
+            let mark = cat.mark(view.id);
+            let entry = ValueEntry {
+                view,
+                tone,
+                lamp,
+                mark,
+            };
+            (entry.view.id, entry)
         })
         .collect();
-    let toggles = TOGGLES
+    if let Some(life) = life {
+        values.push((LIFE_VALUE, life_entry(life, link)));
+    }
+    let toggles = cat
+        .toggles()
         .iter()
         .map(|t| {
-            let view = core.view_toggle(t.id);
-            let tile = tile(t.id, t.label, t.toggle, view.as_ref());
+            let view = core.view_toggle(&t.id);
+            let tile = tile(&t.id, &t.label, &t.toggle, view.as_ref());
+            let click = if greyed(&t.id) {
+                Click::Press { action: &t.toggle }
+            } else {
+                Click::toggle(&t.id, &t.toggle, tile.on)
+            };
+            let sends = match &click {
+                Click::Press { action } => Some((*action).to_owned()),
+                Click::Set {
+                    toggle,
+                    to: OnOff::On,
+                } => cat.entering(toggle, "on"),
+                Click::Set {
+                    toggle,
+                    to: OnOff::Off,
+                } => cat.entering(toggle, "off"),
+            };
+            let hold_to = ["on", "off"]
+                .into_iter()
+                .filter_map(|p| Some((p, cat.entering(&t.id, p).filter(|a| cat.default_hold(a))?)))
+                .collect();
             let entry = ToggleEntry {
                 lamp: LampState::of_on(tile.on),
                 moving_to: view.and_then(|v| v.moving_to),
-                click: if greyed(t.id) {
-                    Click::Press { action: t.toggle }
-                } else {
-                    Click::toggle(t.id, t.toggle, tile.on)
-                },
+                hold: sends.filter(|a| cat.default_hold(a)),
+                hold_to,
+                click,
                 tile,
+                mark: cat.mark(&t.id),
             };
-            (t.id, entry)
+            (t.id.as_str(), entry)
         })
         .collect();
-    let (in_ship, shield_faces) = {
+    let (in_ship, out_of_seat, shield_faces) = {
         let state = core
             .state()
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        (state.in_vehicle(), shield_faces(&state))
+        (
+            state.in_vehicle(),
+            state.out_of_seat(),
+            shield_faces(&state),
+        )
     };
+    let modes = cat
+        .modes()
+        .iter()
+        .filter_map(|m| Some((m.id.as_str(), core.view_mode(&m.id)?)))
+        .collect();
     let values = ById(values);
     let toggles = ById(toggles);
     let config = build_config(&values, &toggles);
     ValuesModel {
-        link: core.link_status(),
+        link,
         in_ship,
+        out_of_seat,
         running: core.running(),
         values,
         toggles,
+        modes: ById(modes),
         shield_faces,
         weapons: read_weapons(core),
         config,
+        lists: read_lists(core, cat),
     }
+}
+
+fn read_lists(
+    core: &ControlCore,
+    cat: &Catalog,
+) -> std::collections::BTreeMap<String, Vec<serde_json::Map<String, Value>>> {
+    let state = core
+        .state()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    cat.lists()
+        .iter()
+        .filter_map(|l| Some((l.id.clone(), sc_core::engine::lists::read_list(&state, l)?)))
+        .collect()
 }

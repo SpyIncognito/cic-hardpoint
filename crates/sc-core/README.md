@@ -12,7 +12,7 @@ that core byte for byte.
 |---|---|
 | `control` | `ControlCore`: the contract every surface uses, tying the telemetry link, the state model and the engine together |
 | `state` | The state model (the latest reading per telemetry section and how fresh it is) and `values`, the values and toggles a surface can show |
-| `engine` | The only writer to the game. `catalog` knows which game actions flip a state the core can read and which need a confirm; `executor` spaces actions, enforces the confirm group and runs one sequence at a time across all devices; `sequences` keeps the user's named lists of steps in a JSON file; `result` is the answer shape the bus and portal carry |
+| `engine` | The only writer to the game. `catalog` knows which game actions flip a state the core can read and which need a confirm; `executor` spaces actions, keeps the confirm group out of every sequence step and runs one sequence at a time across all devices; `sequences` keeps the user's named lists of steps in a JSON file; `result` is the answer shape the bus and portal carry |
 | `js` | The few JavaScript number and text conversions the display code relies on |
 | `listeners` | Change listeners; dropping a guard unsubscribes |
 

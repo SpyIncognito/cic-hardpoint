@@ -1,0 +1,168 @@
+{
+ "format": 3,
+ "actions": {
+  "v_power_toggle_thrusters": {
+   "category": "spaceship_power",
+   "label": "Power: toggle thrusters",
+   "inSeat": true
+  },
+  "v_power_set_thrusters_on": {
+   "category": "spaceship_power",
+   "label": "Power: thrusters on",
+   "inSeat": true
+  },
+  "v_power_set_thrusters_off": {
+   "category": "spaceship_power",
+   "label": "Power: thrusters off",
+   "inSeat": true
+  },
+  "v_master_mode_set_nav": {
+   "category": "spaceship_movement",
+   "inSeat": true
+  },
+  "v_master_mode_set_scm": {
+   "category": "spaceship_movement",
+   "inSeat": true
+  }
+ },
+ "data": {
+  "power.thrusters": {
+   "label": "Thrusters power",
+   "short": "THR",
+   "toggle": "v_power_toggle_thrusters",
+   "on": "v_power_set_thrusters_on",
+   "off": "v_power_set_thrusters_off",
+   "path": "vehicle.state.power.engines",
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "inSeat": true,
+   "dataKind": "switch"
+  },
+  "master_mode": {
+   "label": "Master mode",
+   "path": "vehicle.state.master_mode.mode",
+   "spooled": "vehicle.state.master_mode.spooled",
+   "shareable": true,
+   "positions": [
+    {
+     "name": "nav",
+     "label": "NAV",
+     "value": "VEHICLE_MASTER_MODE_NAVIGATION",
+     "set": "v_master_mode_set_nav"
+    },
+    {
+     "name": "scm",
+     "label": "SCM",
+     "value": "VEHICLE_MASTER_MODE_SCM",
+     "set": "v_master_mode_set_scm"
+    }
+   ],
+   "inSeat": true,
+   "dataKind": "mode"
+  },
+  "actor.heart_rate": {
+   "label": "Heart rate",
+   "short": "HR",
+   "kind": "number",
+   "path": "actor.vitals.heart_rate",
+   "fallback": 0,
+   "unit": "bpm",
+   "integer": true,
+   "scale": {
+    "min": 30,
+    "max": 200,
+    "warning": [
+     [
+      40,
+      50
+     ],
+     [
+      120,
+      160
+     ]
+    ],
+    "danger": [
+     [
+      30,
+      40
+     ],
+     [
+      160,
+      200
+     ]
+    ]
+   },
+   "shareable": false,
+   "inSeat": false,
+   "dataKind": "number"
+  },
+  "actor.health": {
+   "label": "Health",
+   "short": "HP",
+   "kind": "percent",
+   "path": "actor.vitals.health",
+   "gauge": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      25,
+      50
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      25
+     ]
+    ]
+   },
+   "shareable": true,
+   "inSeat": false,
+   "dataKind": "number"
+  },
+  "actor.body_temperature": {
+   "label": "Body temperature",
+   "short": "BODY T",
+   "kind": "number",
+   "path": "actor.vitals.body_temperature.current",
+   "fallback": 0,
+   "unit": "\u00b0C",
+   "scale": {
+    "min": 32,
+    "max": 42,
+    "decimals": 1,
+    "warning": [
+     [
+      34,
+      35.5
+     ],
+     [
+      37.8,
+      39
+     ]
+    ],
+    "danger": [
+     [
+      32,
+      34
+     ],
+     [
+      39,
+      42
+     ]
+    ]
+   },
+   "shareable": false,
+   "inSeat": false,
+   "dataKind": "number"
+  }
+ }
+}

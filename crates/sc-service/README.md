@@ -21,8 +21,35 @@ binary runs it on its own, without windows. The wire contract for the bus, porta
 | `dashboard` | Dashboards: tabs of widgets on a 24-column grid, kept in `dashboards.json` (a generic dashboard and one per ship), validation of imported dashboards, the values model widgets bind to, and themes (`themes.json`) |
 | `ship` | The ship the player is in: which functions its stream reports (unsupported controls are greyed) and when to switch to that ship's dashboard |
 | `fleet` | The fleet client and the fleet panel (below) |
+| `contracts` | The host's contract inputs and the cargo ledger (below) |
+| `cargo` | The Cargo and Map tabs: the ledger kept on disk (`cargo.json`), the grid plans, the route, places learned from telemetry, the `cargo` push and the `cargo.*` page messages (PROTOCOL.md 2a), crew sharing of the plan |
 | `paths` | Where the files live: the settings folder, the one-time copy of an older settings folder, and the bus file |
 | `json` | JSON written and read as the earlier TypeScript service did (number forms and key order) |
+
+## Contract inputs
+
+`contracts::ContractInputs` (on `App` as `contracts`, and `Service::contracts()`) holds the sc-cargo
+ledger on the host and feeds it from four inputs. Nothing here sends a game action.
+
+- **The tracked contract:** every `ControlCore::on_contract` event goes to
+  `Ledger::observe_tracked`. A possible match asks the player (`tracked_ask`, `answer_tracked`).
+- **The game log** (setting `contractLogReader`, "Read contract lines from the game log", on by
+  default): `<install>/<channel>/Game.log` for every channel under the install folder: the one
+  typed under Settings > Game connection, else the running game's program path (read only), else
+  the folder last found that way, else the default. Polled each second, following a new session's log. Only the allowlist in
+  `contracts::gamelog` is read (contract accepted, new objective, objective upserted, mission
+  ended, end mission, by field); `CreateMarker` and `CObjectiveMarkerComponent` lines are never
+  matched, and no raw line is kept. A contract enters the ledger once a cargo objective shows it
+  is a hauling one. A log seen at start is read from its end.
+- **Capture** (setting `contractCapture`, "Screenshot capture", on by default; Windows): on a
+  press only, one picture of the game window found by `StarCitizen.exe` and the `gameWindowTitle`
+  setting, read with [`sc-capture`](../sc-capture/README.md) and parsed with `parse_page`.
+- **Paste:** pasted text (`parse_text`), or a dropped picture (`read_picture`, Windows).
+
+A read returns `ContractRead { page, found, total, foundText }` for the confirm step, where
+`total` is the tracked contract's `objectives_total` ("2 of 4 objectives found"). Nothing enters
+the ledger until the player confirms; the Cargo tab then calls `Ledger::add_page`. The page
+messages are in [`PROTOCOL.md`](../../PROTOCOL.md); `subscribe()` ticks on every change.
 
 ## Fleet client
 
@@ -103,7 +130,7 @@ hardpoint-service [--port N] [--game HOST:PORT | --replay FILE.jsonl]
 ```
 
 - `--port N`: the pages on `127.0.0.1:N` (default 47520, or `SC_MIP_PORT`; 0 picks a free port).
-- `--game ADDRESS`: the game's telemetry server (default the local game, or `SC_GAME_ADDRESS`).
+- `--game ADDRESS`: the game's telemetry server for this run, over the address saved in Settings > Game connection (default `127.0.0.1:2942`, or `SC_GAME_ADDRESS`). The passphrase comes from `SC_TELEMETRY_PASSPHRASE`, else the saved setting.
 - `--replay FILE`: play a recording in a loop instead of the game.
 
 `SC_CONTROL_BUS_FILE` overrides where the bus file is written. Settings live where the

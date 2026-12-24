@@ -1,0 +1,65 @@
+{
+ "format": 3,
+ "widgets": {
+  "v_lock_all_ports": {
+   "name": "Port locks",
+   "category": "Ship",
+   "tip": "Locks and unlocks all ports. The game does not report whether they are locked, so a look shows the last command sent.",
+   "data": "v_lock_all_ports",
+   "theme": "default",
+   "types": {
+    "switch": {
+     "states": {
+      "left": {
+       "action": "v_lock_all_ports"
+      },
+      "right": {
+       "action": "v_unlock_all_ports"
+      }
+     }
+    },
+    "action-button": {
+     "name": "Lock ports key"
+    },
+    "lock-push": {
+     "type": "push-square",
+     "name": "Push, lock ports",
+     "text": {
+      "1": "LOCK PORTS"
+     },
+     "states": {
+      "pressed": {
+       "action": "v_lock_all_ports"
+      }
+     }
+    },
+    "unlock-push": {
+     "type": "push-square",
+     "name": "Push, unlock ports",
+     "text": {
+      "1": "UNLOCK"
+     },
+     "states": {
+      "pressed": {
+       "action": "v_unlock_all_ports"
+      }
+     }
+    },
+    "toggle-push": {
+     "type": "push-square",
+     "name": "Push, toggle port locks",
+     "text": {
+      "1": "PORT LOCKS"
+     },
+     "states": {
+      "pressed": {
+       "action": "v_toggle_all_portlocks"
+      }
+     }
+    },
+    "*": {}
+   },
+   "default": "switch"
+  }
+ }
+}

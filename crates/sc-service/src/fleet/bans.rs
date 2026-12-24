@@ -237,8 +237,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join(BANS_FILE);
         let store = BanStore::new(Some(file.clone()));
-        store.add(key(1), "Vega", 5).unwrap();
-        store.add(key(1), "Vega", 6).unwrap();
+        store.add(key(1), "Lark", 5).unwrap();
+        store.add(key(1), "Lark", 6).unwrap();
         store.add(key(2), "<b>x</b>", 7).unwrap();
         #[cfg(unix)]
         {
@@ -270,7 +270,7 @@ mod tests {
         assert!(store.add(key(200), "M", 0).unwrap_err().contains("full"));
 
         let raw = json!({ "schemaVersion": 1, "bans": [
-            { "key": key(1).to_string(), "handle": "Vega", "at": 1 },
+            { "key": key(1).to_string(), "handle": "Lark", "at": 1 },
             { "key": "nope", "handle": "x" },
             { "key": key(1).to_string(), "handle": "Again" },
             { "key": key(3).to_string(), "handle": "a\u{7}b" },

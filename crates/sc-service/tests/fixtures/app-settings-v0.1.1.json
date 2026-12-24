@@ -1,0 +1,19 @@
+{
+  "splash": false,
+  "relay": {
+    "mode": "off"
+  },
+  "fleet": {
+    "host": {
+      "port": 47530,
+      "handle": "Host"
+    }
+  },
+  "time": {
+    "zone": "Europe/London",
+    "clock": "12h"
+  },
+  "shipNames": {
+    "DRAK_Corsair": "Old Betsy"
+  }
+}

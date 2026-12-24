@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "order": ["Flight", "Ship", "Power", "Weapons", "Actor", "Location", "Session"],
+  "last": ["Lists", "Actions"],
+  "rename": {},
+  "categories": {
+    "lights_controller": "Lights",
+    "player": "On foot",
+    "player_choice": "Interaction",
+    "player_emotes": "Emotes",
+    "player_input_optical_tracking": "Head tracking",
+    "seat_general": "Seat",
+    "spaceship_docking": "Docking",
+    "spaceship_general": "Ship",
+    "spaceship_mining": "Mining",
+    "spaceship_movement": "Flight",
+    "spaceship_power": "Power",
+    "spaceship_quantum": "Quantum",
+    "spaceship_radar": "Radar",
+    "spaceship_salvage": "Salvage",
+    "spaceship_scanning": "Scanning",
+    "spaceship_target_hailing": "Hailing",
+    "spaceship_weapons": "Weapons"
+  }
+}

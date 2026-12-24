@@ -1,0 +1,13 @@
+# The files that ship beside hardpoint.exe, as "<repo path> <path under shipped/>". Read by
+# tools/ship-files.sh and by the tests that check the exe's embedded copies match. A repo path
+# ending in /*.json ships every .json file of that folder (not its subfolders) into the folder named.
+crates/sc-core/src/engine/action_names.json catalog/action_names.json
+crates/sc-core/src/groups.json              catalog/groups.json
+pages/retire/*.json                         retire/
+pages/themes/*.json                         themes/
+pages/format3/*.json                        format3/
+pages/format3/widgets/*.json                format3/widgets/
+# The load report's convert command: the script, and the format 2 looks a player's format 2 widget
+# may use, which it reads from here when run beside the exe.
+tools/convert-format3.py                    tools/convert-format3.py
+pages/widgets/*.json                        tools/format2/

@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "rows": [
+    {"kind": "status", "look": "strip", "of": "", "widget": "panel.status", "to": "strip"},
+    {"kind": "contract", "look": "card", "of": "", "widget": "panel.contract", "to": "card"}
+  ]
+}

@@ -10,7 +10,7 @@
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
-    "pack": "npm run build && streamdeck pack games.spyincognito.hardpoint.fleet.sdPlugin --output dist --force --no-update-check"
+    "pack": "npm run build && node tools/check-strays.mjs && streamdeck pack games.spyincognito.hardpoint.fleet.sdPlugin --output dist --force --no-update-check"
   },
   "dependencies": {
     "@elgato/streamdeck": "3.0.4",

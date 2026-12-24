@@ -1,7 +1,9 @@
 //! Bezel buttons read natively (gilrs on Windows), so they work while the game has the focus.
 //! Each press goes through the tab's bezel mapping and becomes the page message a widget click
-//! sends, on the app's own portal session; a confirm-group action is held and the service times
-//! the hold, as for the page.
+//! sends, on the app's own portal session; a press whose action holds (its `"hold"` in
+//! actions.json, as the service's holdActions say) is held and the service times the hold, as for
+//! the page. A sequence that holds (its own `"hold"`, else its steps', as holdSequences say) is
+//! held as on the page, timed here.
 //!
 //! # Controller identity
 //!
@@ -197,8 +199,41 @@ struct Hold {
     tab: String,
     pad: usize,
     button: u32,
-    action: String,
+    held: Held,
     started: Instant,
+}
+
+/// What a hold is for: the action set to hold, which the service times the hold by, and the
+/// message sent confirmed once it is held.
+#[derive(Debug, Clone)]
+struct Held {
+    action: String,
+    message: Value,
+}
+
+impl Held {
+    fn of(button: &BezelButton, state: &DashState) -> Option<Self> {
+        let action = state.hold_of(button)?;
+        let mut message = message(&button.bind, state).ok()?;
+        message["confirmed"] = Value::Bool(true);
+        Some(Self { action, message })
+    }
+
+    fn id(&self) -> &str {
+        &self.action
+    }
+
+    fn start(&self) -> Option<Value> {
+        Some(json!({ "type": "hold.start", "action": self.action }))
+    }
+
+    fn cancel(&self) -> Option<Value> {
+        Some(json!({ "type": "hold.end", "action": self.action }))
+    }
+
+    fn done(&self) -> Value {
+        self.message.clone()
+    }
 }
 
 #[derive(Debug, Default)]
@@ -293,26 +328,28 @@ impl Engine {
                 out.extend(ended);
                 continue;
             }
-            match &mapped.bind {
-                BezelBind::Action { id } if state.is_confirm(id) => {
+            match Held::of(mapped, state) {
+                Some(held) => {
                     out.extend(self.end_holds(|h| h.tab == tab.id));
-                    out.push(Out::Send {
-                        tab: tab.id.clone(),
-                        message: json!({ "type": "hold.start", "action": id }),
-                    });
+                    if let Some(message) = held.start() {
+                        out.push(Out::Send {
+                            tab: tab.id.clone(),
+                            message,
+                        });
+                    }
                     out.push(Out::HoldStarted {
                         tab: tab.id.clone(),
-                        label: mapped.label.clone().unwrap_or_else(|| id.clone()),
+                        label: mapped.label.clone().unwrap_or_else(|| held.id().to_owned()),
                     });
                     self.holds.push(Hold {
                         tab: tab.id.clone(),
                         pad: edge.pad,
                         button,
-                        action: id.clone(),
+                        held,
                         started: now,
                     });
                 }
-                bind => match message(bind, state) {
+                None => match message(&mapped.bind, state) {
                     Ok(message) => out.push(Out::Send {
                         tab: tab.id.clone(),
                         message,
@@ -337,7 +374,7 @@ impl Engine {
         for h in done {
             out.push(Out::Send {
                 tab: h.tab.clone(),
-                message: json!({ "type": "press", "action": h.action, "confirmed": true }),
+                message: h.held.done(),
             });
             out.push(Out::HoldEnded { tab: h.tab });
         }
@@ -360,10 +397,12 @@ impl Engine {
             .partition(|h| which(h));
         self.holds = kept;
         for h in ended {
-            out.push(Out::Send {
-                tab: h.tab.clone(),
-                message: json!({ "type": "hold.end", "action": h.action }),
-            });
+            if let Some(message) = h.held.cancel() {
+                out.push(Out::Send {
+                    tab: h.tab.clone(),
+                    message,
+                });
+            }
             out.push(Out::HoldEnded { tab: h.tab });
         }
         out
@@ -443,7 +482,7 @@ mod tests {
                     ],
                 }),
             }],
-            confirm_group: vec!["v_self_destruct".into()],
+            hold_actions: vec!["v_self_destruct".into()],
             toggle_clicks: vec![(
                 "gear".into(),
                 json!({ "type": "set", "toggle": "gear", "to": "on" }),
@@ -631,6 +670,66 @@ mod tests {
         );
         assert!(!e.holding());
         assert!(sends(&e.button(&s, &active, &edge(3, 1, false), t0 + HOLD)).is_empty());
+    }
+
+    #[test]
+    fn a_button_holds_as_its_actions_json_says() {
+        let mut s = state(MFD);
+        // An actions file that gives v_self_destruct "hold": false and v_lights "hold": true.
+        s.hold_actions = vec!["v_lights".into()];
+        let active = vec!["mip".to_owned()];
+        let mut e = engine();
+        let t0 = Instant::now();
+        assert_eq!(
+            sends(&e.button(&s, &active, &edge(3, 1, true), t0)),
+            vec![json!({ "type": "press", "action": "v_self_destruct" })]
+        );
+        assert!(!e.holding());
+        assert_eq!(
+            sends(&e.button(&s, &active, &edge(3, 0, true), t0)),
+            vec![json!({ "type": "hold.start", "action": "v_lights" })]
+        );
+        assert!(e.holding());
+    }
+
+    #[test]
+    fn a_sequence_button_never_holds_and_runs_at_once() {
+        let s = state(MFD);
+        let active = vec!["mip".to_owned()];
+        let mut e = engine();
+        assert_eq!(
+            sends(&e.button(&s, &active, &edge(3, 5, true), Instant::now())),
+            vec![json!({ "type": "run", "sequence": "power-up" })]
+        );
+        assert!(!e.holding());
+    }
+
+    #[test]
+    fn a_toggle_button_holds_only_to_enter_a_state_whose_action_is_set_to_hold() {
+        let mut s = state(MFD);
+        s.toggle_holds = vec![(
+            "gear".into(),
+            None,
+            vec![("off".into(), "v_unlock_held".into())],
+        )];
+        let active = vec!["mip".to_owned()];
+        let mut e = engine();
+        let t0 = Instant::now();
+        // Button 3 flips the gear on: a plain press.
+        assert_eq!(
+            sends(&e.button(&s, &active, &edge(3, 3, true), t0)),
+            vec![json!({ "type": "set", "toggle": "gear", "to": "on" })]
+        );
+        assert!(!e.holding());
+        // Button 2 sets it off, whose action is set to hold.
+        assert_eq!(
+            sends(&e.button(&s, &active, &edge(3, 2, true), t0)),
+            vec![json!({ "type": "hold.start", "action": "v_unlock_held" })]
+        );
+        assert_eq!(
+            sends(&e.tick(t0 + HOLD)),
+            vec![json!({ "type": "set", "toggle": "gear", "to": "off", "confirmed": true })]
+        );
     }
 
     #[test]

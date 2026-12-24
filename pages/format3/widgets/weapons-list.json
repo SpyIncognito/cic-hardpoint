@@ -1,0 +1,17 @@
+{
+ "format": 3,
+ "widgets": {
+  "list.weapons": {
+   "name": "Weapons list",
+   "category": "Weapons",
+   "tip": "Your ship's weapons as the game lists them: powered, and ready to fire.",
+   "data": "weapons",
+   "theme": "default",
+   "types": {
+    "rows": {},
+    "*": {}
+   },
+   "default": "rows"
+  }
+ }
+}

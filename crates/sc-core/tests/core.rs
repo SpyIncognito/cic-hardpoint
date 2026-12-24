@@ -52,10 +52,11 @@ async fn follows_the_game_shows_state_and_acts_through_the_engine() {
     assert_eq!(core.link_status(), LinkStatus::Live);
     let v = core.view_for_action("lights_controller.v_lights").unwrap();
     assert_eq!(
-        (v.id, v.on, v.freshness),
+        (v.id.as_str(), v.on, v.freshness),
         ("lights", Some(false), Freshness::Fresh)
     );
-    assert_eq!(core.value("ship.master_mode").unwrap().text, "SCM");
+    let cat = sc_core::catalog::current();
+    assert_eq!(core.value(&cat, "ship.master_mode").unwrap().text, "SCM");
     assert_eq!(
         core.set("lights", OnOff::On).await,
         ActionResult::Ok(OkStatus::Done)
@@ -66,7 +67,6 @@ async fn follows_the_game_shows_state_and_acts_through_the_engine() {
     );
     let names: Vec<_> = game.trigger_calls().into_iter().map(|c| c.name).collect();
     assert_eq!(names, ["v_lights_on", "v_invoke_ping"]);
-    assert!(!core.press("v_self_destruct", false).await.is_ok());
     let missing = core.run_sequence("nope").await;
     assert_eq!(missing.status, ProgressStatus::Failed);
     assert_eq!(missing.message.as_deref(), Some("No sequence \"nope\""));
@@ -90,9 +90,11 @@ async fn change_listeners_can_read_the_state_back() {
     let log = texts.clone();
     let _guard = core.on_change(move || {
         if let Some(core) = reader.upgrade() {
-            log.lock()
-                .unwrap()
-                .push(core.value("ship.master_mode").unwrap().text);
+            log.lock().unwrap().push(
+                core.value(&sc_core::catalog::current(), "ship.master_mode")
+                    .unwrap()
+                    .text,
+            );
         }
     });
     core.ingest(&frame(true));

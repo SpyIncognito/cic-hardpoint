@@ -1,0 +1,17 @@
+{
+ "format": 3,
+ "widgets": {
+  "actor.body_temperature": {
+   "name": "Body temperature",
+   "category": "Actor",
+   "tip": "Your body temperature, with the catalog's caution and danger bands.",
+   "data": "actor.body_temperature",
+   "theme": "default",
+   "types": {
+    "column": {},
+    "*": {}
+   },
+   "default": "readout"
+  }
+ }
+}

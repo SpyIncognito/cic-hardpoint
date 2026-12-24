@@ -46,9 +46,11 @@ async fn main() -> Result<(), String> {
     let service = Service::start(ServiceOptions {
         port,
         settings_dir: Some(dir.clone()),
+        shipped_dir: None,
         bus_file: dir.join("bus.json"),
         game: Some(Arc::new(game) as Arc<dyn GameApi>),
         engine: EngineOptions::default(),
+        game_address: None,
         fleet_connector: None,
         relay: sc_service::relay::RelayOptions {
             bind: IpAddr::V4(Ipv4Addr::LOCALHOST),

@@ -1,0 +1,34 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.power",
+    "name": "Power per system",
+    "group": "Panels",
+    "tip": "Every power system the game reports, on or off. Thrusters, weapons and shields switch from their keys; the game sends no pips or output. Was Power.",
+    "type": "panel:power",
+    "data": {
+      "powerplants": "power.powerplants",
+      "engines": "power.engines",
+      "thrusters": "power.thrusters",
+      "weapons": "power.weapons",
+      "weapons_switch": "power.weapons",
+      "coolers": "power.coolers",
+      "life_support": "power.life_support",
+      "gravity_generators": "power.gravity_generators",
+      "sensors": "power.sensors",
+      "shield_generators": "power.shield_generators",
+      "shields_switch": "power.shields",
+      "shield_emitters": "power.shield_emitters"
+    },
+    "default": "columns",
+    "looks": {
+      "columns": {
+        "use": "power-columns"
+      },
+      "pip-stack": {
+        "use": "power-pip-stack"
+      },
+      "*": {}
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "rows": [
+    {"kind": "shields", "look": "outline", "of": "", "widget": "panel.shields", "to": "plan"},
+    {"kind": "shields", "look": "combat", "of": "", "widget": "panel.shields", "to": "combat"},
+    {"kind": "shields", "look": "ring", "of": "", "widget": "panel.shields", "to": "ring"},
+    {"kind": "shields", "look": "facebars", "of": "", "widget": "panel.shields", "to": "face-bars"},
+    {"kind": "file", "look": "file", "of": "combat-shields", "widget": "panel.shields", "to": "combat"},
+    {"kind": "file", "look": "file", "of": "shield-ring", "widget": "panel.shields", "to": "ring"},
+    {"kind": "file", "look": "file", "of": "shield-face-bars", "widget": "panel.shields", "to": "face-bars"},
+    {"kind": "readout", "look": "number", "of": "ship.shields", "widget": "panel.shields", "to": "readout"},
+    {"kind": "readout", "look": "arc", "of": "ship.shields", "widget": "panel.shields", "to": "arc"},
+    {"kind": "readout", "look": "*", "of": "ship.shields", "widget": "panel.shields", "to": "bar"},
+    {"kind": "widget", "look": "readout", "of": "ship.shields", "widget": "panel.shields", "to": "readout"},
+    {"kind": "widget", "look": "*", "of": "ship.shields", "widget": "panel.shields", "to": "bar"},
+    {"kind": "widget", "look": "*", "of": "list.shields.faces", "widget": "panel.shields", "to": "face-bars"}
+  ]
+}

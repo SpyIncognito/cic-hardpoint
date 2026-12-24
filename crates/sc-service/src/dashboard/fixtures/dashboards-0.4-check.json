@@ -1,0 +1,617 @@
+{
+  "schemaVersion": 4,
+  "active": "generic",
+  "switchOnShipChange": false,
+  "dashboards": [
+    {
+      "id": "generic",
+      "name": "Generic",
+      "theme": "rsi",
+      "tabs": [
+        {
+          "id": "main",
+          "name": "Ship",
+          "rows": 18,
+          "widgets": [
+            {
+              "id": "status",
+              "kind": "status",
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 1,
+              "bind": {
+                "kind": "status"
+              },
+              "look": "strip"
+            },
+            {
+              "id": "rail-pwr",
+              "kind": "lamp",
+              "x": 1,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.pwr"
+              },
+              "look": "square",
+              "label": "PWR"
+            },
+            {
+              "id": "rail-wpn",
+              "kind": "lamp",
+              "x": 7,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.wpn"
+              },
+              "look": "square",
+              "label": "WPN"
+            },
+            {
+              "id": "rail-thr",
+              "kind": "lamp",
+              "x": 4,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.thr"
+              },
+              "look": "square",
+              "label": "THR"
+            },
+            {
+              "id": "rail-shld",
+              "kind": "lamp",
+              "x": 10,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.shld"
+              },
+              "look": "square",
+              "label": "SHLD"
+            },
+            {
+              "id": "rail-cool",
+              "kind": "lamp",
+              "x": 13,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "caution.cool"
+              },
+              "look": "square",
+              "label": "COOL"
+            },
+            {
+              "id": "rail-esp",
+              "kind": "lamp",
+              "x": 16,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "esp"
+              },
+              "look": "square",
+              "label": "ESP"
+            },
+            {
+              "id": "rail-lock",
+              "kind": "lamp",
+              "x": 19,
+              "y": 1,
+              "w": 2,
+              "h": 1,
+              "bind": {
+                "kind": "toggle",
+                "id": "door_locks"
+              },
+              "look": "square",
+              "label": "LOCK"
+            },
+            {
+              "id": "speed",
+              "kind": "readout",
+              "x": 8,
+              "y": 3,
+              "w": 8,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "ship.speed"
+              },
+              "look": "number"
+            },
+            {
+              "id": "altitude",
+              "kind": "readout",
+              "x": 10,
+              "y": 12,
+              "w": 4,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "ship.altitude"
+              },
+              "look": "number"
+            },
+            {
+              "id": "radar-altitude",
+              "kind": "readout",
+              "x": 10,
+              "y": 10,
+              "w": 4,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "ship.radar_altitude"
+              },
+              "look": "number"
+            },
+            {
+              "id": "mode",
+              "kind": "mode",
+              "x": 14,
+              "y": 8,
+              "w": 4,
+              "h": 6,
+              "bind": {
+                "kind": "mode"
+              },
+              "look": "selector"
+            },
+            {
+              "id": "hull",
+              "kind": "readout",
+              "x": 10,
+              "y": 8,
+              "w": 4,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "ship.hull"
+              },
+              "look": "bar"
+            },
+            {
+              "id": "gear",
+              "kind": "toggle",
+              "x": 0,
+              "y": 4,
+              "w": 4,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "gear"
+              },
+              "look": "lever"
+            },
+            {
+              "id": "coupled",
+              "kind": "toggle",
+              "x": 12,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "decoupled",
+                "invert": true
+              },
+              "look": "switch",
+              "label": "Coupled"
+            },
+            {
+              "id": "lights",
+              "kind": "toggle",
+              "x": 14,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "lights"
+              },
+              "look": "switch",
+              "label": "Lights"
+            },
+            {
+              "id": "action-1",
+              "kind": "action",
+              "x": 3,
+              "y": 2,
+              "w": 2,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_atc_request"
+              },
+              "look": "atc-framed"
+            },
+            {
+              "id": "shields-1",
+              "kind": "shields",
+              "x": 4,
+              "y": 8,
+              "w": 6,
+              "h": 6,
+              "bind": {
+                "kind": "shields"
+              },
+              "look": "combat"
+            },
+            {
+              "id": "toggle-1",
+              "kind": "toggle",
+              "x": 10,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "transform"
+              },
+              "look": "switch"
+            },
+            {
+              "id": "fuel-1",
+              "kind": "fuel",
+              "x": 0,
+              "y": 8,
+              "w": 4,
+              "h": 6,
+              "bind": {
+                "kind": "fuel"
+              },
+              "look": "bars"
+            },
+            {
+              "id": "readout-2",
+              "kind": "readout",
+              "x": 5,
+              "y": 2,
+              "w": 15,
+              "h": 1,
+              "bind": {
+                "kind": "value",
+                "id": "ship.heading"
+              },
+              "look": "number"
+            },
+            {
+              "id": "readout-1",
+              "kind": "readout",
+              "x": 0,
+              "y": 2,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "quantum.eta"
+              },
+              "look": "number"
+            },
+            {
+              "id": "toggle-2",
+              "kind": "toggle",
+              "x": 4,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "power.thrusters"
+              },
+              "look": "switch"
+            },
+            {
+              "id": "toggle-4",
+              "kind": "toggle",
+              "x": 6,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "power.shields"
+              },
+              "look": "switch"
+            },
+            {
+              "id": "toggle-3",
+              "kind": "toggle",
+              "x": 8,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "power.weapons"
+              },
+              "look": "switch"
+            },
+            {
+              "id": "toggle-5",
+              "kind": "toggle",
+              "x": 16,
+              "y": 4,
+              "w": 2,
+              "h": 4,
+              "bind": {
+                "kind": "toggle",
+                "id": "vtol"
+              },
+              "look": "switch"
+            },
+            {
+              "id": "action-2",
+              "kind": "action",
+              "x": 18,
+              "y": 8,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_set_quantum_mode"
+              },
+              "look": "square",
+              "label": "Quantum Mode"
+            },
+            {
+              "id": "action-3",
+              "kind": "action",
+              "x": 21,
+              "y": 8,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_set_flight_mode"
+              },
+              "look": "square",
+              "label": "Flight Mode"
+            },
+            {
+              "id": "action-4",
+              "kind": "action",
+              "x": 18,
+              "y": 11,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_set_guns_mode"
+              },
+              "look": "square",
+              "label": "Guns Mode"
+            },
+            {
+              "id": "toggle-6",
+              "kind": "toggle",
+              "x": 22,
+              "y": 1,
+              "w": 2,
+              "h": 2,
+              "bind": {
+                "kind": "toggle",
+                "id": "door_locks"
+              },
+              "look": "button"
+            },
+            {
+              "id": "action-5",
+              "kind": "action",
+              "x": 22,
+              "y": 3,
+              "w": 2,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_toggle_docking_request"
+              },
+              "look": "square",
+              "label": "Docking Request"
+            },
+            {
+              "id": "action-6",
+              "kind": "action",
+              "x": 22,
+              "y": 5,
+              "w": 2,
+              "h": 2,
+              "bind": {
+                "kind": "action",
+                "id": "v_toggle_all_doors"
+              },
+              "look": "square",
+              "label": "Open/Close Doors"
+            },
+            {
+              "id": "power-1",
+              "kind": "power",
+              "x": 0,
+              "y": 14,
+              "w": 18,
+              "h": 4,
+              "bind": {
+                "kind": "power"
+              },
+              "look": "columns"
+            },
+            {
+              "id": "action-7",
+              "kind": "action",
+              "x": 18,
+              "y": 4,
+              "w": 3,
+              "h": 3,
+              "bind": {
+                "kind": "action",
+                "id": "v_flightready"
+              },
+              "look": "round"
+            }
+          ],
+          "theme": "rsi"
+        },
+        {
+          "id": "tab-2",
+          "name": "FPS",
+          "rows": 11,
+          "widgets": [
+            {
+              "id": "readout-1",
+              "kind": "readout",
+              "x": 0,
+              "y": 1,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "actor.health"
+              },
+              "look": "number"
+            },
+            {
+              "id": "readout-2",
+              "kind": "readout",
+              "x": 3,
+              "y": 1,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "actor.hunger"
+              },
+              "look": "number"
+            },
+            {
+              "id": "readout-3",
+              "kind": "readout",
+              "x": 6,
+              "y": 1,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "actor.thirst"
+              },
+              "look": "number"
+            },
+            {
+              "id": "readout-4",
+              "kind": "readout",
+              "x": 9,
+              "y": 1,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "actor.body_temperature"
+              },
+              "look": "number"
+            },
+            {
+              "id": "readout-5",
+              "kind": "readout",
+              "x": 12,
+              "y": 1,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "actor.heart_rate"
+              },
+              "look": "number"
+            },
+            {
+              "id": "readout-6",
+              "kind": "readout",
+              "x": 15,
+              "y": 1,
+              "w": 3,
+              "h": 2,
+              "bind": {
+                "kind": "value",
+                "id": "actor.pressure"
+              },
+              "look": "number"
+            },
+            {
+              "id": "status-1",
+              "kind": "status",
+              "x": 0,
+              "y": 0,
+              "w": 18,
+              "h": 1,
+              "bind": {
+                "kind": "status"
+              },
+              "look": "strip"
+            },
+            {
+              "id": "readout-7",
+              "kind": "readout",
+              "x": 6,
+              "y": 3,
+              "w": 6,
+              "h": 8,
+              "bind": {
+                "kind": "value",
+                "id": "actor.health"
+              },
+              "look": "silhouette"
+            },
+            {
+              "id": "readout-8",
+              "kind": "readout",
+              "x": 2,
+              "y": 3,
+              "w": 4,
+              "h": 3,
+              "bind": {
+                "kind": "value",
+                "id": "actor.heart_rate"
+              },
+              "look": "trace"
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "name": "Files",
+          "rows": 4,
+          "widgets": [
+            {
+              "id": "rocker",
+              "kind": "file",
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 2,
+              "bind": {
+                "kind": "file",
+                "id": "nav-scm-rocker"
+              },
+              "look": "file"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -16,6 +16,8 @@ path = "src/main.rs"
 [dependencies]
 sc-core = { path = "../sc-core" }
 sc-game = { path = "../sc-game" }
+sc-cargo = { path = "../sc-cargo" }
+sc-capture = { path = "../sc-capture" }
 fleet-proto = { path = "../fleet-proto" }
 serde.workspace = true
 serde_json.workspace = true
@@ -40,6 +42,8 @@ rcgen = { version = "0.14", default-features = false, features = ["crypto", "rin
 spake2 = "0.4"
 hmac = "0.12"
 sha2 = "0.10"
+# Players' vector icons: a small XML reader with no dependencies, DTDs refused.
+roxmltree = "0.21"
 
 [dev-dependencies]
 # Exact float parsing, so recording numbers match what node parsed bit for bit.
@@ -47,3 +51,4 @@ serde_json = { workspace = true, features = ["float_roundtrip"] }
 tokio = { workspace = true, features = ["test-util"] }
 tokio-tungstenite = "0.29"
 tempfile = "3"
+sc-core = { path = "../sc-core", features = ["test-support"] }

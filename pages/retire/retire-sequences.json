@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "rows": [
+    {"kind": "sequence", "look": "push", "of": "flight_ready", "widget": "seq.flight_ready", "to": "push"},
+    {"kind": "sequence", "look": "round", "of": "flight_ready", "widget": "seq.flight_ready", "to": "push"},
+    {"kind": "sequence", "look": "square", "of": "flight_ready", "widget": "seq.flight_ready", "to": "key"},
+    {"kind": "sequence", "look": "push", "of": "landing_prep", "widget": "seq.landing_prep", "to": "push"},
+    {"kind": "sequence", "look": "round", "of": "landing_prep", "widget": "seq.landing_prep", "to": "push"},
+    {"kind": "sequence", "look": "square", "of": "landing_prep", "widget": "seq.landing_prep", "to": "key"},
+    {"kind": "sequence", "look": "push", "of": "combat_ready", "widget": "seq.combat_ready", "to": "push"},
+    {"kind": "sequence", "look": "round", "of": "combat_ready", "widget": "seq.combat_ready", "to": "push"},
+    {"kind": "sequence", "look": "square", "of": "combat_ready", "widget": "seq.combat_ready", "to": "key"},
+    {"kind": "sequence", "look": "push", "of": "shutdown", "widget": "seq.shutdown", "to": "push"},
+    {"kind": "sequence", "look": "round", "of": "shutdown", "widget": "seq.shutdown", "to": "push"},
+    {"kind": "sequence", "look": "square", "of": "shutdown", "widget": "seq.shutdown", "to": "key"}
+  ]
+}

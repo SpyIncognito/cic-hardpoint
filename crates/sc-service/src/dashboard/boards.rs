@@ -3,14 +3,15 @@
 //! rebuilt from known fields as an import is; what cannot be read is left out and listed.
 
 use std::collections::HashSet;
+use std::sync::LazyLock;
 
 use serde_json::{Map, Value};
 
 use sc_core::js;
 
 use super::model::{
-    Board, DashFile, FILE_SCHEMA_VERSION, GENERIC_ID, MAX_BOARDS, MAX_CLASS_NAME, MAX_SHIP_TEXT,
-    MAX_TABS, ShipRef, Tab, generic_board, starter, starter_tab,
+    Board, DashFile, GENERIC_ID, MAX_BOARDS, MAX_CLASS_NAME, MAX_SHIP_TEXT, MAX_TABS, ShipRef, Tab,
+    WIDGET_FILE_SCHEMA_VERSION, generic_board, starter, starter_tab,
 };
 use super::validate::{
     Known, check_cell, check_name, check_tab, check_theme_ref, extra_keys, is_id, is_plain,
@@ -296,7 +297,6 @@ fn read_v2(obj: &Map<String, Value>, known: &Known) -> FileRead {
     let switch = obj.get("switchOnShipChange") == Some(&Value::Bool(true));
     FileRead::Read {
         file: DashFile {
-            schema_version: FILE_SCHEMA_VERSION,
             active,
             switch_on_ship_change: switch,
             dashboards: boards,
@@ -319,10 +319,10 @@ pub fn read_file(input: &Value, known: &Known) -> FileRead {
         .filter(|v| *v >= 1.0);
     match version {
         None => FileRead::Unreadable("This is not a dashboards file (no schema version)".into()),
-        Some(v) if v > f64::from(FILE_SCHEMA_VERSION) => FileRead::Newer(format!(
+        Some(v) if v > f64::from(WIDGET_FILE_SCHEMA_VERSION) => FileRead::Newer(format!(
             "dashboards.json is from a newer version of the app (schema {v}); this version \
-             reads up to {FILE_SCHEMA_VERSION}. It was not read and is not changed: changes \
-             made now are not saved."
+             reads up to {WIDGET_FILE_SCHEMA_VERSION}. It was not read and is not changed: \
+             changes made now are not saved."
         )),
         Some(v) if v >= 2.0 => read_v2(obj, known),
         Some(_) => {
@@ -340,6 +340,29 @@ pub fn read_file(input: &Value, known: &Known) -> FileRead {
             }
         }
     }
+}
+
+/// The layout that ships: the default for a new install, the generic dashboard's starter and the
+/// "default layout" a new dashboard may start from. One file, so a newer snapshot swaps in whole.
+pub fn default_layout() -> &'static DashFile {
+    static LAYOUT: LazyLock<DashFile> = LazyLock::new(|| {
+        let raw: Value =
+            serde_json::from_str(include_str!("default-layout.json")).expect("the layout is JSON");
+        let FileRead::Read { mut file, .. } = read_file(&raw, &Known::default()) else {
+            panic!("the shipped layout reads as a dashboards file");
+        };
+        // A tab theme that restates its dashboard's would keep the tab in it when the dashboard
+        // changes theme (a ship's dashboard in its maker's), so it is left out.
+        for board in &mut file.dashboards {
+            for tab in &mut board.tabs {
+                if tab.theme.is_some() && tab.theme == board.theme {
+                    tab.theme = None;
+                }
+            }
+        }
+        file
+    });
+    &LAYOUT
 }
 
 /// The starter tab for a dashboard: in place of a tab with its id (on the generic dashboard) or

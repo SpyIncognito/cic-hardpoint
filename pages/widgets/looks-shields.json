@@ -1,0 +1,1094 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "shields-plan": {
+        "name": "Plan",
+        "tip": "Shields total and each face on the plan view: front, back, left and right, each with its own strength.",
+        "fits": [
+          "panel:shields"
+        ],
+        "size": [
+          6,
+          6
+        ],
+        "tables": {
+          "slots": [
+            0,
+            2,
+            3,
+            1
+          ],
+          "names": [
+            "F",
+            "B",
+            "L",
+            "R"
+          ]
+        },
+        "state": "known((slot.total.fraction)) ? '' : 'nd'",
+        "let": {
+          "t": "known((slot.total.fraction)) ? clamp((slot.total.fraction), 0, 1) : missing",
+          "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+          "tText": "known(t) ? round(t * 100) + '%' : '--'",
+          "foot": "state == 'nd' ? fsLabel + 6 : 0",
+          "count0": "count(slot.faces.items)",
+          "has": "count0 > 0",
+          "nf": "has ? count0 : 4",
+          "named": "count0 == 4",
+          "span": "360 / nf",
+          "side": "min(W - 2 * pad, H - 2 * (pad + fsLabel + fsValue + 8))",
+          "k": "side / 230",
+          "cx": "W / 2",
+          "cy": "H / 2",
+          "marks": "13 * k >= 14",
+          "topY": "pad + fsLabel",
+          "botY": "H - pad - foot - fsValue - 4",
+          "iconTop": "pad + fsLabel + fsValue + 10",
+          "icons": "textStep >= 64"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Shields", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "group",
+            "x": "cx",
+            "y": "cy",
+            "scale": "k",
+            "layers": [
+              {
+                "type": "path",
+                "fill": "'panel-2'",
+                "stroke": "'dim'",
+                "strokeWidth": 1.5,
+                "d": "M0 -52 L9 -24 L13 -6 L42 22 L42 32 L14 28 L10 40 L-10 40 L-14 28 L-42 32 L-42 22 L-13 -6 L-9 -24 Z"
+              },
+              {
+                "type": "group",
+                "repeat": {
+                  "as": "i",
+                  "from": 0,
+                  "to": "nf - 1",
+                  "step": 1
+                },
+                "let": {
+                  "raw": "(known(at(slot.faces.items, i, 'value')) and at(slot.faces.items, i, 'value') >= 0 and at(slot.faces.items, i, 'value') <= 1 ? at(slot.faces.items, i, 'value') : missing)",
+                  "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+                  "mid": "-90 + (named ? pick(slots, i, i) : i) * span",
+                  "a0": "mid - span / 2 + 8",
+                  "a1": "mid + span / 2 - 8"
+                },
+                "layers": [
+                  {
+                    "type": "arc",
+                    "role": "'track'",
+                    "tone": "not has ? 'unknown' : ''",
+                    "cx": 0,
+                    "cy": 0,
+                    "r": 78,
+                    "from": "a0",
+                    "to": "a1"
+                  },
+                  {
+                    "type": "arc",
+                    "role": "'value'",
+                    "show": "known(f) and f > 0",
+                    "tone": "f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad'",
+                    "cx": 0,
+                    "cy": 0,
+                    "r": 78,
+                    "from": "a0",
+                    "to": "a0 + (a1 - a0) * f"
+                  },
+                  {
+                    "type": "circle",
+                    "fill": "'bg'",
+                    "stroke": "'line'",
+                    "show": "marks",
+                    "cx": "round(62 * cos(mid) * 10) / 10",
+                    "cy": "round(62 * sin(mid) * 10) / 10",
+                    "r": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": "nf - 1",
+              "step": 1
+            },
+            "let": {
+              "raw": "(known(at(slot.faces.items, i, 'value')) and at(slot.faces.items, i, 'value') >= 0 and at(slot.faces.items, i, 'value') <= 1 ? at(slot.faces.items, i, 'value') : missing)",
+              "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+              "mid": "-90 + (named ? pick(slots, i, i) : i) * span",
+              "cs": "cos(mid)",
+              "anchor": "cs > 0.3 ? 'start' : cs < -0.3 ? 'end' : 'middle'",
+              "rr": "(anchor == 'middle' ? 92 : 88) * k",
+              "tx": "rr * cos(mid)",
+              "ty": "rr * sin(mid)"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "size": "fsSmall",
+                "anchor": "anchor",
+                "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+                "x": "cx + tx",
+                "y": "cy + ty + fsSmall * (anchor == 'middle' ? (ty < 0 ? -0.1 : 0.8) : 0.36)",
+                "text": "known(f) ? round(f * 100) + '%' : '--'"
+              },
+              {
+                "type": "text",
+                "fill": "'dim'",
+                "show": "marks",
+                "size": "13 * k",
+                "anchor": "'middle'",
+                "x": "cx + 62 * k * cos(mid)",
+                "y": "cy + 62 * k * sin(mid) + 13 * k * 0.36",
+                "text": "count(slot.faces.items) == 1 ? 'ALL' : named ? pick(names, i, '') : pad(i + 1, 1)"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "topY",
+            "text": "box.title"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "tTone",
+            "size": "fsValue",
+            "x": "pad",
+            "y": "topY + fsValue + 2",
+            "text": "tText"
+          },
+          {
+            "type": "icon",
+            "name": "shields",
+            "show": "icons",
+            "tone": "tTone == 'ok' ? 'info' : tTone",
+            "x": "pad",
+            "y": "iconTop",
+            "size": 24
+          }
+        ]
+      },
+      "shields-combat": {
+        "name": "Plan with combat corners",
+        "tip": "Shields total and each face on the plan view; decoys and noise in the corners. Missiles left are not in the game's telemetry.",
+        "fits": [
+          "panel:shields"
+        ],
+        "size": [
+          6,
+          6
+        ],
+        "tables": {
+          "slots": [
+            0,
+            2,
+            3,
+            1
+          ],
+          "names": [
+            "F",
+            "B",
+            "L",
+            "R"
+          ]
+        },
+        "state": "known((slot.total.fraction)) ? '' : 'nd'",
+        "let": {
+          "t": "known((slot.total.fraction)) ? clamp((slot.total.fraction), 0, 1) : missing",
+          "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+          "tText": "known(t) ? round(t * 100) + '%' : '--'",
+          "foot": "state == 'nd' ? fsLabel + 6 : 0",
+          "count0": "count(slot.faces.items)",
+          "has": "count0 > 0",
+          "nf": "has ? count0 : 4",
+          "named": "count0 == 4",
+          "span": "360 / nf",
+          "side": "min(W - 2 * pad, H - 2 * (pad + fsLabel + fsValue + 8))",
+          "k": "side / 230",
+          "cx": "W / 2",
+          "cy": "H / 2",
+          "marks": "13 * k >= 14",
+          "decoyI": "find(slot.countermeasures.items, 'type', 'COUNTERMEASURE_TYPE_DECOY')",
+          "decoyN": "known(decoyI) ? (known(at(slot.countermeasures.items, decoyI, 'amount')) ? at(slot.countermeasures.items, decoyI, 'amount') : 0) : missing",
+          "noiseI": "find(slot.countermeasures.items, 'type', 'COUNTERMEASURE_TYPE_NOISE')",
+          "noiseN": "known(noiseI) ? (known(at(slot.countermeasures.items, noiseI, 'amount')) ? at(slot.countermeasures.items, noiseI, 'amount') : 0) : missing",
+          "decoy": "known(decoyN) ? max(0, round(decoyN)) : missing",
+          "noise": "known(noiseN) ? max(0, round(noiseN)) : missing",
+          "topY": "pad + fsLabel",
+          "botY": "H - pad - foot - fsValue - 4",
+          "iconTop": "pad + fsLabel + fsValue + 10",
+          "iconBot": "H - pad - foot - fsValue - fsLabel - 34",
+          "icons": "textStep >= 64"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Shields", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "group",
+            "x": "cx",
+            "y": "cy",
+            "scale": "k",
+            "layers": [
+              {
+                "type": "path",
+                "fill": "'panel-2'",
+                "stroke": "'dim'",
+                "strokeWidth": 1.5,
+                "d": "M0 -52 L9 -24 L13 -6 L42 22 L42 32 L14 28 L10 40 L-10 40 L-14 28 L-42 32 L-42 22 L-13 -6 L-9 -24 Z"
+              },
+              {
+                "type": "group",
+                "repeat": {
+                  "as": "i",
+                  "from": 0,
+                  "to": "nf - 1",
+                  "step": 1
+                },
+                "let": {
+                  "raw": "(known(at(slot.faces.items, i, 'value')) and at(slot.faces.items, i, 'value') >= 0 and at(slot.faces.items, i, 'value') <= 1 ? at(slot.faces.items, i, 'value') : missing)",
+                  "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+                  "mid": "-90 + (named ? pick(slots, i, i) : i) * span",
+                  "a0": "mid - span / 2 + 8",
+                  "a1": "mid + span / 2 - 8"
+                },
+                "layers": [
+                  {
+                    "type": "arc",
+                    "role": "'track'",
+                    "tone": "not has ? 'unknown' : ''",
+                    "cx": 0,
+                    "cy": 0,
+                    "r": 78,
+                    "from": "a0",
+                    "to": "a1"
+                  },
+                  {
+                    "type": "arc",
+                    "role": "'value'",
+                    "show": "known(f) and f > 0",
+                    "tone": "f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad'",
+                    "cx": 0,
+                    "cy": 0,
+                    "r": 78,
+                    "from": "a0",
+                    "to": "a0 + (a1 - a0) * f"
+                  },
+                  {
+                    "type": "circle",
+                    "fill": "'bg'",
+                    "stroke": "'line'",
+                    "show": "marks",
+                    "cx": "round(62 * cos(mid) * 10) / 10",
+                    "cy": "round(62 * sin(mid) * 10) / 10",
+                    "r": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": "nf - 1",
+              "step": 1
+            },
+            "let": {
+              "raw": "(known(at(slot.faces.items, i, 'value')) and at(slot.faces.items, i, 'value') >= 0 and at(slot.faces.items, i, 'value') <= 1 ? at(slot.faces.items, i, 'value') : missing)",
+              "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+              "mid": "-90 + (named ? pick(slots, i, i) : i) * span",
+              "cs": "cos(mid)",
+              "anchor": "cs > 0.3 ? 'start' : cs < -0.3 ? 'end' : 'middle'",
+              "rr": "(anchor == 'middle' ? 92 : 88) * k",
+              "tx": "rr * cos(mid)",
+              "ty": "rr * sin(mid)"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "size": "fsSmall",
+                "anchor": "anchor",
+                "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+                "x": "cx + tx",
+                "y": "cy + ty + fsSmall * (anchor == 'middle' ? (ty < 0 ? -0.1 : 0.8) : 0.36)",
+                "text": "known(f) ? round(f * 100) + '%' : '--'"
+              },
+              {
+                "type": "text",
+                "fill": "'dim'",
+                "show": "marks",
+                "size": "13 * k",
+                "anchor": "'middle'",
+                "x": "cx + 62 * k * cos(mid)",
+                "y": "cy + 62 * k * sin(mid) + 13 * k * 0.36",
+                "text": "count(slot.faces.items) == 1 ? 'ALL' : named ? pick(names, i, '') : pad(i + 1, 1)"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "topY",
+            "text": "box.title"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "tTone",
+            "size": "fsValue",
+            "x": "pad",
+            "y": "topY + fsValue + 2",
+            "text": "tText"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "anchor": "'end'",
+            "x": "W - pad",
+            "y": "topY",
+            "text": "'MSL LEFT'"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "'unknown'",
+            "size": "fsValue",
+            "anchor": "'end'",
+            "x": "W - pad",
+            "y": "topY + fsValue + 2",
+            "text": "'NO DATA'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "botY",
+            "text": "'DECOY'"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "size": "fsValue",
+            "x": "pad",
+            "y": "botY + fsValue + 2",
+            "tone": "known(decoy) ? (decoy <= 2 ? 'warn' : 'ok') : 'unknown'",
+            "text": "known(decoy) ? decoy : '--'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "anchor": "'end'",
+            "x": "W - pad",
+            "y": "botY",
+            "text": "'NOISE'"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "size": "fsValue",
+            "anchor": "'end'",
+            "x": "W - pad",
+            "y": "botY + fsValue + 2",
+            "tone": "known(noise) ? (noise <= 2 ? 'warn' : 'ok') : 'unknown'",
+            "text": "known(noise) ? noise : '--'"
+          },
+          {
+            "type": "icon",
+            "name": "shields",
+            "show": "icons",
+            "tone": "tTone == 'ok' ? 'info' : tTone",
+            "x": "pad",
+            "y": "iconTop",
+            "size": 24
+          },
+          {
+            "type": "icon",
+            "name": "missile",
+            "show": "icons",
+            "tone": "'unknown'",
+            "x": "W - pad - 24",
+            "y": "iconTop",
+            "size": 24
+          },
+          {
+            "type": "icon",
+            "name": "decoy",
+            "show": "icons",
+            "tone": "known(decoy) ? (decoy <= 2 ? 'warn' : 'info') : 'unknown'",
+            "x": "pad",
+            "y": "iconBot",
+            "size": 24
+          },
+          {
+            "type": "icon",
+            "name": "noise",
+            "show": "icons",
+            "tone": "known(noise) ? (noise <= 2 ? 'warn' : 'info') : 'unknown'",
+            "x": "W - pad - 24",
+            "y": "iconBot",
+            "size": 24
+          }
+        ]
+      },
+      "shields-ring": {
+        "name": "Ring",
+        "tip": "Shields: the total on a 270 degree ring, and a bar per face below the number.",
+        "fits": [
+          "panel:shields"
+        ],
+        "size": [
+          6,
+          6
+        ],
+        "state": "known((slot.total.fraction)) ? '' : 'nd'",
+        "let": {
+          "t": "known((slot.total.fraction)) ? clamp((slot.total.fraction), 0, 1) : missing",
+          "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+          "tText": "known(t) ? round(t * 100) + '%' : '--'",
+          "nf": "count(slot.faces.items)",
+          "named": "nf == 4",
+          "top": "pad + fsLabel + 6",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+          "room": "bottom - top - 4",
+          "r": "max(16, min((W - 2 * pad) / 2.12, room / 1.8271))",
+          "cx": "W / 2",
+          "cy": "top + 2 + r * 1.06 + max(0, room - r * 1.8271) / 2",
+          "gap": "max(6, r * 0.06)",
+          "bw": "min(r * 0.24, (r * 1.1 - gap * max(0, nf - 1)) / max(1, nf))",
+          "sw": "r * 0.12",
+          "by": "cy - r * 0.2",
+          "bh": "r * 0.68",
+          "span": "nf * bw + max(0, nf - 1) * gap",
+          "segs": "max(5, round(bh / 12))",
+          "segStep": "bh / segs"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Shields", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "arc",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "from": -225,
+            "to": 45,
+            "fill": "'none'",
+            "stroke": "'bar-off'",
+            "strokeWidth": "sw",
+            "ends": "'theme'"
+          },
+          {
+            "type": "arc",
+            "show": "known(t) and t > 0.002",
+            "role": "'value'",
+            "tone": "tTone",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "from": -225,
+            "to": "-225 + 270 * t",
+            "strokeWidth": "sw",
+            "ends": "'theme'"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "tTone",
+            "size": "max(fsBig, min(r * 0.28, 56))",
+            "anchor": "'middle'",
+            "x": "cx",
+            "y": "cy - r * 0.36",
+            "text": "tText"
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "each": "slot.faces.items",
+              "as": "fc",
+              "index": "i"
+            },
+            "let": {
+              "fv": "(known(fc.value) and fc.value >= 0 and fc.value <= 1 ? fc.value : missing)",
+              "bx": "cx - span / 2 + i * (bw + gap)",
+              "f": "known(fv) ? clamp(fv, 0, 1) : missing",
+              "ft": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+              "ff": "known(f) ? f : 0",
+              "lit": "round(ff * segs)",
+              "onFill": "ft == 'warn' or ft == 'bad' ? ft : 'bar'",
+              "offFill": "ft == 'unknown' ? 'none' : 'bar-off'",
+              "offStroke": "ft == 'unknown' ? 'faint' : 'none'"
+            },
+            "layers": [
+              {
+                "type": "rect",
+                "show": "bars == 'plain'",
+                "x": "bx",
+                "y": "by",
+                "w": "bw",
+                "h": "bh",
+                "fill": "offFill",
+                "stroke": "offStroke",
+                "dashes": "'dashed'"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'plain' and ff > 0",
+                "x": "bx",
+                "y": "by + bh * (1 - ff)",
+                "w": "bw",
+                "h": "bh * ff",
+                "fill": "onFill"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'segmented'",
+                "repeat": {
+                  "as": "j",
+                  "from": 0,
+                  "to": "segs - 1",
+                  "step": 1
+                },
+                "x": "bx",
+                "y": "by + bh - (j + 1) * segStep + 1",
+                "w": "bw",
+                "h": "segStep - 2",
+                "fill": "j < lit ? onFill : offFill",
+                "stroke": "j < lit ? 'none' : offStroke",
+                "dashes": "'dashed'"
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "size": "fsLabel",
+                "anchor": "'middle'",
+                "x": "bx + bw / 2",
+                "y": "by + bh + fsLabel + 3",
+                "text": "count(slot.faces.items) == 1 ? 'ALL' : named ? (i == 0 ? 'F' : i == 1 ? 'B' : i == 2 ? 'L' : 'R') : i + 1"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "show": "nf == 0",
+            "role": "'label'",
+            "size": "fsLabel",
+            "anchor": "'middle'",
+            "x": "cx",
+            "y": "by + fsLabel",
+            "text": "'NO FACES'"
+          }
+        ]
+      },
+      "shields-face-bars": {
+        "name": "Face bars",
+        "tip": "Shields: one bar per face with its name and value, the total top right.",
+        "fits": [
+          "panel:shields"
+        ],
+        "size": [
+          6,
+          6
+        ],
+        "state": "known((slot.total.fraction)) ? '' : 'nd'",
+        "let": {
+          "t": "known((slot.total.fraction)) ? clamp((slot.total.fraction), 0, 1) : missing",
+          "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+          "tText": "known(t) ? round(t * 100) + '%' : '--'",
+          "nf": "count(slot.faces.items)",
+          "named": "nf == 4",
+          "labelK": "mono ? 0.6 + 0.16 : 0.5 + 0.07",
+          "top": "pad + fsLabel + 6 + 4",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+          "rh": "(bottom - top) / max(4, nf)",
+          "chars": "round(textw(named ? 'FRONT' : nf == 1 ? 'ALL' : nf, 1) / (mono ? 0.6 : 0.5))",
+          "lw": "chars * fsLabel * labelK + 8",
+          "size": "rh >= fsValue * 2.5 ? fsValue : fsSmall",
+          "vw": "textw('100%', size) + 12",
+          "bh": "clamp(rh * 0.42, 8, 34)",
+          "bx": "pad + lw",
+          "bw": "W - 2 * pad - lw - vw",
+          "segs": "max(5, round(bw / 12))",
+          "segStep": "bw / segs"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Shields", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "tTone == 'ok' ? '' : tTone",
+            "size": "fsLabel",
+            "anchor": "'end'",
+            "x": "W - pad - 2",
+            "y": "pad - 2 + fsLabel",
+            "line": 1.15,
+            "text": "tText"
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "each": "slot.faces.items",
+              "as": "fc",
+              "index": "i"
+            },
+            "let": {
+              "fv": "(known(fc.value) and fc.value >= 0 and fc.value <= 1 ? fc.value : missing)",
+              "mid": "top + i * rh + rh / 2",
+              "by": "mid - bh / 2",
+              "f": "known(fv) ? clamp(fv, 0, 1) : missing",
+              "ft": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+              "ff": "known(f) ? f : 0",
+              "lit": "round(ff * segs)",
+              "onFill": "ft == 'warn' or ft == 'bad' ? ft : 'bar'",
+              "offFill": "ft == 'unknown' ? 'none' : 'bar-off'",
+              "offStroke": "ft == 'unknown' ? 'faint' : 'none'"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'label'",
+                "size": "fsLabel",
+                "x": "pad",
+                "y": "mid + fsLabel * 0.36",
+                "text": "count(slot.faces.items) == 1 ? 'ALL' : named ? (i == 0 ? 'FRONT' : i == 1 ? 'BACK' : i == 2 ? 'LEFT' : 'RIGHT') : i + 1"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'plain'",
+                "x": "bx",
+                "y": "by",
+                "w": "bw",
+                "h": "bh",
+                "fill": "offFill",
+                "stroke": "offStroke",
+                "dashes": "'dashed'"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'plain' and ff > 0",
+                "x": "bx",
+                "y": "by",
+                "w": "bw * ff",
+                "h": "bh",
+                "fill": "onFill"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'segmented'",
+                "repeat": {
+                  "as": "j",
+                  "from": 0,
+                  "to": "segs - 1",
+                  "step": 1
+                },
+                "x": "bx + j * segStep + 1",
+                "y": "by",
+                "w": "segStep - 2",
+                "h": "bh",
+                "fill": "j < lit ? onFill : offFill",
+                "stroke": "j < lit ? 'none' : offStroke",
+                "dashes": "'dashed'"
+              },
+              {
+                "type": "text",
+                "role": "'value'",
+                "tone": "ft",
+                "size": "size",
+                "anchor": "'end'",
+                "x": "W - pad",
+                "y": "mid + size * 0.36",
+                "text": "known(f) ? round(f * 100) + '%' : '--'"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "show": "nf == 0",
+            "role": "'label'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "top + rh * 0.6",
+            "text": "'NO FACES'"
+          }
+        ]
+      },
+      "shields-outline-bars": {
+        "name": "Outline with bars",
+        "tip": "Shields total and each face as a bar beside the ship's outline: front above, back below, left and right beside it. Two faces are front and back, one is ALL, six add top and bottom.",
+        "fits": [
+          "panel:shields"
+        ],
+        "size": [
+          6,
+          6
+        ],
+        "tables": {
+          "slots": [
+            0,
+            2,
+            3,
+            1
+          ],
+          "names": [
+            "F",
+            "B",
+            "L",
+            "R"
+          ],
+          "bx": [
+            -50,
+            64,
+            -50,
+            -76
+          ],
+          "by": [
+            -84,
+            -50,
+            72,
+            -50
+          ],
+          "bw": [
+            100,
+            12,
+            100,
+            12
+          ],
+          "bh": [
+            12,
+            100,
+            12,
+            100
+          ],
+          "vert": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "tx": [
+            0,
+            86,
+            0,
+            -86
+          ],
+          "ty": [
+            -102,
+            0,
+            104,
+            0
+          ],
+          "anchor": [
+            "middle",
+            "start",
+            "middle",
+            "end"
+          ],
+          "nx": [
+            -62,
+            70,
+            62,
+            -70
+          ],
+          "ny": [
+            -78,
+            -62,
+            78,
+            62
+          ]
+        },
+        "state": "known((slot.total.fraction)) ? '' : 'nd'",
+        "let": {
+          "t": "known((slot.total.fraction)) ? clamp((slot.total.fraction), 0, 1) : missing",
+          "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+          "tText": "known(t) ? round(t * 100) + '%' : '--'",
+          "foot": "state == 'nd' ? fsLabel + 6 : 0",
+          "count0": "count(slot.faces.items)",
+          "has": "count0 > 0",
+          "nf": "has ? count0 : 4",
+          "span": "360 / nf",
+          "side": "min(W - 2 * pad, H - 2 * (pad + fsLabel + fsValue + 8))",
+          "k": "side / 260",
+          "cx": "W / 2",
+          "cy": "H / 2",
+          "marks": "13 * k >= 14",
+          "topY": "pad + fsLabel",
+          "botY": "H - pad - foot - fsValue - 4",
+          "iconTop": "pad + fsLabel + fsValue + 10",
+          "icons": "textStep >= 64",
+          "one": "count0 == 1",
+          "two": "count0 == 2",
+          "six": "count0 == 6",
+          "drawn": "one or two or count0 == 4 or six",
+          "rowY": "H - pad - foot - 2"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Shields", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "group",
+            "x": "cx",
+            "y": "cy",
+            "scale": "k",
+            "layers": [
+              {
+                "type": "path",
+                "fill": "'panel-2'",
+                "stroke": "'dim'",
+                "strokeWidth": 1.5,
+                "d": "M0 -52 L9 -24 L13 -6 L42 22 L42 32 L14 28 L10 40 L-10 40 L-14 28 L-42 32 L-42 22 L-13 -6 L-9 -24 Z"
+              },
+              {
+                "type": "group",
+                "show": "drawn",
+                "repeat": {
+                  "as": "i",
+                  "from": 0,
+                  "to": 3,
+                  "step": 1
+                },
+                "let": {
+                  "fi": "one ? 0 : i",
+                  "raw": "(known(at(slot.faces.items, fi, 'value')) and at(slot.faces.items, fi, 'value') >= 0 and at(slot.faces.items, fi, 'value') <= 1 ? at(slot.faces.items, fi, 'value') : missing)",
+                  "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+                  "s": "pick(slots, i, i)",
+                  "x0": "pick(bx, s, 0)",
+                  "y0": "pick(by, s, 0)",
+                  "w0": "pick(bw, s, 0)",
+                  "h0": "pick(bh, s, 0)",
+                  "v": "pick(vert, s, 0)",
+                  "ft": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+                  "onFill": "ft == 'warn' or ft == 'bad' ? ft : 'bar'",
+                  "lit": "known(f) ? round(f * 10) : 0"
+                },
+                "layers": [
+                  {
+                    "type": "rect",
+                    "show": "(not two or i < 2) and (not known(f))",
+                    "x": "x0",
+                    "y": "y0",
+                    "w": "w0",
+                    "h": "h0",
+                    "fill": "'none'",
+                    "stroke": "'faint'",
+                    "dashes": "'dashed'"
+                  },
+                  {
+                    "type": "rect",
+                    "repeat": {
+                      "as": "j",
+                      "from": 0,
+                      "to": 9,
+                      "step": 1
+                    },
+                    "x": "v == 1 ? x0 : x0 + j * (w0 / 10) + 1",
+                    "y": "v == 1 ? y0 + h0 - (j + 1) * (h0 / 10) + 1 : y0",
+                    "w": "v == 1 ? w0 : w0 / 10 - 2",
+                    "h": "v == 1 ? h0 / 10 - 2 : h0",
+                    "fill": "j < lit ? onFill : 'bar-off'",
+                    "stroke": "j < lit ? 'none' : 'faint'",
+                    "show": "(not two or i < 2) and (known(f) and bars == 'segmented')"
+                  },
+                  {
+                    "type": "rect",
+                    "show": "(not two or i < 2) and (known(f) and bars == 'plain')",
+                    "x": "x0",
+                    "y": "y0",
+                    "w": "w0",
+                    "h": "h0",
+                    "fill": "'bar-off'"
+                  },
+                  {
+                    "type": "rect",
+                    "show": "(not two or i < 2) and (known(f) and bars == 'plain' and f > 0)",
+                    "x": "x0",
+                    "y": "v == 1 ? y0 + h0 * (1 - f) : y0",
+                    "w": "v == 1 ? w0 : w0 * f",
+                    "h": "v == 1 ? h0 * f : h0",
+                    "fill": "onFill"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "show": "drawn",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 3,
+              "step": 1
+            },
+            "let": {
+              "fi": "one ? 0 : i",
+              "raw": "(known(at(slot.faces.items, fi, 'value')) and at(slot.faces.items, fi, 'value') >= 0 and at(slot.faces.items, fi, 'value') <= 1 ? at(slot.faces.items, fi, 'value') : missing)",
+              "f": "known(raw) ? clamp(raw, 0, 1) : missing",
+              "s": "pick(slots, i, i)"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "size": "fsSmall",
+                "anchor": "pick(anchor, s, 'middle')",
+                "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+                "x": "cx + pick(tx, s, 0) * k",
+                "y": "cy + pick(ty, s, 0) * k + fsSmall * 0.36",
+                "text": "(one ? 'ALL ' : '') + (known(f) ? round(f * 100) + '%' : '--')",
+                "show": "(not two or i < 2) and (not one or i == 0)"
+              },
+              {
+                "type": "text",
+                "fill": "'dim'",
+                "show": "marks and (not two or i < 2) and (not one or i == 0)",
+                "size": "13 * k",
+                "anchor": "'middle'",
+                "x": "cx + pick(nx, s, 0) * k",
+                "y": "cy + pick(ny, s, 0) * k + 13 * k * 0.36",
+                "text": "one ? 'ALL' : pick(names, i, '')"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "show": "not drawn",
+            "role": "'label'",
+            "size": "fsLabel",
+            "anchor": "'middle'",
+            "x": "cx",
+            "y": "cy",
+            "text": "has ? count0 + ' FACES' : 'NO FACES'"
+          },
+          {
+            "type": "group",
+            "show": "six",
+            "let": {
+              "f": "(known(at(slot.faces.items, 5, 'value')) and at(slot.faces.items, 5, 'value') >= 0 and at(slot.faces.items, 5, 'value') <= 1 ? at(slot.faces.items, 5, 'value') : missing)",
+              "y0": "rowY - 0 * (fsSmall + 4)"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'label'",
+                "size": "fsSmall",
+                "x": "pad",
+                "y": "y0",
+                "text": "'BOTTOM'"
+              },
+              {
+                "type": "text",
+                "role": "'value'",
+                "size": "fsSmall",
+                "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+                "x": "pad + textw('BOTTOM', fsSmall, 'label') + 6",
+                "y": "y0",
+                "text": "known(f) ? round(f * 100) + '%' : '--'"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "show": "six",
+            "let": {
+              "f": "(known(at(slot.faces.items, 4, 'value')) and at(slot.faces.items, 4, 'value') >= 0 and at(slot.faces.items, 4, 'value') <= 1 ? at(slot.faces.items, 4, 'value') : missing)",
+              "y0": "rowY - 1 * (fsSmall + 4)"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'label'",
+                "size": "fsSmall",
+                "x": "pad",
+                "y": "y0",
+                "text": "'TOP'"
+              },
+              {
+                "type": "text",
+                "role": "'value'",
+                "size": "fsSmall",
+                "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+                "x": "pad + textw('BOTTOM', fsSmall, 'label') + 6",
+                "y": "y0",
+                "text": "known(f) ? round(f * 100) + '%' : '--'"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "topY",
+            "text": "box.title"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "tTone",
+            "size": "fsValue",
+            "x": "pad",
+            "y": "topY + fsValue + 2",
+            "text": "tText"
+          },
+          {
+            "type": "icon",
+            "name": "shields",
+            "show": "icons",
+            "tone": "tTone == 'ok' ? 'info' : tTone",
+            "x": "pad",
+            "y": "iconTop",
+            "size": 24
+          }
+        ]
+      }
+    }
+  }
+}

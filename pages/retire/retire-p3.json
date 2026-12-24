@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "rows": [
+    {"kind": "readout", "look": "number", "of": "actor.gravity", "widget": "actor.gravity", "to": "readout"},
+    {"kind": "readout", "look": "bar", "of": "actor.gravity", "widget": "actor.gravity", "to": "bar"},
+    {"kind": "readout", "look": "state-tile", "of": "actor.gravity", "widget": "actor.gravity", "to": "gravity-key"},
+    {"kind": "file", "look": "file", "of": "state-gravity", "widget": "actor.gravity", "to": "gravity-key"},
+    {"kind": "readout", "look": "state-tile", "of": "actor.breathable", "widget": "panel.atmosphere", "to": "air-key"},
+    {"kind": "file", "look": "file", "of": "state-atmosphere", "widget": "panel.atmosphere", "to": "air-key"},
+    {"kind": "readout", "look": "zone-chips", "of": "location.armistice", "widget": "panel.zones", "to": "chips"},
+    {"kind": "file", "look": "file", "of": "zone-chips", "widget": "panel.zones", "to": "chips"},
+    {"kind": "status", "look": "session", "of": "", "widget": "panel.session", "to": "rows"},
+    {"kind": "file", "look": "file", "of": "session", "widget": "panel.session", "to": "rows"}
+  ]
+}

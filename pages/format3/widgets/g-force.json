@@ -1,0 +1,24 @@
+{
+ "format": 3,
+ "widgets": {
+  "ship.g_force": {
+   "name": "G-force",
+   "category": "Ship",
+   "tip": "The load on the ship as the game reports it, in g.",
+   "data": "ship.g_force",
+   "theme": "default",
+   "types": {
+    "readout": {},
+    "g-force-peak": {},
+    "dial": {
+     "type": "gauge-dial",
+     "text": {
+      "1": "G-force"
+     }
+    },
+    "*": {}
+   },
+   "default": "readout"
+  }
+ }
+}

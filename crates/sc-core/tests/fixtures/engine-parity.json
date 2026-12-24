@@ -676,7 +676,7 @@
         ]
       },
       "problems": [
-        "Step 1: \"v_self_destruct\" needs a hold to confirm, so it cannot be a step"
+        "Step 1: \"v_self_destruct\" is set to hold, so it cannot be a step"
       ]
     },
     {
@@ -963,7 +963,7 @@
       "problems": [
         "The id must be 1 to 40 lower-case letters, digits, - or _",
         "The name must be 1 to 40 characters",
-        "Step 1: \"v_self_destruct\" needs a hold to confirm, so it cannot be a step",
+        "Step 1: \"v_self_destruct\" is set to hold, so it cannot be a step",
         "Step 2: unknown toggle \"nope\"",
         "Step 3: mode must be NAV or SCM",
         "Step 3: the wait must be more than 0 and at most 60 seconds",
@@ -1198,10 +1198,6 @@
         },
         {
           "op": "press",
-          "action": "v_self_destruct"
-        },
-        {
-          "op": "press",
           "action": "v_eject",
           "confirmed": true
         },
@@ -1222,11 +1218,6 @@
         {
           "ok": true,
           "status": "done"
-        },
-        {
-          "ok": false,
-          "status": "needs-confirm",
-          "message": "\"v_self_destruct\" needs a hold to confirm"
         },
         {
           "ok": true,
@@ -2188,7 +2179,7 @@
           "step": 1,
           "of": 1,
           "status": "failed",
-          "message": "\"v_eject\" cannot run inside a sequence"
+          "message": "\"v_eject\" is set to hold, so it cannot run inside a sequence"
         },
         {
           "id": "e",
@@ -2227,7 +2218,7 @@
           "step": 1,
           "of": 1,
           "status": "failed",
-          "message": "\"v_eject\" cannot run inside a sequence"
+          "message": "\"v_eject\" is set to hold, so it cannot run inside a sequence"
         },
         {
           "id": "e",

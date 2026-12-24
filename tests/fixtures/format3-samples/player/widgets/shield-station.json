@@ -1,0 +1,40 @@
+{
+ "format": 3,
+ "widgets": {
+  "x.shield_station": {
+   "name": "Shield station",
+   "category": "Combat",
+   "theme": "x-amber",
+   "tip": "Shields at a glance, countermeasures at hand.",
+   "data": {
+    "total": "ship.shields",
+    "faces": "shields.faces",
+    "countermeasures": "countermeasures",
+    "power": "power.shields"
+   },
+   "types": {
+    "x-shield-station": {
+     "controls": {
+      "gimbals": {
+       "states": {
+        "fire": {
+         "action": "v_weapon_gimbals_state_toggle"
+        }
+       }
+      },
+      "stagger": {
+       "states": {
+        "fire": {
+         "action": "v_weapon_staggered_fire_toggle"
+        }
+       }
+      }
+     },
+     "text": {
+      "5": "SHIELDS"
+     }
+    }
+   }
+  }
+ }
+}

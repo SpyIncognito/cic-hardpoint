@@ -18,8 +18,26 @@ use sc_game::{TriggerResult, TriggerStatus};
 use serde_json::{Value, json};
 use tokio::time::Instant;
 
+/// The TS scenarios name made-up actions; this core holds any action it has not reviewed, so
+/// they run here as reviewed actions that no scenario uses.
+const STAND_INS: [(&str, &str); 3] = [
+    ("v_a", "v_inc_scan_focus_level"),
+    ("v_b", "v_dec_scan_focus_level"),
+    ("v_c", "v_weapon_pip_fade_toggle"),
+];
+
 fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/engine-parity.json")).expect("fixture is JSON")
+}
+
+fn engine_fixture() -> Value {
+    let mut text = include_str!("fixtures/engine-parity.json").to_owned();
+    for (made_up, real) in STAND_INS {
+        text = text
+            .replace(&format!("\"{made_up}\""), &format!("\"{real}\""))
+            .replace(&format!("\\\"{made_up}\\\""), &format!("\\\"{real}\\\""));
+    }
+    serde_json::from_str(&text).expect("fixture is JSON")
 }
 
 /// Integers and floats compare as numbers, as they do in JS.
@@ -269,7 +287,7 @@ async fn run_scenario(s: &Value) {
 
 #[tokio::test(start_paused = true)]
 async fn engine_runs_match() {
-    let f = fixture();
+    let f = engine_fixture();
     let runs = f["engineRuns"].as_array().unwrap();
     assert!(runs.len() >= 10);
     for s in runs {

@@ -1,0 +1,119 @@
+{
+  "format": 2,
+  "widgets": [
+    {
+      "id": "power.powerplants",
+      "name": "Power plant",
+      "group": "Power",
+      "tip": "Whether the power plant is on, as the game reports it.",
+      "type": "flag",
+      "data": {
+        "value": "power.powerplants"
+      },
+      "default": "lamp",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "power.coolers",
+      "name": "Coolers",
+      "group": "Power",
+      "tip": "Whether the coolers are on, as the game reports it.",
+      "type": "flag",
+      "data": {
+        "value": "power.coolers"
+      },
+      "default": "lamp",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "power.life_support",
+      "name": "Life support",
+      "group": "Power",
+      "tip": "Whether life support is on, as the game reports it.",
+      "type": "flag",
+      "data": {
+        "value": "power.life_support"
+      },
+      "default": "lamp",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "power.gravity_generators",
+      "name": "Gravity generators",
+      "group": "Power",
+      "tip": "Whether the gravity generators are on, as the game reports it. The local gravity is the Actor group's Local gravity.",
+      "type": "flag",
+      "data": {
+        "value": "power.gravity_generators"
+      },
+      "default": "lamp",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "power.sensors",
+      "name": "Sensors",
+      "group": "Power",
+      "tip": "Whether the sensors are on, as the game reports it.",
+      "type": "flag",
+      "data": {
+        "value": "power.sensors"
+      },
+      "default": "lamp",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "readout": {
+          "use": "readout"
+        }
+      }
+    },
+    {
+      "id": "power.shield_emitters",
+      "name": "Shield emitters",
+      "group": "Power",
+      "tip": "Whether the shield emitters are on, as the game reports it.",
+      "type": "flag",
+      "data": {
+        "value": "power.shield_emitters"
+      },
+      "default": "lamp",
+      "looks": {
+        "lamp": {
+          "use": "lamp"
+        },
+        "readout": {
+          "use": "readout"
+        }
+      }
+    }
+  ]
+}

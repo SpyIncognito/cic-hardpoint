@@ -9,6 +9,12 @@
 //! the code), Remove (drops the member, who may join again with the current code) and New code.
 //! The host's own Hardpoint joins over loopback with the host's key, like any member.
 //!
+//! Crew lines (fleet-proto 0.5.0, PROTOCOL 4.12) are routed, never broadcast: a `crew` line
+//! goes only to the connections of the members it names, and only to connections that offered
+//! the `crew` capability, so an older Hardpoint never gets one. The host cannot read them (they
+//! are encrypted to each crew member) and keeps none: nothing is queued for a member who is not
+//! connected. Each member's signed crew key is checked and put in the roster.
+//!
 //! The session lives while hosting is on: the code is in memory only, and a host restart is a
 //! new session, so a rejoin by key is refused with `session_ended`. Bans are on disk
 //! ([`super::bans`]). Logs carry counts only, never handles, keys, codes or card fields.
@@ -30,7 +36,9 @@ use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, timeout_at};
 
-use fleet_proto::card::{MAX_HANDLE, card_fields, is_handle};
+use fleet_proto::card::{Extras, MAX_HANDLE, card_fields, is_handle};
+use fleet_proto::consent::MAX_ASKED;
+use fleet_proto::crew::{CrewKey, CrewPart, MAX_CREW};
 use fleet_proto::hello::capability;
 use fleet_proto::identity::ChallengeIssuer;
 use fleet_proto::invite::new_join_code;
@@ -140,6 +148,19 @@ struct Conn {
     subscription: Option<Subscription>,
     /// What this sender was last asked for.
     asked: Option<Subscription>,
+    /// Both sides offered `crew`: this connection may send and receive crew lines.
+    crew: bool,
+    /// Both sides offered `extras`: this member's Hardpoint reads card extras.
+    extras: bool,
+    /// Its crew key for this connection, checked against its identity key.
+    crew_key: Option<CrewKey>,
+}
+
+/// What a member's connection takes beside cards, from the capabilities both sides offered.
+#[derive(Debug, Clone, Copy)]
+struct Takes {
+    crew: bool,
+    extras: bool,
 }
 
 /// One hosting session: lives from Start to Stop.
@@ -154,6 +175,7 @@ struct Session {
     conns: HashMap<u64, Conn>,
     failures: Failures,
     cards: u64,
+    crew_lines: u64,
 }
 
 impl Session {
@@ -220,10 +242,40 @@ impl Session {
                     role: None,
                     unit: None,
                     key: self.connected(&m).then(|| m.parse().ok()).flatten(),
+                    crew: self.crew_key(&m),
+                    extras: self.conns.values().any(|c| c.member == m && c.extras),
                     member: m,
                 })
                 .collect(),
         }
+    }
+
+    /// The crew key of `member`'s live connection, when it takes crew lines.
+    fn crew_key(&self, member: &str) -> Option<CrewKey> {
+        self.conns
+            .values()
+            .find(|c| c.member == member && c.crew)
+            .and_then(|c| c.crew_key)
+    }
+
+    /// A crew line from `member`: to each named member's connection that takes crew lines,
+    /// never to the sender or anyone not named. Returns how many received it.
+    fn route_crew(&mut self, member: &str, part: &CrewPart) -> usize {
+        let named = part.recipients();
+        let mut sent = 0;
+        for c in self.conns.values() {
+            if !c.crew || c.member == member || !named.contains(&c.member.as_str()) {
+                continue;
+            }
+            if c.tx
+                .try_send(Out::Send(Message::Crew(part.clone())))
+                .is_ok()
+            {
+                sent += 1;
+            }
+        }
+        self.crew_lines += 1;
+        sent
     }
 
     /// After a change: the roster to everyone, and each sender asked for what its audience
@@ -253,7 +305,13 @@ impl Session {
                 (*id, sub)
             })
             .collect();
-        for (id, sub) in wanted {
+        for (id, mut sub) in wanted {
+            let cut = sub.cap();
+            if cut > 0 {
+                tracing::warn!(
+                    "[host] a sender's viewers asked for {cut} values past the cap of {MAX_ASKED}; those are not asked for"
+                );
+            }
             if let Some(c) = self.conns.get_mut(&id)
                 && c.asked.as_ref() != Some(&sub)
             {
@@ -280,8 +338,16 @@ impl Session {
                 continue;
             }
             let mut out = card.clone();
-            if let Some(sub) = &c.subscription {
-                out.fields.retain(|id| sub.wants(id));
+            match &c.subscription {
+                Some(sub) if c.extras => {
+                    out.fields.retain(|id| sub.wants(id));
+                    out.extra.retain(|id| sub.wants(id));
+                }
+                Some(sub) => {
+                    out.fields.retain(|id| sub.wants(id));
+                    out.extra = Extras::default();
+                }
+                None => out.extra = Extras::default(),
             }
             if c.tx
                 .try_send(Out::Send(Message::Card { card: out }))
@@ -648,6 +714,7 @@ impl FleetHost {
             conns: HashMap::new(),
             failures: Failures::default(),
             cards: 0,
+            crew_lines: 0,
         });
         {
             let mut setup = lock(&self.setup);
@@ -710,9 +777,10 @@ impl FleetHost {
                 let _ = c.tx.try_send(Out::Close(bye.clone()));
             }
             tracing::info!(
-                "[host] stopped: {} members, {} cards relayed",
+                "[host] stopped: {} members, {} cards and {} crew lines relayed",
                 s.tree.members().len(),
-                s.cards
+                s.cards,
+                s.crew_lines
             );
         }
         if let Some(r) = running {
@@ -906,6 +974,8 @@ impl FleetHost {
                 capability::STRUCTURE,
                 capability::JOIN,
                 capability::TLS_BINDING,
+                capability::CREW,
+                capability::EXTRAS,
             ],
         );
         if let Err(e) = ours.check(&hello) {
@@ -959,11 +1029,17 @@ impl FleetHost {
             )
             .await;
         }
+        let capabilities = ours.common(&hello);
+        let takes = |cap: &str| capabilities.iter().any(|c| c == cap);
+        let caps = Takes {
+            crew: takes(capability::CREW),
+            extras: takes(capability::EXTRAS),
+        };
         write_message(
             &mut writer,
             &Message::Welcome {
                 event: String::new(),
-                capabilities: ours.common(&hello),
+                capabilities,
             },
         )
         .await?;
@@ -973,7 +1049,7 @@ impl FleetHost {
         let member = key.to_string();
         let (tx, mut rx) = mpsc::channel(OUTBOX);
         let conn = self.next_conn.fetch_add(1, Ordering::Relaxed);
-        let admitted = self.admit(&key, code.as_deref(), &handle, from.ip(), conn, tx);
+        let admitted = self.admit(&key, code.as_deref(), &handle, from.ip(), conn, tx, caps);
         let joined = match admitted {
             Ok(joined) => joined,
             Err(refusal) => return write_message(&mut writer, &refusal).await,
@@ -1019,7 +1095,7 @@ impl FleetHost {
     }
 
     /// The host's decision on a `join` (PROTOCOL 4.4): the `joined` to send, or the refusal.
-    #[allow(clippy::result_large_err)]
+    #[allow(clippy::result_large_err, clippy::too_many_arguments)]
     fn admit(
         &self,
         key: &PublicKey,
@@ -1028,6 +1104,7 @@ impl FleetHost {
         ip: IpAddr,
         conn: u64,
         tx: mpsc::Sender<Out>,
+        caps: Takes,
     ) -> Result<Message, Message> {
         let mut guard = lock(&self.session);
         let Some(s) = guard.as_mut() else {
@@ -1117,6 +1194,9 @@ impl FleetHost {
                 tx,
                 subscription: None,
                 asked: None,
+                crew: caps.crew,
+                extras: caps.extras,
+                crew_key: None,
             },
         );
         tracing::info!(
@@ -1191,6 +1271,28 @@ impl FleetHost {
                                 s.ask();
                             }
                         }
+                        Message::CrewKey(key) => {
+                            if let Some(s) = lock(&self.session).as_mut() {
+                                let event = s.event.id.clone();
+                                let signer = member.parse::<PublicKey>().ok();
+                                if let Some(c) = s.conns.get_mut(&conn)
+                                    && c.crew
+                                    && signer.is_some_and(|k| key.verify(&k, &event))
+                                    && c.crew_key != Some(key)
+                                {
+                                    c.crew_key = Some(key);
+                                    s.changed();
+                                }
+                            }
+                        }
+                        Message::Crew(part) => {
+                            let ok = part.from == member && part.to.len() <= MAX_CREW;
+                            if ok && let Some(s) = lock(&self.session).as_mut()
+                                && s.conns.get(&conn).is_some_and(|c| c.crew)
+                            {
+                                s.route_crew(member, &part);
+                            }
+                        }
                         Message::Bye { reason } => return Ok(reason == BYE_LEAVE),
                         Message::Change { .. } => {
                             let reason = "A peer-to-peer host takes no structure changes".to_owned();
@@ -1232,12 +1334,12 @@ mod tests {
             47522,
             &key,
             "ABCD-EFGH-JKLM-NPQR",
-            "Vega & Co",
+            "Lark & Co",
         );
         let parsed: fleet_proto::Invite = text.parse().unwrap();
         assert_eq!(parsed.port, 47522);
         assert_eq!(parsed.code.as_deref(), Some("ABCD-EFGH-JKLM-NPQR"));
-        assert_eq!(host_name_of(&text).as_deref(), Some("Vega & Co"));
+        assert_eq!(host_name_of(&text).as_deref(), Some("Lark & Co"));
         let v6 = invite("fe80::1", 1, &key, "c", "V");
         assert!(v6.starts_with("cic://[fe80::1]:1?"), "{v6}");
         assert!(v6.parse::<fleet_proto::Invite>().is_ok());
@@ -1252,19 +1354,20 @@ mod tests {
             state: EventState::Open,
         };
         let mut s = Session {
-            tree: EventStructure::p2p_default(event.clone(), "h", "Vega"),
+            tree: EventStructure::p2p_default(event.clone(), "h", "Lark"),
             event,
             code: "c".to_owned(),
-            handles: HashMap::from([("h".to_owned(), "Vega".to_owned())]),
+            handles: HashMap::from([("h".to_owned(), "Lark".to_owned())]),
             keys: HashSet::new(),
             conns: HashMap::new(),
             failures: Failures::default(),
             cards: 0,
+            crew_lines: 0,
         };
-        assert_eq!(s.unique_handle("vega", "a"), "vega-2");
-        s.handles.insert("a".to_owned(), "vega-2".to_owned());
-        assert_eq!(s.unique_handle("VEGA", "b"), "VEGA-3");
-        assert_eq!(s.unique_handle("Vega", "h"), "Vega");
+        assert_eq!(s.unique_handle("lark", "a"), "lark-2");
+        s.handles.insert("a".to_owned(), "lark-2".to_owned());
+        assert_eq!(s.unique_handle("LARK", "b"), "LARK-3");
+        assert_eq!(s.unique_handle("Lark", "h"), "Lark");
         let long = "x".repeat(40);
         s.handles.insert("c".to_owned(), long.clone());
         let suffixed = s.unique_handle(&long, "d");

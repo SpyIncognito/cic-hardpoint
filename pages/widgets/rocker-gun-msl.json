@@ -1,0 +1,424 @@
+{
+  "format": 1,
+  "id": "rocker-gun-msl",
+  "version": "2.0.0",
+  "name": "GUN/MSL rocker",
+  "tip": "Guns or missiles. GUN sets guns mode. MSL is read only: it lights when the game reports missile mode, and the game has no set action for it.",
+  "size": {
+    "w": 2,
+    "h": 3
+  },
+  "options": {
+    "orientation": "vertical"
+  },
+  "binds": {
+    "pos": {
+      "mode": "operator_mode",
+      "as": "position"
+    },
+    "raw": {
+      "mode": "operator_mode",
+      "as": "raw"
+    }
+  },
+  "tables": {
+    "proud": [
+      [
+        0,
+        0.3
+      ],
+      [
+        0.6,
+        0.14
+      ],
+      [
+        1,
+        -0.76
+      ]
+    ],
+    "proudb": [
+      [
+        0,
+        -0.76
+      ],
+      [
+        0.4,
+        0.14
+      ],
+      [
+        1,
+        0.3
+      ]
+    ],
+    "level": [
+      [
+        0,
+        0.14
+      ],
+      [
+        1,
+        -0.76
+      ]
+    ],
+    "lit": [
+      [
+        0,
+        0.26
+      ],
+      [
+        1,
+        0.117
+      ]
+    ],
+    "litb": [
+      [
+        0,
+        0.117
+      ],
+      [
+        1,
+        0.26
+      ]
+    ],
+    "names": {
+      "qtm": "QTM",
+      "flt": "FLT",
+      "gun": "GUN"
+    },
+    "short": {
+      "QUANTUM": "QTM",
+      "QUANTUM_NAVIGATION": "QTM",
+      "FLIGHT": "FLT",
+      "COMBAT": "GUN",
+      "MISSILE": "MSL",
+      "SCANNING": "SCAN"
+    }
+  },
+  "state": "rep ? (wt != '' or spooling ? 'arm' : '') : 'nd'",
+  "let": {
+    "p": "known(pos) ? pos : ''",
+    "r": "known(raw) ? raw : ''",
+    "rep": "known(pos) or known(raw)",
+    "side": "p == 'gun' ? 'a' : r == 'MISSILE' ? 'b' : ''",
+    "wt": "waiting == 'gun' ? 'a' : ''",
+    "spooling": "false",
+    "ls": "not rep ? 'nd' : wt != '' ? 'w' + wt : spooling and side != '' ? 'w' + side : side != '' ? side : 'n'",
+    "game": "p != '' ? pick(names, p, p) : pick(short, r, r)",
+    "toName": "wt == 'a' ? 'GUN' : ''",
+    "status": "ls == 'nd' ? 'No data' : wt != '' ? 'To ' + toName + (sm ? '' : ', waiting') : (sm ? 'Game ' : 'Game: ') + game",
+    "iw": "W",
+    "ih": "H",
+    "sm": "textStep == 48",
+    "hz": "not vertical",
+    "ttlH": "fsLabel * 1.45 + 1",
+    "fsSt": "max(10, cell * 0.15)",
+    "bdW": "iw - 2 * pad",
+    "bdH": "ih - ttlH - fsSt - 2 - 3 * pad + 1",
+    "bdY": "2 * pad + ttlH",
+    "fsBase": "sm ? (hz ? 11 : 12) : (hz ? 15 : 16)",
+    "bw": "hz ? min(bdW, bdH * 2.1) : min(bdW, max(bdH * 0.66, 3 * fsBase * 0.7 + 18 + 2 * (sm ? 9 : 12)))",
+    "bh": "hz ? min(bdH, bw / 1.6) : bdH",
+    "bx": "(iw - bw) / 2",
+    "by": "bdY + (ih - 4 * pad - ttlH - fsSt + (sm ? 2 : 0) - bh) / 2",
+    "bzp": "sm ? 3 : 4",
+    "lampL": "sm ? 10 : 14",
+    "cellW": "(hz ? bw / 2 : bw) - 2 * bzp - 6",
+    "cellH": "(hz ? bh : bh / 2) - 2 * bzp - 2",
+    "fs0": "min(fsBase, cellW / 2.0999999999999996)",
+    "showLamp": "cellH >= fs0 * 1.05 + lampL * 0.45 + 3",
+    "fsW": "floor(max(8, showLamp ? fs0 : min(fs0, cellH / 1.1)))",
+    "lens": "round(min(hz ? bw / 2 : bw, hz ? bh : bh / 2) * 0.42)",
+    "pw": "bw - 2 * bzp - 6",
+    "ph": "bh - 2 * bzp - 6",
+    "pcx": "bx + bw / 2",
+    "pcy": "by + bh / 2",
+    "len": "hz ? pw : ph",
+    "unit": "len / 2",
+    "hA": "-len / 2 + unit",
+    "hC": "hA",
+    "pls": "0.65 + 0.35 * cos(phase(1.11) * 360)",
+    "tl": "smooth(ls == 'a' ? 1 : ls == 'b' ? -1 : 0, 0.2)",
+    "kA": "ls == 'a' ? 'l' : ls == 'c' ? 'p' : ls == 'b' ? 'q' : 'v'",
+    "kB": "ls == 'a' ? 'p' : ls == 'c' ? 'q' : ls == 'b' ? 'm' : 'v'",
+    "nA": "max(6, round((hA - (-len / 2)) / 2))",
+    "stA": "(hA - (-len / 2)) / nA",
+    "nB": "max(6, round((len / 2 - (hC)) / 2))",
+    "stB": "(len / 2 - (hC)) / nB"
+  },
+  "layers": [
+    {
+      "type": "text",
+      "role": "'title'",
+      "size": "fsLabel",
+      "x": "pad",
+      "y": "pad + fsLabel",
+      "fit": {
+        "width": "iw - 2 * pad"
+      },
+      "text": "titlePre + (label != '' ? label : 'Weapons')"
+    },
+    {
+      "type": "rect",
+      "fill": "'bg'",
+      "opacity": "ls == 'nd' ? 0.5 : 1",
+      "x": "bx + 1",
+      "y": "by + 1",
+      "w": "bw - 2",
+      "h": "bh - 2",
+      "rx": "8 * radius / 6"
+    },
+    {
+      "type": "group",
+      "x": "pcx",
+      "y": "pcy",
+      "opacity": "ls == 'nd' ? 0.3 : 1",
+      "tilt": "vertical ? tl * 12 : 0",
+      "axis": "x",
+      "layers": [
+        {
+          "type": "group",
+          "tilt": "vertical ? 0 : tl * 11",
+          "axis": "y",
+          "layers": [
+            {
+              "type": "rect",
+              "x": "hz ? -len / 2 : -pw / 2",
+              "y": "hz ? -ph / 2 : -len / 2",
+              "w": "hz ? hA - (-len / 2) : pw",
+              "h": "hz ? ph : hA - (-len / 2)",
+              "fill": "kA == 'l' ? (hz ? 'bg' : 'lit') : kA == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+            },
+            {
+              "type": "rect",
+              "show": "not (vertical and (kA == 'l' or kA == 'm'))",
+              "repeat": {
+                "as": "i",
+                "from": 0,
+                "to": "nA - 1",
+                "step": 1
+              },
+              "let": {
+                "u": "(i + 0.5) / nA",
+                "bv": "kA == 'p' ? curve(proud, u) : kA == 'q' ? curve(proudb, u) : kA == 'v' ? curve(level, u) : kA == 'l' ? curve(lit, u) : curve(litb, u)"
+              },
+              "x": "hz ? -len / 2 + i * stA : -pw / 2",
+              "y": "hz ? -ph / 2 : -len / 2 + i * stA",
+              "w": "hz ? stA : pw",
+              "h": "hz ? ph : stA",
+              "fill": "kA == 'l' or kA == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+              "opacity": "abs(bv)"
+            },
+            {
+              "type": "rect",
+              "x": "hz ? hC : -pw / 2",
+              "y": "hz ? -ph / 2 : hC",
+              "w": "hz ? len / 2 - (hC) : pw",
+              "h": "hz ? ph : len / 2 - (hC)",
+              "fill": "kB == 'l' ? (hz ? 'bg' : 'lit') : kB == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+            },
+            {
+              "type": "rect",
+              "show": "not (vertical and (kB == 'l' or kB == 'm'))",
+              "repeat": {
+                "as": "i",
+                "from": 0,
+                "to": "nB - 1",
+                "step": 1
+              },
+              "let": {
+                "u": "(i + 0.5) / nB",
+                "bv": "kB == 'p' ? curve(proud, u) : kB == 'q' ? curve(proudb, u) : kB == 'v' ? curve(level, u) : kB == 'l' ? curve(lit, u) : curve(litb, u)"
+              },
+              "x": "hz ? hC + i * stB : -pw / 2",
+              "y": "hz ? -ph / 2 : hC + i * stB",
+              "w": "hz ? stB : pw",
+              "h": "hz ? ph : stB",
+              "fill": "kB == 'l' or kB == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+              "opacity": "abs(bv)"
+            },
+            {
+              "type": "line",
+              "stroke": "'bg'",
+              "strokeWidth": 1,
+              "opacity": 0.7,
+              "x1": "hz ? hC : -pw / 2",
+              "x2": "hz ? hC : pw / 2",
+              "y1": "hz ? -ph / 2 : hC",
+              "y2": "hz ? ph / 2 : hC"
+            },
+            {
+              "type": "text",
+              "fill": "ls == 'a' or ls == 'wa' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+              "opacity": "ls == 'wa' ? pls : ls == 'a' or ls == 'wa' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+              "size": "fsW",
+              "anchor": "'middle'",
+              "x": "hz ? (-len / 2 + hA) / 2 : 0",
+              "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+              "text": "'GUN'"
+            },
+            {
+              "type": "rect",
+              "show": "showLamp",
+              "fill": "ls == 'a' or ls == 'wa' ? 'lamp-on' : 'lamp-off'",
+              "stroke": "'bg'",
+              "strokeWidth": 1,
+              "filter": "ls == 'a' ? 'glow' : ''",
+              "opacity": "ls == 'wa' ? pls : 1",
+              "rx": "2 * radius / 6",
+              "x": "(hz ? (-len / 2 + hA) / 2 : 0) - lampL / 2",
+              "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+              "w": "lampL",
+              "h": "lampL * 0.45"
+            },
+            {
+              "type": "text",
+              "fill": "ls == 'b' or ls == 'wb' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+              "opacity": "ls == 'wb' ? pls : ls == 'b' or ls == 'wb' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+              "size": "fsW",
+              "anchor": "'middle'",
+              "x": "hz ? (hC + len / 2) / 2 : 0",
+              "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+              "text": "'MSL'"
+            },
+            {
+              "type": "rect",
+              "show": "showLamp",
+              "fill": "ls == 'b' or ls == 'wb' ? 'lamp-on' : 'lamp-off'",
+              "stroke": "'bg'",
+              "strokeWidth": 1,
+              "filter": "ls == 'b' ? 'glow' : ''",
+              "opacity": "ls == 'wb' ? pls : 1",
+              "rx": "2 * radius / 6",
+              "x": "(hz ? (hC + len / 2) / 2 : 0) - lampL / 2",
+              "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+              "w": "lampL",
+              "h": "lampL * 0.45"
+            },
+            {
+              "type": "icon",
+              "name": "lock",
+              "opacity": "ls == 'nd' ? 0.4 : 0.6",
+              "size": "max(9, fsW * 0.7)",
+              "x": "(hz ? len / 2 : pw / 2) - 3 - max(9, fsW * 0.7)",
+              "y": "(hz ? ph / 2 : len / 2) - 3 - max(9, fsW * 0.7)"
+            },
+            {
+              "type": "rect",
+              "show": "ls == 'wa'",
+              "fill": "'none'",
+              "stroke": "'lamp-on'",
+              "strokeWidth": 1.5,
+              "dashes": "'dashed'",
+              "x": "(hz ? -len / 2 : -pw / 2) + 3.75",
+              "y": "(hz ? -ph / 2 : -len / 2) + 3.75",
+              "w": "(hz ? hA - (-len / 2) : pw) - 7.5",
+              "h": "(hz ? ph : hA - (-len / 2)) - 7.5"
+            },
+            {
+              "type": "rect",
+              "show": "ls == 'wb'",
+              "fill": "'none'",
+              "stroke": "'lamp-on'",
+              "strokeWidth": 1.5,
+              "dashes": "'dashed'",
+              "x": "(hz ? hC : -pw / 2) + 3.75",
+              "y": "(hz ? -ph / 2 : hC) + 3.75",
+              "w": "(hz ? len / 2 - (hC) : pw) - 7.5",
+              "h": "(hz ? ph : len / 2 - (hC)) - 7.5"
+            },
+            {
+              "type": "rect",
+              "fill": "'none'",
+              "stroke": "'bg'",
+              "strokeWidth": 1,
+              "opacity": 0.85,
+              "x": "-pw / 2 + 0.5",
+              "y": "-ph / 2 + 0.5",
+              "w": "pw - 1",
+              "h": "ph - 1",
+              "rx": "5.5 * radius / 6"
+            },
+            {
+              "type": "rect",
+              "fill": "'none'",
+              "stroke": "'bg'",
+              "strokeWidth": 6,
+              "x": "-pw / 2 - 3",
+              "y": "-ph / 2 - 3",
+              "w": "pw + 6",
+              "h": "ph + 6",
+              "rx": "9 * radius / 6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "fill": "'none'",
+      "stroke": "'metal'",
+      "strokeWidth": "bzp + 1",
+      "opacity": "ls == 'nd' ? 0.5 : 1",
+      "x": "bx + (bzp + 1) / 2",
+      "y": "by + (bzp + 1) / 2",
+      "w": "bw - bzp - 1",
+      "h": "bh - bzp - 1",
+      "rx": "7.9 * radius / 6"
+    },
+    {
+      "type": "rect",
+      "fill": "'none'",
+      "stroke": "ls == 'nd' ? 'faint' : 'bg'",
+      "strokeWidth": 1,
+      "dashes": "ls == 'nd' ? 'dashed' : ''",
+      "opacity": "ls == 'nd' ? 0.6 : 1",
+      "x": "bx + 0.5",
+      "y": "by + 0.5",
+      "w": "bw - 1",
+      "h": "bh - 1",
+      "rx": "9.8 * radius / 6"
+    },
+    {
+      "type": "rect",
+      "fill": "'none'",
+      "stroke": "'bg'",
+      "strokeWidth": 1,
+      "opacity": "ls == 'nd' ? 0.45 : 0.9",
+      "x": "bx + bzp + 1.5",
+      "y": "by + bzp + 1.5",
+      "w": "bw - 2 * bzp - 3",
+      "h": "bh - 2 * bzp - 3",
+      "rx": "6 * radius / 6"
+    },
+    {
+      "type": "text",
+      "role": "'label'",
+      "show": "ls != 'nd'",
+      "fill": "ls == 'n' ? 'fg' : 'dim'",
+      "size": "max(fsSt, fsLabel)",
+      "anchor": "'middle'",
+      "x": "iw / 2",
+      "y": "ih - pad - fsSt * 0.12",
+      "fit": {
+        "width": "iw - 2 * pad"
+      },
+      "text": "status"
+    }
+  ],
+  "press": [
+    {
+      "id": "gun",
+      "x": "hz ? pcx + -(hz ? bw : bh) / 2 : bx",
+      "y": "hz ? by : pcy + -(hz ? bw : bh) / 2",
+      "w": "hz ? hA - (-(hz ? bw : bh) / 2) : bw",
+      "h": "hz ? bh : hA - (-(hz ? bw : bh) / 2)",
+      "send": {
+        "state": "operator_mode",
+        "position": "gun"
+      },
+      "until": "p == 'gun'",
+      "tip": "First side: set GUN",
+      "wait": 2
+    }
+  ]
+}

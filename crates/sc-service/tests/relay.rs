@@ -1,6 +1,7 @@
 //! Relay mode end to end on loopback: one service as the game PC on a replayed game, one as its
 //! companion, pairing over the real TLS listener, and a companion page that runs on the game PC.
 
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -30,7 +31,7 @@ fn game() -> Arc<ReplayGame> {
             frame: frame.clone(),
         })
         .collect();
-    let actions = ["v_lights", "v_power_set_off"]
+    let actions = ["v_lights", "v_power_set_off", "v_retract_landing_system"]
         .map(|name| GameAction {
             name: name.into(),
             category: "test".into(),
@@ -57,14 +58,21 @@ struct Machine {
 }
 
 async fn machine(name: &str, version: &str) -> Machine {
+    machine_reading(name, version, None).await
+}
+
+/// A machine whose shipped files are read from `shipped` (beside the exe when `None`).
+async fn machine_reading(name: &str, version: &str, shipped: Option<&Path>) -> Machine {
     let game = game();
     let dir = tempfile::tempdir().unwrap();
     let service = Service::start(ServiceOptions {
         port: 0,
         settings_dir: Some(dir.path().to_owned()),
+        shipped_dir: shipped.map(Path::to_owned),
         bus_file: dir.path().join("bus.json"),
         game: Some(Arc::clone(&game) as Arc<dyn GameApi>),
         engine: EngineOptions::default(),
+        game_address: None,
         fleet_connector: None,
         relay: RelayOptions {
             bind: [127, 0, 0, 1].into(),
@@ -228,7 +236,11 @@ async fn pair(game: &Machine, companion: &Machine) {
 }
 
 async fn linked() -> (Machine, Machine) {
-    let game = machine("gamepc", "1.0.0").await;
+    linked_reading(None).await
+}
+
+async fn linked_reading(shipped: Option<&Path>) -> (Machine, Machine) {
+    let game = machine_reading("gamepc", "1.0.0", shipped).await;
     let companion = machine("laptop", "1.0.0").await;
     pair(&game, &companion).await;
     game.service
@@ -287,6 +299,86 @@ async fn a_companion_page_shows_the_game_pcs_status_and_its_hold_is_timed_there(
     assert_eq!(game.triggers(), ["v_power_set_off", "v_lights"]);
 }
 
+/// The last press is the game PC's, so a board on the game PC and a companion page show the
+/// same, and a press from the companion moves it for both.
+#[tokio::test]
+async fn a_companion_page_shows_the_same_last_press_as_the_game_pcs_board() {
+    let (game, companion) = linked().await;
+    let mut board = game.page().await;
+    let mut away = companion.page().await;
+    for page in [&mut board, &mut away] {
+        page.call(json!({ "type": "dash.get" })).await;
+        page.until(|m| m["type"] == "values").await;
+    }
+    let pressed = away
+        .call(json!({ "type": "widget.press", "widget": "lights", "look": "push-square", "state": "pressed" }))
+        .await;
+    assert_eq!(pressed["result"]["ok"], true, "{pressed}");
+    assert_eq!(game.triggers(), ["v_lights"]);
+    for page in [&mut board, &mut away] {
+        page.until(|m| {
+            m["type"] == "values" && m["presses"]["lights|push-square|main"] == "pressed"
+        })
+        .await;
+    }
+}
+
+/// Reload files on the game PC reaches an open companion page: the new widgets and values.
+#[tokio::test]
+async fn a_companion_page_gets_the_new_widgets_and_values_after_one_reload() {
+    let shipped = tempfile::tempdir().unwrap();
+    let (_game, companion) = linked_reading(Some(shipped.path())).await;
+    let mut page = companion.page().await;
+    let label = |m: &Value| m["values"]["ship.speed"]["label"].clone();
+    let size = |m: &Value| m["format3"]["types"]["push-round"]["size"].clone();
+    page.call(json!({ "type": "dash.get" })).await;
+    let values = page
+        .until(|m| m["type"] == "values" && label(m).is_string())
+        .await;
+    assert_eq!(label(&values), "Speed");
+    let widgets = page.call(json!({ "type": "widgets.get" })).await;
+    assert_eq!(size(&widgets["result"]), json!([2, 2]));
+
+    let mut actions: Value =
+        serde_json::from_str(include_str!("../../../pages/format3/actions.json")).unwrap();
+    actions["data"]["ship.speed"]["label"] = json!("Airspeed");
+    write(
+        &shipped.path().join("format3/actions.json"),
+        &actions.to_string(),
+    );
+    let mut types: Value =
+        serde_json::from_str(include_str!("../../../pages/format3/types.json")).unwrap();
+    types["types"]["push-round"]["size"] = json!([3, 3]);
+    write(
+        &shipped.path().join("format3/types.json"),
+        &types.to_string(),
+    );
+
+    let reloaded = page.call(json!({ "type": "widgets.reload" })).await;
+    assert_eq!(size(&reloaded["result"]), json!([3, 3]), "{reloaded}");
+    let pushed = page
+        .until(|m| m["type"] == "widgets" && size(m) == json!([3, 3]))
+        .await;
+    assert!(
+        pushed["fallbacks"].as_array().unwrap().is_empty(),
+        "{pushed}"
+    );
+    page.until(|m| m["type"] == "values" && label(m) == "Airspeed")
+        .await;
+    page.until(|m| {
+        m["type"] == "catalog"
+            && m["values"]
+                .as_array()
+                .is_some_and(|v| v.iter().any(|v| v["label"] == "Airspeed"))
+    })
+    .await;
+}
+
+fn write(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
 #[tokio::test]
 async fn the_game_pc_refuses_its_displays_and_relay_settings_to_the_companion() {
     let (_game, companion) = linked().await;
@@ -310,7 +402,10 @@ async fn the_game_pc_refuses_its_displays_and_relay_settings_to_the_companion() 
     let fleet = page.until(|m| m["type"] == "fleet").await;
     assert!(fleet.get("link").is_some());
     let export = page.call(json!({ "type": "dash.export" })).await;
-    assert_eq!(export["result"]["name"], "sc-dashboard.json");
+    assert_eq!(
+        export["result"]["name"],
+        "Hardpoint dashboard - Generic.json"
+    );
 }
 
 #[tokio::test]

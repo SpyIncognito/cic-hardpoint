@@ -1,0 +1,29 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "actor.gravity", "name": "Local gravity", "group": "Actor",
+    "tip": "The gravity where you stand, in g, as the game reports it. Not the ship's gravity compensation.",
+    "type": "number", "data": { "value": "actor.gravity" },
+    "default": "gravity-key",
+    "looks": {
+      "readout": { "use": "readout" },
+      "bar": { "use": "bar" },
+      "gravity-key": {
+        "name": "Gravity key", "fits": ["number"], "size": [3, 2],
+        "tip": "The local gravity in g, on a key that warns when it is high or low.",
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "text": "Gravity", "edit": {"text": true}}
+        ],
+        "layers": [
+          { "type": "key", "x": 0, "y": 0, "w": "W", "h": "H",
+            "label": "box.title",
+            "words": ["known(slot.scaled) ? slot.scaled + ' G' : '--'"],
+            "sub": "known(slot.scaled) ? 'LOCAL' : ''",
+            "meaning": "not known(slot.scaled) ? missing : slot.tone == 'warn' or slot.tone == 'bad' ? slot.tone : 'off'",
+            "icon": "gravity" }
+        ]
+      },
+      "*": {}
+    }
+  }
+}

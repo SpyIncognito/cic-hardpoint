@@ -29,3 +29,17 @@ fn leaves_absent_fields_absent() {
     assert_eq!(scrub_frame(&frame), frame);
     assert_eq!(scrub_frame(&json!({})), json!({}));
 }
+
+#[test]
+fn drops_the_player_name_and_keeps_place_names() {
+    let frame = serde_json::json!({ "actor": { "state": {
+        "player_name": "Someone",
+        "location": { "hierarchy": [{ "id": "Stanton", "display_name": "Stanton" }] },
+    } } });
+    let scrubbed = sc_game::scrub_frame(&frame);
+    assert!(scrubbed["actor"]["state"].get("player_name").is_none());
+    assert_eq!(
+        scrubbed["actor"]["state"]["location"],
+        frame["actor"]["state"]["location"]
+    );
+}

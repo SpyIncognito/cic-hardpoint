@@ -1,0 +1,3045 @@
+{
+ "format": 3,
+ "actions": {
+  "v_lights": {
+   "inSeat": true,
+   "gameCategory": "lights_controller",
+   "category": "Actions: Lights"
+  },
+  "v_lights_off": {
+   "inSeat": true,
+   "gameCategory": "lights_controller",
+   "category": "Actions: Lights"
+  },
+  "v_lights_on": {
+   "inSeat": true,
+   "gameCategory": "lights_controller",
+   "category": "Actions: Lights"
+  },
+  "mobiglas": {
+   "label": "mobiGlas",
+   "inSeat": false,
+   "gameCategory": "player",
+   "category": "Actions: On foot"
+  },
+  "toggleEquipHelmet": {
+   "label": "Toggle helmet",
+   "inSeat": false,
+   "gameCategory": "player",
+   "category": "Actions: On foot"
+  },
+  "toggle_flashlight": {
+   "inSeat": false,
+   "gameCategory": "player",
+   "category": "Actions: On foot"
+  },
+  "v_starmap": {
+   "label": "Star map",
+   "inSeat": false,
+   "gameCategory": "player",
+   "category": "Actions: On foot"
+  },
+  "visor_wipe": {
+   "inSeat": false,
+   "gameCategory": "player",
+   "category": "Actions: On foot"
+  },
+  "pc_pit_inventory": {
+   "inSeat": false,
+   "gameCategory": "player_choice",
+   "category": "Actions: Interaction"
+  },
+  "emote_agree": {
+   "label": "Emote: Agree",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_angry": {
+   "label": "Emote: Angry",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_atease": {
+   "label": "Emote: At ease",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_attention": {
+   "label": "Emote: Attention",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_blah": {
+   "label": "Emote: Blah",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_bored": {
+   "label": "Emote: Bored",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_bow": {
+   "label": "Emote: Bow",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_burp": {
+   "label": "Emote: Burp",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_cheer": {
+   "label": "Emote: Cheer",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_chicken": {
+   "label": "Emote: Chicken",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_clap": {
+   "label": "Emote: Clap",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_come": {
+   "label": "Emote: Come here",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_cry": {
+   "label": "Emote: Cry",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_dance": {
+   "label": "Emote: Dance",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_disagree": {
+   "label": "Emote: Disagree",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_failure": {
+   "label": "Emote: Failure",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_flex": {
+   "label": "Emote: Flex",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_flirt": {
+   "label": "Emote: Flirt",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_gasp": {
+   "label": "Emote: Gasp",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_gloat": {
+   "label": "Emote: Gloat",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_greet": {
+   "label": "Emote: Greet",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_laugh": {
+   "label": "Emote: Laugh",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_launch": {
+   "label": "Emote: Launch",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_point": {
+   "label": "Emote: Point",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_rude": {
+   "label": "Emote: Rude",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_salute": {
+   "label": "Emote: Salute",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_sit": {
+   "label": "Emote: Sit",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_sleep": {
+   "label": "Emote: Sleep",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_smell": {
+   "label": "Emote: Smell",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_taunt": {
+   "label": "Emote: Taunt",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_threaten": {
+   "label": "Emote: Threaten",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_wait": {
+   "label": "Emote: Wait",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_wave": {
+   "label": "Emote: Wave",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "emote_whistle": {
+   "label": "Emote: Whistle",
+   "inSeat": false,
+   "gameCategory": "player_emotes",
+   "category": "Actions: Emotes"
+  },
+  "foip_cyclechannel": {
+   "label": "FOIP: cycle channel",
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "foip_viewownplayer": {
+   "holdable": true,
+   "label": "FOIP: view own player",
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "headtrack_enabled": {
+   "label": "Head tracking on or off",
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "headtrack_recenter_device": {
+   "label": "Head tracking: recenter",
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "hmd_recenter": {
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "hmd_theater_mode_toggle": {
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "hmd_toggle": {
+   "inSeat": false,
+   "gameCategory": "player_input_optical_tracking",
+   "category": "Actions: Head tracking"
+  },
+  "v_close_all_doors": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_lock_all_doors": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_lock_all_ports": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_open_all_doors": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_toggle_all_doorlocks": {
+   "hold": true,
+   "label": "Toggle all door locks",
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_toggle_all_doors": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_toggle_all_portlocks": {
+   "hold": true,
+   "label": "Toggle all port locks",
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_unlock_all_doors": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_unlock_all_ports": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_eject": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_emergency_exit": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_enter_remote_turret_1": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_enter_remote_turret_2": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_enter_remote_turret_3": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_light_amplification_off": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_light_amplification_on": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_light_amplification_toggle": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_operator_mode_cycle_back": {
+   "label": "Operator mode: previous",
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_operator_mode_cycle_forward": {
+   "label": "Operator mode: next",
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_flight_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_guns_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_mining_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_quantum_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_refuel_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_salvage_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_set_scan_mode": {
+   "inSeat": true,
+   "gameCategory": "seat_general",
+   "category": "Actions: Seat"
+  },
+  "v_toggle_docking_request": {
+   "inSeat": true,
+   "gameCategory": "spaceship_docking",
+   "category": "Actions: Docking"
+  },
+  "v_flightready": {
+   "label": "Flight ready (game key)",
+   "inSeat": true,
+   "gameCategory": "spaceship_general",
+   "category": "Actions: Ship"
+  },
+  "v_self_destruct": {
+   "hold": true,
+   "inSeat": true,
+   "gameCategory": "spaceship_general",
+   "category": "Actions: Ship"
+  },
+  "v_toggle_mining_laser_type": {
+   "inSeat": true,
+   "gameCategory": "spaceship_mining",
+   "category": "Actions: Mining"
+  },
+  "v_mining_use_consumable1": {
+   "label": "Mining: use consumable 1",
+   "inSeat": true,
+   "gameCategory": "spaceship_mining",
+   "category": "Actions: Mining"
+  },
+  "v_mining_use_consumable2": {
+   "label": "Mining: use consumable 2",
+   "inSeat": true,
+   "gameCategory": "spaceship_mining",
+   "category": "Actions: Mining"
+  },
+  "v_mining_use_consumable3": {
+   "label": "Mining: use consumable 3",
+   "inSeat": true,
+   "gameCategory": "spaceship_mining",
+   "category": "Actions: Mining"
+  },
+  "v_mining_use_permanent_modifier": {
+   "label": "Mining: use permanent modifier",
+   "inSeat": true,
+   "gameCategory": "spaceship_mining",
+   "category": "Actions: Mining"
+  },
+  "v_jettison_volatile_cargo": {
+   "inSeat": true,
+   "gameCategory": "spaceship_mining",
+   "category": "Actions: Mining"
+  },
+  "v_atc_request": {
+   "short": "ATC",
+   "label": "ATC request",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_atc_loading_area_request": {
+   "label": "ATC loading area request",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_toggle_landing_system": {
+   "label": "Toggle landing gear",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_deploy_landing_system": {
+   "label": "Deploy landing gear",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_retract_landing_system": {
+   "label": "Retract landing gear",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_flight_advanced_hud_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_flight_advanced_hud_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_flight_advanced_hud_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_toggle_gforce_safety": {
+   "label": "IFCS - G-safe - Toggle",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_gsafe_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_gsafe_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_command_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_command_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_command_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_core_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_core_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_core_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_gravity_compensation_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_gravity_compensation_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_gravity_compensation_toggle": {
+   "label": "IFCS - Gravity Compensation - Toggle",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_proximity_assist_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_proximity_assist_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_proximity_assist_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_reset_gmeter_max": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_speed_limiter_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_speed_limiter_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_speed_limiter_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_speed_limiter_down": {
+   "holdable": true,
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_speed_limiter_up": {
+   "holdable": true,
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_stability_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_stability_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_stability_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_toggle_esp": {
+   "label": "IFCS - ESP - Toggle",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_vector_decoupling_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_vector_decoupling_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_vector_decoupling_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_wind_compensation_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_wind_compensation_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_wind_compensation_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_throttle_swap_mode": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_throttle_set_sticky": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_ifcs_throttle_set_normal": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_master_mode_cycle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_master_mode_set_nav": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_master_mode_set_scm": {
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_transform_cycle": {
+   "label": "Transform: cycle",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_transform_deploy": {
+   "label": "Transform: deploy",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_transform_retract": {
+   "label": "Transform: retract",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_vtol_off": {
+   "label": "VTOL off",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_vtol_on": {
+   "label": "VTOL on",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_vtol_toggle": {
+   "label": "Toggle VTOL",
+   "inSeat": true,
+   "gameCategory": "spaceship_movement",
+   "category": "Actions: Flight"
+  },
+  "v_power_set_off": {
+   "hold": true,
+   "label": "Power: all off",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_on": {
+   "label": "Power: all on",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_shields_off": {
+   "label": "Power: shields off",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_shields_on": {
+   "label": "Power: shields on",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_thrusters_off": {
+   "label": "Power: thrusters off",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_thrusters_on": {
+   "label": "Power: thrusters on",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_weapons_off": {
+   "label": "Power: weapons off",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_set_weapons_on": {
+   "label": "Power: weapons on",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_toggle": {
+   "hold": true,
+   "label": "Power: toggle all",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_toggle_shields": {
+   "label": "Power: toggle shields",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_toggle_thrusters": {
+   "label": "Power: toggle thrusters",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_power_toggle_weapons": {
+   "label": "Power: toggle weapons",
+   "inSeat": true,
+   "gameCategory": "spaceship_power",
+   "category": "Actions: Power"
+  },
+  "v_toggle_qdrive_engagement": {
+   "inSeat": true,
+   "gameCategory": "spaceship_quantum",
+   "category": "Actions: Quantum"
+  },
+  "v_invoke_ping": {
+   "holdable": true,
+   "label": "Radar ping",
+   "inSeat": true,
+   "gameCategory": "spaceship_radar",
+   "category": "Actions: Radar"
+  },
+  "v_salvage_toggle_gimbal_mode": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_reset_gimbal": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_increase_beam_spacing": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_decrease_beam_spacing": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_toggle_beam_spacing_axis": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_focus_all_heads": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_focus_left": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_focus_right": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_focus_fracture": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_focus_disintegrate": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_cycle_modifiers_focused": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_cycle_modifiers_left": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_cycle_modifiers_right": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_salvage_cycle_modifiers_structural": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "tractor_beam_vehicle_increase_distance": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "tractor_beam_vehicle_decrease_distance": {
+   "inSeat": true,
+   "gameCategory": "spaceship_salvage",
+   "category": "Actions: Salvage"
+  },
+  "v_scanning_trigger_scan": {
+   "holdable": true,
+   "inSeat": true,
+   "gameCategory": "spaceship_scanning",
+   "category": "Actions: Scanning"
+  },
+  "v_inc_scan_focus_level": {
+   "label": "Scan focus: increase",
+   "inSeat": true,
+   "gameCategory": "spaceship_scanning",
+   "category": "Actions: Scanning"
+  },
+  "v_dec_scan_focus_level": {
+   "label": "Scan focus: decrease",
+   "inSeat": true,
+   "gameCategory": "spaceship_scanning",
+   "category": "Actions: Scanning"
+  },
+  "v_target_hail": {
+   "label": "Hail target",
+   "inSeat": true,
+   "gameCategory": "spaceship_target_hailing",
+   "category": "Actions: Hailing"
+  },
+  "v_weapon_gimbals_state_set_locked": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_gimbals_state_set_unlocked": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_gimbals_state_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_combination_type_set_combined_weapon_group": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_combination_type_set_single": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_combination_type_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_fade_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_fade_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_fade_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_prec_line_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_prec_line_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_prec_line_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_set_lag": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_set_lead": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_pip_toggle_lead_lag": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_staggered_fire_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_staggered_fire_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_staggered_fire_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_ui_scale_off": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_ui_scale_on": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  },
+  "v_weapon_ui_scale_toggle": {
+   "inSeat": true,
+   "gameCategory": "spaceship_weapons",
+   "category": "Actions: Weapons"
+  }
+ },
+ "data": {
+  "ship.speed": {
+   "label": "Speed",
+   "short": "SPD",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.speed",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "m/s",
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.altitude": {
+   "label": "Altitude",
+   "short": "ALT",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.altitude",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "m",
+   "sentinelText": "SPACE",
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.radar_altitude": {
+   "label": "Radar altitude",
+   "short": "R-ALT",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.radar_altitude",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "m",
+   "sentinelText": "SPACE",
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.vertical_speed": {
+   "label": "Vertical speed",
+   "short": "VSI",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.vertical_speed_indicator",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "m/s",
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.heading": {
+   "label": "Heading",
+   "short": "HDG",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.heading",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "°",
+   "scale": [
+    0,
+    360
+   ],
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.hydrogen_fuel": {
+   "label": "Hydrogen fuel",
+   "short": "H2",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.hydrogen_fuel",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.quantum_fuel": {
+   "label": "Quantum fuel",
+   "short": "QT",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.quantum_fuel",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      10,
+      25
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      10
+     ]
+    ]
+   },
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.boost_output": {
+   "label": "Boost output",
+   "short": "BST OUT",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.boost.output",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.boost_reserves": {
+   "label": "Boost reserves",
+   "short": "BOOST",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.boost.reserves",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.shields": {
+   "label": "Shields",
+   "short": "SHLD",
+   "kind": "number",
+   "path": "vehicle.state.shields.level",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      25,
+      50
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      25
+     ]
+    ]
+   },
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.hull": {
+   "label": "Hull",
+   "short": "HULL",
+   "kind": "number",
+   "path": "vehicle.state.health",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      25,
+      50
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      25
+     ]
+    ]
+   },
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.gear": {
+   "label": "Landing gear",
+   "short": "GEAR",
+   "kind": "enum",
+   "path": "vehicle.state.flight.state.gear",
+   "inSeat": true,
+   "enumText": "deploy",
+   "aliasOf": "gear",
+   "shareable": false,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "ship.landed": {
+   "label": "Landed",
+   "short": "LANDED",
+   "kind": "bool",
+   "path": "vehicle.state.flight.state.is_landed",
+   "inSeat": true,
+   "fallback": false,
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Ship"
+  },
+  "ship.master_mode": {
+   "label": "Master mode",
+   "short": "MODE",
+   "kind": "enum",
+   "path": "vehicle.state.master_mode.mode",
+   "inSeat": true,
+   "enumText": "master_modes",
+   "aliasOf": "master_mode",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "ship.name": {
+   "label": "Ship",
+   "short": "SHIP",
+   "kind": "text",
+   "path": "vehicle.state.name",
+   "inSeat": true,
+   "fallback": "",
+   "derive": "name",
+   "shareable": true,
+   "dataKind": "text",
+   "category": "Ship"
+  },
+  "caution.pwr": {
+   "label": "Caution PWR",
+   "short": "PWR",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.pwr",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.wpn": {
+   "label": "Caution WPN",
+   "short": "WPN",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.wpn",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.thr": {
+   "label": "Caution THR",
+   "short": "THR",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.thr",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.shld": {
+   "label": "Caution SHLD",
+   "short": "SHLD",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.shld",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.cool": {
+   "label": "Caution COOL",
+   "short": "COOL",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.cool",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.qdrv": {
+   "label": "Caution QDRV",
+   "short": "QDRV",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.qdrv",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.radr": {
+   "label": "Caution RADR",
+   "short": "RADR",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.radr",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.prox": {
+   "label": "Caution PROX",
+   "short": "PROX",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.prox",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.hit": {
+   "label": "Caution HIT",
+   "short": "HIT",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.hit",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "caution.misl": {
+   "label": "Caution MISL",
+   "short": "MISL",
+   "kind": "enum",
+   "path": "vehicle.state.annunciators.misl",
+   "inSeat": true,
+   "enumText": "caution",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Ship"
+  },
+  "power.powerplants": {
+   "label": "Power plant",
+   "short": "PWR PLT",
+   "kind": "bool",
+   "path": "vehicle.state.power.powerplants",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "power.engines": {
+   "label": "Engines power",
+   "short": "ENG",
+   "kind": "bool",
+   "path": "vehicle.state.power.engines",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "aliasOf": "power.thrusters",
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "gear": {
+   "label": "Landing gear",
+   "short": "GEAR",
+   "toggle": "v_toggle_landing_system",
+   "on": "v_deploy_landing_system",
+   "off": "v_retract_landing_system",
+   "path": "vehicle.state.flight.state.gear",
+   "inSeat": true,
+   "onWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"
+   ],
+   "offWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+   ],
+   "movingOnWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING"
+   ],
+   "movingOffWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"
+   ],
+   "onLabel": "Down",
+   "offLabel": "Up",
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "vtol": {
+   "label": "VTOL",
+   "short": "VTOL",
+   "toggle": "v_vtol_toggle",
+   "on": "v_vtol_on",
+   "off": "v_vtol_off",
+   "path": "vehicle.state.flight.state.vtol",
+   "inSeat": true,
+   "onWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"
+   ],
+   "offWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+   ],
+   "movingOnWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING"
+   ],
+   "movingOffWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "transform": {
+   "label": "Configuration (wings)",
+   "short": "CONFIG",
+   "toggle": "v_transform_cycle",
+   "on": "v_transform_deploy",
+   "off": "v_transform_retract",
+   "path": "vehicle.state.flight.state.transformation",
+   "inSeat": true,
+   "onWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED"
+   ],
+   "offWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+   ],
+   "movingOnWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING"
+   ],
+   "movingOffWhen": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "lights": {
+   "label": "Ship lights",
+   "short": "LIGHTS",
+   "toggle": "v_lights",
+   "on": "v_lights_on",
+   "off": "v_lights_off",
+   "path": "vehicle.state.lights_enabled",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "power.shields": {
+   "label": "Shields power",
+   "short": "SHLD",
+   "toggle": "v_power_toggle_shields",
+   "on": "v_power_set_shields_on",
+   "off": "v_power_set_shields_off",
+   "path": "vehicle.state.power.shield_generators",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Power"
+  },
+  "power.thrusters": {
+   "label": "Thrusters power",
+   "short": "THR",
+   "toggle": "v_power_toggle_thrusters",
+   "on": "v_power_set_thrusters_on",
+   "off": "v_power_set_thrusters_off",
+   "path": "vehicle.state.power.engines",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Power"
+  },
+  "power.weapons": {
+   "label": "Weapons power",
+   "short": "WPN",
+   "toggle": "v_power_toggle_weapons",
+   "on": "v_power_set_weapons_on",
+   "off": "v_power_set_weapons_off",
+   "path": "vehicle.state.power.weapons",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": true,
+   "dataKind": "switch",
+   "category": "Power",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "power.shield_generators": {
+   "label": "Shield generators",
+   "short": "SHLD GEN",
+   "kind": "bool",
+   "path": "vehicle.state.power.shield_generators",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "aliasOf": "power.shields",
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "power.coolers": {
+   "label": "Coolers",
+   "short": "COOL",
+   "kind": "bool",
+   "path": "vehicle.state.power.coolers",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "power.life_support": {
+   "label": "Life support",
+   "short": "LIFE",
+   "kind": "bool",
+   "path": "vehicle.state.power.life_support",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "power.gravity_generators": {
+   "label": "Gravity",
+   "short": "GRAV",
+   "kind": "bool",
+   "path": "vehicle.state.power.gravity_generators",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "power.sensors": {
+   "label": "Sensors",
+   "short": "SENS",
+   "kind": "bool",
+   "path": "vehicle.state.power.sensors",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "power.shield_emitters": {
+   "label": "Shield emitters",
+   "short": "EMIT",
+   "kind": "bool",
+   "path": "vehicle.state.power.shield_emitters",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": true,
+   "dataKind": "flag",
+   "category": "Power"
+  },
+  "ship.boost_critical": {
+   "label": "Boost critical",
+   "short": "BST CRIT",
+   "kind": "bool",
+   "path": "vehicle.state.flight.instruments.boost.critical",
+   "inSeat": true,
+   "fallback": false,
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Ship"
+  },
+  "ship.manufacturer": {
+   "label": "Manufacturer",
+   "short": "MAKER",
+   "kind": "text",
+   "path": "vehicle.state.manufacturer",
+   "inSeat": true,
+   "fallback": "",
+   "derive": "manufacturer",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Ship"
+  },
+  "ship.model": {
+   "label": "Model",
+   "short": "MODEL",
+   "kind": "text",
+   "path": "vehicle.state.class_name",
+   "inSeat": true,
+   "fallback": "",
+   "derive": "model",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Ship"
+  },
+  "ship.class_name": {
+   "label": "Ship class",
+   "short": "CLASS",
+   "kind": "text",
+   "path": "vehicle.state.class_name",
+   "inSeat": true,
+   "fallback": "",
+   "shareable": true,
+   "dataKind": "text",
+   "category": "Ship"
+  },
+  "ship.g_force": {
+   "label": "G-force",
+   "short": "G",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.g_meter.current",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "g",
+   "scale": {
+    "min": -3,
+    "max": 12,
+    "decimals": 1,
+    "step": 3,
+    "warning": [
+     [
+      -3,
+      -2
+     ],
+     [
+      7,
+      9
+     ]
+    ],
+    "danger": [
+     [
+      9,
+      12
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.g_force_max": {
+   "label": "G-force max",
+   "short": "G MAX",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.g_meter.max",
+   "inSeat": true,
+   "fallback": 0,
+   "unit": "g",
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.atmospheric_density": {
+   "label": "Atmospheric density",
+   "short": "ATMO",
+   "kind": "number",
+   "path": "vehicle.state.flight.instruments.atmospheric_density",
+   "inSeat": true,
+   "fallback": 0,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Ship"
+  },
+  "ship.boost_engaged": {
+   "label": "Boost engaged",
+   "short": "BST ON",
+   "kind": "bool",
+   "path": "vehicle.state.flight.instruments.boost.engaged",
+   "inSeat": true,
+   "fallback": false,
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Ship"
+  },
+  "ship.master_mode_spooled": {
+   "label": "Mode spooled",
+   "short": "SPOOLED",
+   "kind": "bool",
+   "path": "vehicle.state.master_mode.spooled",
+   "inSeat": true,
+   "fallback": false,
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Ship"
+  },
+  "weapons.preset": {
+   "label": "Weapon preset",
+   "short": "PRESET",
+   "kind": "text",
+   "path": "weapons.preset_name",
+   "inSeat": false,
+   "fallback": "",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Weapons"
+  },
+  "decoupled": {
+   "label": "Decoupled",
+   "short": "DECPL",
+   "toggle": "v_ifcs_vector_decoupling_toggle",
+   "on": "v_ifcs_vector_decoupling_on",
+   "off": "v_ifcs_vector_decoupling_off",
+   "path": "vehicle.state.flight.settings.ifcs_coupled",
+   "inSeat": true,
+   "fallback": {},
+   "field": "active",
+   "onWhen": [
+    false,
+    null
+   ],
+   "offWhen": [
+    true
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "gsafe": {
+   "label": "G-safe",
+   "short": "G-SAFE",
+   "toggle": "v_ifcs_toggle_gforce_safety",
+   "on": "v_ifcs_gsafe_on",
+   "off": "v_ifcs_gsafe_off",
+   "path": "vehicle.state.flight.settings.ifcs_g_safe",
+   "inSeat": true,
+   "fallback": {},
+   "field": "active",
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false,
+    null
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "esp": {
+   "label": "ESP",
+   "short": "ESP",
+   "toggle": "v_ifcs_toggle_esp",
+   "path": "vehicle.state.flight.settings.ifcs_esp",
+   "inSeat": true,
+   "fallback": {},
+   "field": "active",
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false,
+    null
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "proximity": {
+   "label": "Proximity assist",
+   "short": "PROX AST",
+   "toggle": "v_ifcs_proximity_assist_toggle",
+   "on": "v_ifcs_proximity_assist_on",
+   "off": "v_ifcs_proximity_assist_off",
+   "path": "vehicle.state.flight.settings.ifcs_proximity_assist",
+   "inSeat": true,
+   "fallback": {},
+   "field": "active",
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false,
+    null
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "light_amp": {
+   "label": "Light amplification",
+   "short": "NV",
+   "toggle": "v_light_amplification_toggle",
+   "on": "v_light_amplification_on",
+   "off": "v_light_amplification_off",
+   "path": "vehicle.state.flight.settings.flight_light_amplification",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "door_locks": {
+   "label": "Door locks",
+   "short": "LOCKS",
+   "toggle": "v_toggle_all_doorlocks",
+   "on": "v_lock_all_doors",
+   "off": "v_unlock_all_doors",
+   "path": "vehicle.state.doors.lock_state",
+   "inSeat": true,
+   "onWhen": [
+    "DOOR_LOCK_STATE_LOCKED"
+   ],
+   "offWhen": [
+    "DOOR_LOCK_STATE_UNLOCKED"
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "flight.cruise": {
+   "label": "Cruise mode",
+   "short": "CRUISE",
+   "toggle": "v_ifcs_throttle_swap_mode",
+   "on": "v_ifcs_throttle_set_sticky",
+   "off": "v_ifcs_throttle_set_normal",
+   "path": "vehicle.state.flight.settings.ifcs_cruise_mode.active",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Flight",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "flight.gravity_compensation": {
+   "label": "Gravity compensation",
+   "short": "GRAV CMP",
+   "toggle": "v_ifcs_gravity_compensation_toggle",
+   "on": "v_ifcs_gravity_compensation_on",
+   "off": "v_ifcs_gravity_compensation_off",
+   "path": "vehicle.state.flight.settings.ifcs_gravity_compensation.active",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Flight",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "flight.speed_limiter": {
+   "label": "Speed limiter",
+   "short": "SPD LIM",
+   "toggle": "v_ifcs_speed_limiter_toggle",
+   "on": "v_ifcs_speed_limiter_on",
+   "off": "v_ifcs_speed_limiter_off",
+   "path": "vehicle.state.flight.settings.ifcs_speed_limiter.active",
+   "inSeat": true,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Flight",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "flight.boost_disables_gsafe": {
+   "label": "Boost disables G-safe",
+   "short": "BST GSAFE",
+   "kind": "bool",
+   "path": "vehicle.state.flight.settings.ifcs_g_safe_disabled_by_boost",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Flight"
+  },
+  "hud.advanced_scm": {
+   "label": "Advanced HUD: SCM",
+   "short": "AHUD SCM",
+   "kind": "bool",
+   "path": "vehicle.state.flight.settings.advanced_hud_enabled_scm",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Flight"
+  },
+  "hud.advanced_nav": {
+   "label": "Advanced HUD: NAV",
+   "short": "AHUD NAV",
+   "kind": "bool",
+   "path": "vehicle.state.flight.settings.advanced_hud_enabled_nav",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Flight"
+  },
+  "hud.advanced_labels": {
+   "label": "Advanced HUD: labels",
+   "short": "AHUD LBL",
+   "kind": "bool",
+   "path": "vehicle.state.flight.settings.advanced_hud_labels",
+   "inSeat": true,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Flight"
+  },
+  "weapons.gimbals_locked": {
+   "label": "Gimbals locked",
+   "short": "GMBL LCK",
+   "toggle": "v_weapon_gimbals_state_toggle",
+   "on": "v_weapon_gimbals_state_set_locked",
+   "off": "v_weapon_gimbals_state_set_unlocked",
+   "path": "weapons.settings.gimbals_locked",
+   "inSeat": false,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "onLabel": "Locked",
+   "offLabel": "Unlocked",
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Weapons",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "weapons.precision_lines": {
+   "label": "Precision lines",
+   "short": "PREC LN",
+   "toggle": "v_weapon_pip_prec_line_toggle",
+   "on": "v_weapon_pip_prec_line_on",
+   "off": "v_weapon_pip_prec_line_off",
+   "path": "weapons.settings.precision_lines",
+   "inSeat": false,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Weapons",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "weapons.use_lag_pips": {
+   "label": "Lead or lag pips",
+   "short": "LAG PIP",
+   "toggle": "v_weapon_pip_toggle_lead_lag",
+   "on": "v_weapon_pip_set_lag",
+   "off": "v_weapon_pip_set_lead",
+   "path": "weapons.settings.use_lag_pips",
+   "inSeat": false,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "onLabel": "Lag",
+   "offLabel": "Lead",
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Weapons",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "weapons.use_fading_pips": {
+   "label": "Fade pips",
+   "short": "FADE PIP",
+   "toggle": "v_weapon_pip_fade_toggle",
+   "on": "v_weapon_pip_fade_on",
+   "off": "v_weapon_pip_fade_off",
+   "path": "weapons.settings.use_fading_pips",
+   "inSeat": false,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Weapons",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "weapons.use_single_pips": {
+   "label": "Single pips",
+   "short": "ONE PIP",
+   "kind": "bool",
+   "path": "weapons.settings.use_single_pips",
+   "inSeat": false,
+   "fallback": false,
+   "words": [
+    "ON",
+    "OFF"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Weapons"
+  },
+  "weapons.magnified_ui": {
+   "label": "Magnify symbology",
+   "short": "MAGNIFY",
+   "toggle": "v_weapon_ui_scale_toggle",
+   "on": "v_weapon_ui_scale_on",
+   "off": "v_weapon_ui_scale_off",
+   "path": "weapons.settings.magnified_ui",
+   "inSeat": false,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Weapons",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "weapons.staggered_fire": {
+   "label": "Staggered fire",
+   "short": "STAGGER",
+   "toggle": "v_weapon_staggered_fire_toggle",
+   "on": "v_weapon_staggered_fire_on",
+   "off": "v_weapon_staggered_fire_off",
+   "path": "weapons.settings.staggered_fire",
+   "inSeat": false,
+   "fallback": false,
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Weapons",
+   "kind": "bool",
+   "words": [
+    "ON",
+    "OFF"
+   ]
+  },
+  "actor.health": {
+   "label": "Health",
+   "short": "HP",
+   "kind": "percent",
+   "path": "actor.vitals.health",
+   "inSeat": false,
+   "gauge": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      25,
+      50
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      25
+     ]
+    ]
+   },
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.oxygen": {
+   "label": "Oxygen",
+   "short": "O2",
+   "kind": "percent",
+   "path": "actor.vitals.oxygen",
+   "inSeat": false,
+   "gauge": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      20,
+      40
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      20
+     ]
+    ]
+   },
+   "shareable": true,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.hunger": {
+   "label": "Hunger",
+   "short": "FOOD",
+   "kind": "percent",
+   "path": "actor.vitals.hunger",
+   "inSeat": false,
+   "gauge": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      15,
+      30
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      15
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.thirst": {
+   "label": "Thirst",
+   "short": "WATER",
+   "kind": "percent",
+   "path": "actor.vitals.thirst",
+   "inSeat": false,
+   "gauge": true,
+   "scale": {
+    "min": 0,
+    "max": 100,
+    "warning": [
+     [
+      15,
+      30
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      15
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.body_temperature": {
+   "label": "Body temperature",
+   "short": "BODY T",
+   "kind": "number",
+   "path": "actor.vitals.body_temperature.current",
+   "inSeat": false,
+   "fallback": 0,
+   "unit": "°C",
+   "scale": {
+    "min": 32,
+    "max": 42,
+    "decimals": 1,
+    "warning": [
+     [
+      34,
+      35.5
+     ],
+     [
+      37.8,
+      39
+     ]
+    ],
+    "danger": [
+     [
+      32,
+      34
+     ],
+     [
+      39,
+      42
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.heart_rate": {
+   "label": "Heart rate",
+   "short": "HR",
+   "kind": "number",
+   "path": "actor.vitals.heart_rate",
+   "inSeat": false,
+   "fallback": 0,
+   "unit": "bpm",
+   "integer": true,
+   "scale": {
+    "min": 30,
+    "max": 200,
+    "warning": [
+     [
+      40,
+      50
+     ],
+     [
+      120,
+      160
+     ]
+    ],
+    "danger": [
+     [
+      30,
+      40
+     ],
+     [
+      160,
+      200
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.gravity": {
+   "label": "Local gravity",
+   "short": "LOCAL G",
+   "kind": "number",
+   "path": "actor.vitals.gravity",
+   "inSeat": false,
+   "fallback": 0,
+   "unit": "g",
+   "scale": {
+    "min": 0,
+    "max": 3,
+    "decimals": 2,
+    "warning": [
+     [
+      1.5,
+      2.5
+     ]
+    ],
+    "danger": [
+     [
+      2.5,
+      3
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.pressure": {
+   "label": "Pressure",
+   "short": "PRESS",
+   "kind": "number",
+   "path": "actor.vitals.pressure",
+   "inSeat": false,
+   "fallback": 0,
+   "unit": "atm",
+   "scale": {
+    "min": 0,
+    "max": 2,
+    "decimals": 2,
+    "step": 0.5,
+    "warning": [
+     [
+      0.5,
+      0.8
+     ],
+     [
+      1.2,
+      1.5
+     ]
+    ],
+    "danger": [
+     [
+      0,
+      0.5
+     ],
+     [
+      1.5,
+      2
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.intoxication": {
+   "label": "Intoxication",
+   "short": "INTOX",
+   "kind": "number",
+   "path": "actor.vitals.intoxication_level",
+   "inSeat": false,
+   "fallback": 0,
+   "integer": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.external_temperature": {
+   "label": "External temperature",
+   "short": "EXT T",
+   "kind": "number",
+   "path": "actor.environment.external_temperature",
+   "inSeat": false,
+   "fallback": 0,
+   "unit": "°C",
+   "scale": {
+    "min": -80,
+    "max": 80,
+    "step": 40,
+    "warning": [
+     [
+      -40,
+      -15
+     ],
+     [
+      40,
+      60
+     ]
+    ],
+    "danger": [
+     [
+      -80,
+      -40
+     ],
+     [
+      60,
+      80
+     ]
+    ]
+   },
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.radiation": {
+   "label": "Ambient radiation",
+   "short": "RAD",
+   "kind": "number",
+   "path": "actor.environment.ambient_radiation_rate",
+   "inSeat": false,
+   "fallback": 0,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "actor.breathable": {
+   "label": "Breathable atmosphere",
+   "short": "AIR",
+   "kind": "bool",
+   "path": "actor.environment.breathable_atmosphere",
+   "inSeat": false,
+   "fallback": false,
+   "words": [
+    "BREATHABLE",
+    "NOT BREATHABLE"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Actor"
+  },
+  "actor.locomotion": {
+   "label": "Locomotion",
+   "short": "MOVE",
+   "kind": "enum",
+   "path": "actor.state.locomotion",
+   "inSeat": false,
+   "enumText": "locomotion",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Actor"
+  },
+  "actor.crew_role": {
+   "label": "Crew role",
+   "short": "ROLE",
+   "kind": "enum",
+   "path": "actor.state.crew_role",
+   "inSeat": false,
+   "enumText": "crew_role",
+   "shareable": true,
+   "dataKind": "state",
+   "category": "Actor"
+  },
+  "actor.seat": {
+   "label": "Seat",
+   "short": "SEAT",
+   "kind": "text",
+   "path": "actor.state.seat_name",
+   "inSeat": false,
+   "fallback": "",
+   "shareable": true,
+   "dataKind": "text",
+   "category": "Actor"
+  },
+  "location.place": {
+   "label": "Location",
+   "short": "PLACE",
+   "kind": "text",
+   "path": "actor.state.location.hierarchy",
+   "inSeat": false,
+   "derive": "place",
+   "shareable": true,
+   "dataKind": "text",
+   "category": "Location"
+  },
+  "location.path": {
+   "label": "Location path",
+   "short": "WHERE",
+   "kind": "text",
+   "path": "actor.state.location.hierarchy",
+   "inSeat": false,
+   "derive": "path",
+   "shareable": true,
+   "dataKind": "text",
+   "category": "Location"
+  },
+  "location.jurisdiction": {
+   "label": "Jurisdiction",
+   "short": "LAW",
+   "kind": "text",
+   "path": "actor.state.location.jurisdiction.display_name",
+   "inSeat": false,
+   "fallback": "",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Location"
+  },
+  "location.armistice": {
+   "label": "Armistice zone",
+   "short": "ARMSTC",
+   "kind": "bool",
+   "path": "actor.state.location.armistice_zone",
+   "inSeat": false,
+   "fallback": false,
+   "words": [
+    "ARMISTICE",
+    "NO ARMISTICE"
+   ],
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Location"
+  },
+  "quantum.state": {
+   "label": "Quantum drive",
+   "short": "QT DRV",
+   "kind": "enum",
+   "path": "vehicle.state.quantum_travel.state",
+   "inSeat": true,
+   "enumText": "quantum_states",
+   "shareable": false,
+   "dataKind": "state",
+   "category": "Flight"
+  },
+  "quantum.spool": {
+   "label": "Quantum spool",
+   "short": "SPOOL",
+   "kind": "number",
+   "path": "vehicle.state.quantum_travel.spool_ratio",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Flight"
+  },
+  "quantum.calibration": {
+   "label": "Quantum calibration",
+   "short": "CALIB",
+   "kind": "number",
+   "path": "vehicle.state.quantum_travel.calibration_ratio",
+   "inSeat": true,
+   "fallback": 0,
+   "fractionAsPercent": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Flight"
+  },
+  "quantum.destination": {
+   "label": "Quantum destination",
+   "short": "QT DEST",
+   "kind": "text",
+   "path": "vehicle.state.quantum_travel.destination.display_name",
+   "inSeat": true,
+   "fallback": "",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Flight"
+  },
+  "quantum.eta": {
+   "label": "Quantum arrival in",
+   "short": "QT ETA",
+   "kind": "number",
+   "path": "vehicle.state.quantum_travel.eta_seconds",
+   "inSeat": true,
+   "unit": "s",
+   "integer": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Flight"
+  },
+  "quantum.distance": {
+   "label": "Quantum distance left",
+   "short": "QT DIST",
+   "kind": "text",
+   "path": "vehicle.state.quantum_travel.remaining_distance_m",
+   "inSeat": true,
+   "derive": "distance",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Flight"
+  },
+  "actor.operator_mode": {
+   "label": "Operator mode",
+   "short": "OP MODE",
+   "kind": "enum",
+   "path": "actor.state.operator_mode",
+   "inSeat": true,
+   "enumText": "operator_modes",
+   "aliasOf": "operator_mode",
+   "shareable": false,
+   "dataKind": "state",
+   "category": "Actor"
+  },
+  "actor.crime_stat": {
+   "label": "CrimeStat",
+   "short": "CRIME",
+   "kind": "number",
+   "path": "actor.state.crime_stat",
+   "inSeat": false,
+   "fallback": 0,
+   "integer": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Actor"
+  },
+  "contract.title": {
+   "label": "Contract",
+   "short": "CONTRACT",
+   "kind": "text",
+   "path": "actor.state.tracked_contract.details.title",
+   "inSeat": false,
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Session"
+  },
+  "contract.giver": {
+   "label": "Contract giver",
+   "short": "GIVER",
+   "kind": "text",
+   "path": "actor.state.tracked_contract.details.giver_name",
+   "inSeat": false,
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Session"
+  },
+  "contract.objective": {
+   "label": "Current objective",
+   "short": "OBJECTIVE",
+   "kind": "text",
+   "path": "actor.state.tracked_contract.details.current_objective.text",
+   "inSeat": false,
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Session"
+  },
+  "contract.progress": {
+   "label": "Objectives done",
+   "short": "DONE",
+   "kind": "text",
+   "path": "actor.state.tracked_contract.details",
+   "inSeat": false,
+   "derive": "progress",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Session"
+  },
+  "contract.ends_in": {
+   "label": "Contract ends in",
+   "short": "ENDS IN",
+   "kind": "text",
+   "path": "actor.state.tracked_contract.details.ends_at_unix_ms",
+   "inSeat": false,
+   "derive": "endsin",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Session"
+  },
+  "game.state": {
+   "label": "Game state",
+   "short": "GAME",
+   "kind": "enum",
+   "path": "game.state",
+   "inSeat": false,
+   "enumText": "game_states",
+   "shareable": false,
+   "dataKind": "state",
+   "category": "Session"
+  },
+  "game.menu": {
+   "label": "Menu open",
+   "short": "MENU",
+   "kind": "bool",
+   "path": "game.menu_open",
+   "inSeat": false,
+   "fallback": false,
+   "shareable": false,
+   "dataKind": "flag",
+   "category": "Session"
+  },
+  "game.mode": {
+   "label": "Game mode",
+   "short": "G MODE",
+   "kind": "text",
+   "path": "game.game_mode",
+   "inSeat": false,
+   "fallback": "",
+   "shareable": false,
+   "dataKind": "text",
+   "category": "Session"
+  },
+  "game.fps": {
+   "label": "FPS",
+   "short": "FPS",
+   "kind": "number",
+   "path": "game.debug.fps",
+   "inSeat": false,
+   "integer": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Session"
+  },
+  "game.ping": {
+   "label": "Ping",
+   "short": "PING",
+   "kind": "number",
+   "path": "game.debug.network.ping_ms",
+   "inSeat": false,
+   "unit": "ms",
+   "integer": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Session"
+  },
+  "game.server_fps": {
+   "label": "Server FPS",
+   "short": "SRV FPS",
+   "kind": "number",
+   "path": "game.debug.server.fps",
+   "inSeat": false,
+   "integer": true,
+   "shareable": false,
+   "dataKind": "number",
+   "category": "Session"
+  },
+  "ship.doors": {
+   "label": "Doors",
+   "short": "DOORS",
+   "toggle": "v_toggle_all_doors",
+   "on": "v_open_all_doors",
+   "off": "v_close_all_doors",
+   "path": "vehicle.state.doors.open_state",
+   "inSeat": true,
+   "onWhen": [
+    "DOOR_OPEN_STATE_OPENED"
+   ],
+   "offWhen": [
+    "DOOR_OPEN_STATE_CLOSED"
+   ],
+   "onLabel": "Open",
+   "offLabel": "Shut",
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship",
+   "kind": "enum",
+   "enumText": "door_open"
+  },
+  "coupled": {
+   "label": "Coupled",
+   "short": "CPL",
+   "toggle": "v_ifcs_vector_decoupling_toggle",
+   "on": "v_ifcs_vector_decoupling_off",
+   "off": "v_ifcs_vector_decoupling_on",
+   "path": "vehicle.state.flight.settings.ifcs_coupled",
+   "inSeat": true,
+   "fallback": {},
+   "field": "active",
+   "onWhen": [
+    true
+   ],
+   "offWhen": [
+    false,
+    null
+   ],
+   "shareable": false,
+   "dataKind": "switch",
+   "category": "Ship"
+  },
+  "master_mode": {
+   "label": "Master mode",
+   "path": "vehicle.state.master_mode.mode",
+   "inSeat": true,
+   "spooled": "vehicle.state.master_mode.spooled",
+   "shareable": true,
+   "positions": [
+    {
+     "name": "nav",
+     "label": "NAV",
+     "value": "VEHICLE_MASTER_MODE_NAVIGATION",
+     "set": "v_master_mode_set_nav"
+    },
+    {
+     "name": "scm",
+     "label": "SCM",
+     "value": "VEHICLE_MASTER_MODE_SCM",
+     "set": "v_master_mode_set_scm"
+    }
+   ],
+   "dataKind": "mode",
+   "category": "Ship",
+   "toggle": "v_master_mode_cycle"
+  },
+  "operator_mode": {
+   "label": "Operator mode",
+   "path": "actor.state.operator_mode",
+   "inSeat": true,
+   "shareable": false,
+   "positions": [
+    {
+     "name": "qtm",
+     "label": "QTM",
+     "value": "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION",
+     "set": "v_set_quantum_mode"
+    },
+    {
+     "name": "scan",
+     "label": "SCAN",
+     "value": "ACTOR_OPERATOR_MODE_SCANNING",
+     "set": "v_set_scan_mode"
+    },
+    {
+     "name": "flt",
+     "label": "FLT",
+     "value": "ACTOR_OPERATOR_MODE_FLIGHT",
+     "set": "v_set_flight_mode"
+    },
+    {
+     "name": "gun",
+     "label": "GUN",
+     "value": "ACTOR_OPERATOR_MODE_COMBAT",
+     "set": "v_set_guns_mode"
+    }
+   ],
+   "dataKind": "mode",
+   "category": "Ship"
+  },
+  "weapons": {
+   "label": "Weapons",
+   "short": "WPNS",
+   "path": "weapons.weapons",
+   "fields": {
+    "name": "text",
+    "is_powered": "flag",
+    "ready_to_fire": "flag"
+   },
+   "inSeat": true,
+   "shareable": true,
+   "dataKind": "list",
+   "category": "Lists"
+  },
+  "shields.faces": {
+   "label": "Shield faces",
+   "short": "FACES",
+   "path": "vehicle.state.shields.faces",
+   "fields": {
+    "value": "number"
+   },
+   "inSeat": true,
+   "shareable": true,
+   "dataKind": "list",
+   "category": "Lists"
+  },
+  "countermeasures": {
+   "label": "Countermeasures",
+   "short": "CM",
+   "path": "weapons.countermeasures",
+   "fields": {
+    "type": "text",
+    "amount": "number"
+   },
+   "inSeat": true,
+   "shareable": true,
+   "dataKind": "list",
+   "category": "Lists"
+  }
+ },
+ "enumTexts": {
+  "deploy": {
+   "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED": "UP",
+   "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING": "MOVING",
+   "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED": "DOWN",
+   "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING": "MOVING"
+  },
+  "caution": {
+   "ANNUNCIATOR_STATE_NOMINAL": "OK",
+   "ANNUNCIATOR_STATE_OFF": "OFF",
+   "ANNUNCIATOR_STATE_MINOR_FLASHING": "CAUTION",
+   "ANNUNCIATOR_STATE_MINOR_ON": "CAUTION",
+   "ANNUNCIATOR_STATE_MAJOR_FLASHING": "WARNING",
+   "ANNUNCIATOR_STATE_MAJOR_ON": "WARNING"
+  },
+  "master_modes": {
+   "VEHICLE_MASTER_MODE_NAVIGATION": "NAV",
+   "VEHICLE_MASTER_MODE_SCM": "SCM",
+   "VEHICLE_MASTER_MODE_STEALTH": "STEALTH"
+  },
+  "operator_modes": {
+   "ACTOR_OPERATOR_MODE_INACTIVE": "INACTIVE",
+   "ACTOR_OPERATOR_MODE_FLIGHT": "FLIGHT",
+   "ACTOR_OPERATOR_MODE_COMBAT": "COMBAT",
+   "ACTOR_OPERATOR_MODE_TURRET": "TURRET",
+   "ACTOR_OPERATOR_MODE_MISSILE": "MISSILE",
+   "ACTOR_OPERATOR_MODE_SCANNING": "SCANNING",
+   "ACTOR_OPERATOR_MODE_MINING": "MINING",
+   "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION": "QUANTUM",
+   "ACTOR_OPERATOR_MODE_REFUEL": "REFUEL",
+   "ACTOR_OPERATOR_MODE_SALVAGE": "SALVAGE"
+  },
+  "quantum_states": {
+   "QUANTUM_TRAVEL_STATE_OFF": "OFF",
+   "QUANTUM_TRAVEL_STATE_IDLE": "READY",
+   "QUANTUM_TRAVEL_STATE_ALIGNING": "ALIGNING",
+   "QUANTUM_TRAVEL_STATE_TRAVELING": "TRAVELING",
+   "QUANTUM_TRAVEL_STATE_COOLDOWN": "COOLDOWN"
+  },
+  "game_states": {
+   "GAME_STATE_FRONT_END": "MENU",
+   "GAME_STATE_LOADING": "LOADING",
+   "GAME_STATE_IN_GAME": "IN GAME"
+  },
+  "door_open": {
+   "DOOR_OPEN_STATE_OPENED": "OPEN",
+   "DOOR_OPEN_STATE_CLOSED": "SHUT"
+  },
+  "locomotion": {
+   "ACTOR_LOCOMOTION_STATE_ON_FOOT": "ON FOOT",
+   "ACTOR_LOCOMOTION_STATE_EVA": "EVA",
+   "ACTOR_LOCOMOTION_STATE_SEATED": "SEATED"
+  },
+  "crew_role": {
+   "ACTOR_CREW_ROLE_PILOT": "PILOT",
+   "ACTOR_CREW_ROLE_GUNNER": "GUNNER",
+   "ACTOR_CREW_ROLE_CREW": "CREW"
+  }
+ }
+}

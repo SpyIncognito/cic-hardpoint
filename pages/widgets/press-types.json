@@ -1,0 +1,64 @@
+{
+  "format": 2,
+  "definitions": {
+    "types": {
+      "single": {
+        "kind": "press",
+        "name": "Single press",
+        "tip": "A press fires the action and returns to the null state.",
+        "states": {
+          "pressed": { "image": "cap-down" }
+        },
+        "default": null,
+        "nullImage": "cap-up",
+        "press": { "fire": "action", "then": null },
+        "shows": "reported-or-last"
+      },
+      "latch": {
+        "kind": "press",
+        "name": "Latching button",
+        "tip": "Press once for on, again for off. On a reported switch it shows the game's state.",
+        "states": {
+          "unpressed": { "image": "cap-up", "press": { "fire": "on", "then": "pressed" } },
+          "pressed": { "image": "cap-down", "press": { "fire": "off", "then": "unpressed" } }
+        },
+        "default": "unpressed",
+        "shows": "reported-or-last"
+      },
+      "rocker-2": {
+        "kind": "press",
+        "name": "Rocker, two sides",
+        "tip": "Each side fires its own action. On sides that set one reported mode it shows the game's position.",
+        "sides": {
+          "left": { "fire": "left", "then": "left" },
+          "right": { "fire": "right", "then": "right" }
+        },
+        "states": {
+          "left": { "image": "rock-left" },
+          "right": { "image": "rock-right" }
+        },
+        "default": null,
+        "nullImage": "rock-centre",
+        "shows": "reported-or-last"
+      },
+      "rocker-3": {
+        "kind": "press",
+        "name": "Rocker, three sides",
+        "tip": "Each side fires its own action. On sides that set one reported mode it shows the game's position.",
+        "sides": {
+          "left": { "fire": "left", "then": "left" },
+          "centre": { "fire": "centre", "then": "centre" },
+          "right": { "fire": "right", "then": "right" }
+        },
+        "states": {
+          "left": { "image": "rock-left" },
+          "centre": { "image": "rock-centre" },
+          "right": { "image": "rock-right" }
+        },
+        "default": null,
+        "nullImage": "rock-level",
+        "shows": "reported-or-last"
+      }
+    }
+  }
+}

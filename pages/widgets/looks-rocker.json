@@ -1,0 +1,1387 @@
+{
+  "format": 2,
+  "definitions": {
+    "children": {
+      "rocker": {"fits": ["switch"], "use": "rocker", "name": "Rocker, two way"},
+      "rocker-vertical": {"fits": ["switch"], "use": "rocker", "name": "Rocker, two way, vertical", "options": {"orientation": "vertical"}, "size": [2, 4]}
+    },
+    "looks": {
+      "rocker": {
+        "name": "Rocker",
+        "tip": "Two positions as the game reports them; each side sets its own. Set a centre and it names any other position the game reports; the centre sets nothing.",
+        "fits": [
+          "switch",
+          "mode"
+        ],
+        "needs": {
+          "settable": 2,
+          "reported": true
+        },
+        "size": [
+          2,
+          2
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "positions": {
+            "kind": "positions",
+            "default": "settable",
+            "label": "Positions"
+          },
+          "centre": {
+            "kind": "text",
+            "default": "",
+            "label": "Centre"
+          }
+        },
+        "tables": {
+          "proud": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.6,
+              0.14
+            ],
+            [
+              1,
+              -0.76
+            ]
+          ],
+          "proudb": [
+            [
+              0,
+              -0.76
+            ],
+            [
+              0.4,
+              0.14
+            ],
+            [
+              1,
+              0.3
+            ]
+          ],
+          "level": [
+            [
+              0,
+              0.14
+            ],
+            [
+              1,
+              -0.76
+            ]
+          ],
+          "lit": [
+            [
+              0,
+              0.26
+            ],
+            [
+              1,
+              0.117
+            ]
+          ],
+          "litb": [
+            [
+              0,
+              0.117
+            ],
+            [
+              1,
+              0.26
+            ]
+          ]
+        },
+        "state": "rep ? (wt != '' or spooling ? 'arm' : '') : 'nd'",
+        "image": "shown",
+        "let": {
+          "three": "centre != ''",
+          "aN": "at(slot.positions, 0, 'name')",
+          "bN": "at(slot.positions, 1, 'name')",
+          "wA": "upper(at(slot.positions, 0, 'label'))",
+          "wB": "upper(at(slot.positions, 1, 'label'))",
+          "aSet": "at(slot.positions, 0, 'settable') == true",
+          "bSet": "at(slot.positions, 1, 'settable') == true",
+          "p": "known(slot.value) ? slot.value : ''",
+          "r": "known(slot.raw) ? slot.raw : ''",
+          "rep": "known(slot.press) or known(slot.value) or known(slot.raw)",
+          "side": "p != '' and p == aN ? 'a' : p != '' and p == bN ? 'b' : ''",
+          "wt": "waiting != '' and waiting == 'p_' + aN ? 'a' : waiting != '' and waiting == 'p_' + bN ? 'b' : ''",
+          "spooling": "known(slot.spooled) and not slot.spooled",
+          "ls": "not rep ? 'nd' : wt != '' ? 'w' + wt : spooling and side != '' ? 'w' + side : side != '' ? side : 'n'",
+          "game": "known(slot.press) ? (side == 'a' ? wA : side == 'b' ? wB : r) : p != '' ? upper(p) : r",
+          "toName": "wt == 'a' ? wA : wt == 'b' ? wB : ''",
+          "status": "ls == 'nd' ? 'No data' : wt != '' ? 'To ' + toName + (sm ? '' : ', waiting') : (sm ? 'Game ' : 'Game: ') + game",
+          "iw": "W",
+          "ih": "H",
+          "sm": "textStep == 48",
+          "hz": "not vertical",
+          "ttlH": "max(fsLabel * 1.45 + 1, titlebottom() - pad)",
+          "fsSt": "max(10, cell * 0.15)",
+          "rgW": "slot.hold and vertical ? 12 : 0",
+          "bdW": "iw - 2 * pad",
+          "bdH": "ih - ttlH - fsSt - 2 - 3 * pad + 1",
+          "bdY": "2 * pad + ttlH",
+          "fsBase0": "three ? (sm ? (hz ? 10 : 12) : (hz ? 14 : 16)) : (sm ? (hz ? 11 : 12) : (hz ? 15 : 16))",
+          "wEm": "max(textw(wA, 100, 'label'), textw(wB, 100, 'label')) / 100",
+          "bw": "hz ? bdW : bdW - 2 * rgW",
+          "bh": "bdH",
+          "bx": "(iw - bw) / 2",
+          "by": "bdY + (ih - 4 * pad - ttlH - fsSt + (sm ? 2 : 0) - bh) / 2",
+          "bzp": "sm ? 3 : 4",
+          "lampL": "max(sm ? 10 : 14, fs0 * 0.8)",
+          "cellW": "(hz ? bw / (three ? 3 : 2) : bw) - 2 * bzp - 6",
+          "cellH": "(hz ? bh : bh / (three ? 3 : 2)) - 2 * bzp - 2",
+          "fsBase": "max(fsBase0, min(fsBase0 * 2.2, cellH * 0.5))",
+          "fs0": "min(fsBase, (cellW - 2) / max(wEm, 0.3))",
+          "showLamp": "cellH >= fs0 * 1.05 + lampL * 0.45 + 3",
+          "fsW": "floor(max(8, showLamp ? fs0 : min(fs0, cellH / 1.1)))",
+          "lens": "round(min(hz ? bw / 2 : bw, hz ? bh : bh / 2) * 0.42)",
+          "pw": "bw - 2 * bzp - 6",
+          "ph": "bh - 2 * bzp - 6",
+          "pcx": "bx + bw / 2",
+          "pcy": "by + bh / 2",
+          "len": "hz ? pw : ph",
+          "unit": "len / (three ? 2.75 : 2)",
+          "hA": "-len / 2 + unit",
+          "hC": "three ? hA + 0.75 * unit : hA",
+          "pls": "0.65 + 0.35 * cos(phase(1.11) * 360)",
+          "shown": "known(slot.image) ? slot.image : ls == 'a' ? 'rock-left' : ls == 'b' ? 'rock-right' : three ? 'rock-level' : 'rock-centre'",
+          "sway": "smooth(shown == 'rock-left' ? 1 : shown == 'rock-right' ? -1 : 0, 0.2)",
+          "nA": "max(6, round((hA - (-len / 2)) / 2))",
+          "stA": "(hA - (-len / 2)) / nA",
+          "nC": "max(6, round((hC - (hA)) / 2))",
+          "stC": "(hC - (hA)) / nC",
+          "nB": "max(6, round((len / 2 - (hC)) / 2))",
+          "stB": "(len / 2 - (hC)) / nB"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "fit": {
+              "width": "iw - 2 * pad"
+            },
+            "text": "titlePre + (box.title)"
+          },
+          {
+            "type": "rect",
+            "fill": "'bg'",
+            "opacity": "ls == 'nd' ? 0.5 : 1",
+            "x": "bx + 1",
+            "y": "by + 1",
+            "w": "bw - 2",
+            "h": "bh - 2",
+            "rx": "8 * radius / 6"
+          },
+          {
+            "type": "group",
+            "name": "rock-left",
+            "let": {
+              "dn": "'a'",
+              "tl": "sway",
+              "kA": "dn == 'a' ? 'l' : dn == 'c' ? 'p' : dn == 'b' ? 'q' : 'v'",
+              "kB": "dn == 'a' ? 'p' : dn == 'c' ? 'q' : dn == 'b' ? 'm' : 'v'",
+              "kC": "dn == 'a' ? 'p' : dn == 'c' ? 'l' : dn == 'b' ? 'q' : 'v'"
+            },
+            "layers": [
+              {
+                "type": "group",
+                "x": "pcx",
+                "y": "pcy",
+                "opacity": "ls == 'nd' ? 0.3 : 1",
+                "tilt": "vertical ? tl * 12 : 0",
+                "axis": "x",
+                "layers": [
+                  {
+                    "type": "group",
+                    "tilt": "vertical ? 0 : tl * 11",
+                    "axis": "y",
+                    "layers": [
+                      {
+                        "type": "rect",
+                        "x": "hz ? -len / 2 : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2",
+                        "w": "hz ? hA - (-len / 2) : pw",
+                        "h": "hz ? ph : hA - (-len / 2)",
+                        "fill": "kA == 'l' ? (hz ? 'bg' : 'lit') : kA == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kA == 'l' or kA == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nA - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nA",
+                          "bv": "kA == 'p' ? curve(proud, u) : kA == 'q' ? curve(proudb, u) : kA == 'v' ? curve(level, u) : kA == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? -len / 2 + i * stA : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2 + i * stA",
+                        "w": "hz ? stA : pw",
+                        "h": "hz ? ph : stA",
+                        "fill": "kA == 'l' or kA == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "rect",
+                            "x": "hz ? hA : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA",
+                            "w": "hz ? hC - (hA) : pw",
+                            "h": "hz ? ph : hC - (hA)",
+                            "fill": "kC == 'l' ? (hz ? 'bg' : 'lit') : kC == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                          },
+                          {
+                            "type": "rect",
+                            "show": "not (vertical and (kC == 'l' or kC == 'm'))",
+                            "repeat": {
+                              "as": "i",
+                              "from": 0,
+                              "to": "nC - 1",
+                              "step": 1
+                            },
+                            "let": {
+                              "u": "(i + 0.5) / nC",
+                              "bv": "kC == 'p' ? curve(proud, u) : kC == 'q' ? curve(proudb, u) : kC == 'v' ? curve(level, u) : kC == 'l' ? curve(lit, u) : curve(litb, u)"
+                            },
+                            "x": "hz ? hA + i * stC : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA + i * stC",
+                            "w": "hz ? stC : pw",
+                            "h": "hz ? ph : stC",
+                            "fill": "kC == 'l' or kC == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                            "opacity": "abs(bv)"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "rect",
+                        "x": "hz ? hC : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC",
+                        "w": "hz ? len / 2 - (hC) : pw",
+                        "h": "hz ? ph : len / 2 - (hC)",
+                        "fill": "kB == 'l' ? (hz ? 'bg' : 'lit') : kB == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kB == 'l' or kB == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nB - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nB",
+                          "bv": "kB == 'p' ? curve(proud, u) : kB == 'q' ? curve(proudb, u) : kB == 'v' ? curve(level, u) : kB == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? hC + i * stB : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC + i * stB",
+                        "w": "hz ? stB : pw",
+                        "h": "hz ? ph : stB",
+                        "fill": "kB == 'l' or kB == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hA : -pw / 2",
+                        "x2": "hz ? hA : pw / 2",
+                        "y1": "hz ? -ph / 2 : hA",
+                        "y2": "hz ? ph / 2 : hA"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hC : -pw / 2",
+                        "x2": "hz ? hC : pw / 2",
+                        "y1": "hz ? -ph / 2 : hC",
+                        "y2": "hz ? ph / 2 : hC"
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wa' ? pls : dn == 'a' or ls == 'wa' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (-len / 2 + hA) / 2 : 0",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wA",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'a' ? 'glow' : ''",
+                        "opacity": "ls == 'wa' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (-len / 2 + hA) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not aSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? hA : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : hA) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "text",
+                            "show": "ls == 'n'",
+                            "fill": "'fg'",
+                            "size": "fsW * 0.78",
+                            "anchor": "'middle'",
+                            "x": "hz ? (hA + hC) / 2 : 0",
+                            "y": "(hz ? 0 : (hA + hC) / 2) + fsW * 0.78 * 0.36",
+                            "fit": {
+                              "width": "hz ? unit * 0.75 - 6 : pw - 8"
+                            },
+                            "text": "game"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wb' ? pls : dn == 'b' or ls == 'wb' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (hC + len / 2) / 2 : 0",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wB",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'b' ? 'glow' : ''",
+                        "opacity": "ls == 'wb' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (hC + len / 2) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not bSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? len / 2 : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : len / 2) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wa'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? -len / 2 : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : -len / 2) + 3.75",
+                        "w": "(hz ? hA - (-len / 2) : pw) - 7.5",
+                        "h": "(hz ? ph : hA - (-len / 2)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wb'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? hC : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : hC) + 3.75",
+                        "w": "(hz ? len / 2 - (hC) : pw) - 7.5",
+                        "h": "(hz ? ph : len / 2 - (hC)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.85,
+                        "x": "-pw / 2 + 0.5",
+                        "y": "-ph / 2 + 0.5",
+                        "w": "pw - 1",
+                        "h": "ph - 1",
+                        "rx": "5.5 * radius / 6"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 6,
+                        "x": "-pw / 2 - 3",
+                        "y": "-ph / 2 - 3",
+                        "w": "pw + 6",
+                        "h": "ph + 6",
+                        "rx": "9 * radius / 6"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "rock-right",
+            "let": {
+              "dn": "'b'",
+              "tl": "sway",
+              "kA": "dn == 'a' ? 'l' : dn == 'c' ? 'p' : dn == 'b' ? 'q' : 'v'",
+              "kB": "dn == 'a' ? 'p' : dn == 'c' ? 'q' : dn == 'b' ? 'm' : 'v'",
+              "kC": "dn == 'a' ? 'p' : dn == 'c' ? 'l' : dn == 'b' ? 'q' : 'v'"
+            },
+            "layers": [
+              {
+                "type": "group",
+                "x": "pcx",
+                "y": "pcy",
+                "opacity": "ls == 'nd' ? 0.3 : 1",
+                "tilt": "vertical ? tl * 12 : 0",
+                "axis": "x",
+                "layers": [
+                  {
+                    "type": "group",
+                    "tilt": "vertical ? 0 : tl * 11",
+                    "axis": "y",
+                    "layers": [
+                      {
+                        "type": "rect",
+                        "x": "hz ? -len / 2 : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2",
+                        "w": "hz ? hA - (-len / 2) : pw",
+                        "h": "hz ? ph : hA - (-len / 2)",
+                        "fill": "kA == 'l' ? (hz ? 'bg' : 'lit') : kA == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kA == 'l' or kA == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nA - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nA",
+                          "bv": "kA == 'p' ? curve(proud, u) : kA == 'q' ? curve(proudb, u) : kA == 'v' ? curve(level, u) : kA == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? -len / 2 + i * stA : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2 + i * stA",
+                        "w": "hz ? stA : pw",
+                        "h": "hz ? ph : stA",
+                        "fill": "kA == 'l' or kA == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "rect",
+                            "x": "hz ? hA : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA",
+                            "w": "hz ? hC - (hA) : pw",
+                            "h": "hz ? ph : hC - (hA)",
+                            "fill": "kC == 'l' ? (hz ? 'bg' : 'lit') : kC == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                          },
+                          {
+                            "type": "rect",
+                            "show": "not (vertical and (kC == 'l' or kC == 'm'))",
+                            "repeat": {
+                              "as": "i",
+                              "from": 0,
+                              "to": "nC - 1",
+                              "step": 1
+                            },
+                            "let": {
+                              "u": "(i + 0.5) / nC",
+                              "bv": "kC == 'p' ? curve(proud, u) : kC == 'q' ? curve(proudb, u) : kC == 'v' ? curve(level, u) : kC == 'l' ? curve(lit, u) : curve(litb, u)"
+                            },
+                            "x": "hz ? hA + i * stC : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA + i * stC",
+                            "w": "hz ? stC : pw",
+                            "h": "hz ? ph : stC",
+                            "fill": "kC == 'l' or kC == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                            "opacity": "abs(bv)"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "rect",
+                        "x": "hz ? hC : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC",
+                        "w": "hz ? len / 2 - (hC) : pw",
+                        "h": "hz ? ph : len / 2 - (hC)",
+                        "fill": "kB == 'l' ? (hz ? 'bg' : 'lit') : kB == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kB == 'l' or kB == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nB - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nB",
+                          "bv": "kB == 'p' ? curve(proud, u) : kB == 'q' ? curve(proudb, u) : kB == 'v' ? curve(level, u) : kB == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? hC + i * stB : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC + i * stB",
+                        "w": "hz ? stB : pw",
+                        "h": "hz ? ph : stB",
+                        "fill": "kB == 'l' or kB == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hA : -pw / 2",
+                        "x2": "hz ? hA : pw / 2",
+                        "y1": "hz ? -ph / 2 : hA",
+                        "y2": "hz ? ph / 2 : hA"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hC : -pw / 2",
+                        "x2": "hz ? hC : pw / 2",
+                        "y1": "hz ? -ph / 2 : hC",
+                        "y2": "hz ? ph / 2 : hC"
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wa' ? pls : dn == 'a' or ls == 'wa' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (-len / 2 + hA) / 2 : 0",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wA",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'a' ? 'glow' : ''",
+                        "opacity": "ls == 'wa' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (-len / 2 + hA) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not aSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? hA : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : hA) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "text",
+                            "show": "ls == 'n'",
+                            "fill": "'fg'",
+                            "size": "fsW * 0.78",
+                            "anchor": "'middle'",
+                            "x": "hz ? (hA + hC) / 2 : 0",
+                            "y": "(hz ? 0 : (hA + hC) / 2) + fsW * 0.78 * 0.36",
+                            "fit": {
+                              "width": "hz ? unit * 0.75 - 6 : pw - 8"
+                            },
+                            "text": "game"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wb' ? pls : dn == 'b' or ls == 'wb' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (hC + len / 2) / 2 : 0",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wB",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'b' ? 'glow' : ''",
+                        "opacity": "ls == 'wb' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (hC + len / 2) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not bSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? len / 2 : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : len / 2) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wa'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? -len / 2 : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : -len / 2) + 3.75",
+                        "w": "(hz ? hA - (-len / 2) : pw) - 7.5",
+                        "h": "(hz ? ph : hA - (-len / 2)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wb'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? hC : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : hC) + 3.75",
+                        "w": "(hz ? len / 2 - (hC) : pw) - 7.5",
+                        "h": "(hz ? ph : len / 2 - (hC)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.85,
+                        "x": "-pw / 2 + 0.5",
+                        "y": "-ph / 2 + 0.5",
+                        "w": "pw - 1",
+                        "h": "ph - 1",
+                        "rx": "5.5 * radius / 6"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 6,
+                        "x": "-pw / 2 - 3",
+                        "y": "-ph / 2 - 3",
+                        "w": "pw + 6",
+                        "h": "ph + 6",
+                        "rx": "9 * radius / 6"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "rock-centre",
+            "let": {
+              "dn": "three ? 'c' : 'n'",
+              "tl": "sway",
+              "kA": "dn == 'a' ? 'l' : dn == 'c' ? 'p' : dn == 'b' ? 'q' : 'v'",
+              "kB": "dn == 'a' ? 'p' : dn == 'c' ? 'q' : dn == 'b' ? 'm' : 'v'",
+              "kC": "dn == 'a' ? 'p' : dn == 'c' ? 'l' : dn == 'b' ? 'q' : 'v'"
+            },
+            "layers": [
+              {
+                "type": "group",
+                "x": "pcx",
+                "y": "pcy",
+                "opacity": "ls == 'nd' ? 0.3 : 1",
+                "tilt": "vertical ? tl * 12 : 0",
+                "axis": "x",
+                "layers": [
+                  {
+                    "type": "group",
+                    "tilt": "vertical ? 0 : tl * 11",
+                    "axis": "y",
+                    "layers": [
+                      {
+                        "type": "rect",
+                        "x": "hz ? -len / 2 : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2",
+                        "w": "hz ? hA - (-len / 2) : pw",
+                        "h": "hz ? ph : hA - (-len / 2)",
+                        "fill": "kA == 'l' ? (hz ? 'bg' : 'lit') : kA == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kA == 'l' or kA == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nA - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nA",
+                          "bv": "kA == 'p' ? curve(proud, u) : kA == 'q' ? curve(proudb, u) : kA == 'v' ? curve(level, u) : kA == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? -len / 2 + i * stA : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2 + i * stA",
+                        "w": "hz ? stA : pw",
+                        "h": "hz ? ph : stA",
+                        "fill": "kA == 'l' or kA == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "rect",
+                            "x": "hz ? hA : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA",
+                            "w": "hz ? hC - (hA) : pw",
+                            "h": "hz ? ph : hC - (hA)",
+                            "fill": "kC == 'l' ? (hz ? 'bg' : 'lit') : kC == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                          },
+                          {
+                            "type": "rect",
+                            "show": "not (vertical and (kC == 'l' or kC == 'm'))",
+                            "repeat": {
+                              "as": "i",
+                              "from": 0,
+                              "to": "nC - 1",
+                              "step": 1
+                            },
+                            "let": {
+                              "u": "(i + 0.5) / nC",
+                              "bv": "kC == 'p' ? curve(proud, u) : kC == 'q' ? curve(proudb, u) : kC == 'v' ? curve(level, u) : kC == 'l' ? curve(lit, u) : curve(litb, u)"
+                            },
+                            "x": "hz ? hA + i * stC : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA + i * stC",
+                            "w": "hz ? stC : pw",
+                            "h": "hz ? ph : stC",
+                            "fill": "kC == 'l' or kC == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                            "opacity": "abs(bv)"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "rect",
+                        "x": "hz ? hC : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC",
+                        "w": "hz ? len / 2 - (hC) : pw",
+                        "h": "hz ? ph : len / 2 - (hC)",
+                        "fill": "kB == 'l' ? (hz ? 'bg' : 'lit') : kB == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kB == 'l' or kB == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nB - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nB",
+                          "bv": "kB == 'p' ? curve(proud, u) : kB == 'q' ? curve(proudb, u) : kB == 'v' ? curve(level, u) : kB == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? hC + i * stB : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC + i * stB",
+                        "w": "hz ? stB : pw",
+                        "h": "hz ? ph : stB",
+                        "fill": "kB == 'l' or kB == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hA : -pw / 2",
+                        "x2": "hz ? hA : pw / 2",
+                        "y1": "hz ? -ph / 2 : hA",
+                        "y2": "hz ? ph / 2 : hA"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hC : -pw / 2",
+                        "x2": "hz ? hC : pw / 2",
+                        "y1": "hz ? -ph / 2 : hC",
+                        "y2": "hz ? ph / 2 : hC"
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wa' ? pls : dn == 'a' or ls == 'wa' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (-len / 2 + hA) / 2 : 0",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wA",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'a' ? 'glow' : ''",
+                        "opacity": "ls == 'wa' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (-len / 2 + hA) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not aSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? hA : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : hA) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "text",
+                            "show": "ls == 'n'",
+                            "fill": "'fg'",
+                            "size": "fsW * 0.78",
+                            "anchor": "'middle'",
+                            "x": "hz ? (hA + hC) / 2 : 0",
+                            "y": "(hz ? 0 : (hA + hC) / 2) + fsW * 0.78 * 0.36",
+                            "fit": {
+                              "width": "hz ? unit * 0.75 - 6 : pw - 8"
+                            },
+                            "text": "game"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wb' ? pls : dn == 'b' or ls == 'wb' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (hC + len / 2) / 2 : 0",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wB",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'b' ? 'glow' : ''",
+                        "opacity": "ls == 'wb' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (hC + len / 2) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not bSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? len / 2 : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : len / 2) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wa'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? -len / 2 : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : -len / 2) + 3.75",
+                        "w": "(hz ? hA - (-len / 2) : pw) - 7.5",
+                        "h": "(hz ? ph : hA - (-len / 2)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wb'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? hC : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : hC) + 3.75",
+                        "w": "(hz ? len / 2 - (hC) : pw) - 7.5",
+                        "h": "(hz ? ph : len / 2 - (hC)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.85,
+                        "x": "-pw / 2 + 0.5",
+                        "y": "-ph / 2 + 0.5",
+                        "w": "pw - 1",
+                        "h": "ph - 1",
+                        "rx": "5.5 * radius / 6"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 6,
+                        "x": "-pw / 2 - 3",
+                        "y": "-ph / 2 - 3",
+                        "w": "pw + 6",
+                        "h": "ph + 6",
+                        "rx": "9 * radius / 6"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "rock-level",
+            "let": {
+              "dn": "'n'",
+              "tl": "sway",
+              "kA": "dn == 'a' ? 'l' : dn == 'c' ? 'p' : dn == 'b' ? 'q' : 'v'",
+              "kB": "dn == 'a' ? 'p' : dn == 'c' ? 'q' : dn == 'b' ? 'm' : 'v'",
+              "kC": "dn == 'a' ? 'p' : dn == 'c' ? 'l' : dn == 'b' ? 'q' : 'v'"
+            },
+            "layers": [
+              {
+                "type": "group",
+                "x": "pcx",
+                "y": "pcy",
+                "opacity": "ls == 'nd' ? 0.3 : 1",
+                "tilt": "vertical ? tl * 12 : 0",
+                "axis": "x",
+                "layers": [
+                  {
+                    "type": "group",
+                    "tilt": "vertical ? 0 : tl * 11",
+                    "axis": "y",
+                    "layers": [
+                      {
+                        "type": "rect",
+                        "x": "hz ? -len / 2 : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2",
+                        "w": "hz ? hA - (-len / 2) : pw",
+                        "h": "hz ? ph : hA - (-len / 2)",
+                        "fill": "kA == 'l' ? (hz ? 'bg' : 'lit') : kA == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kA == 'l' or kA == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nA - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nA",
+                          "bv": "kA == 'p' ? curve(proud, u) : kA == 'q' ? curve(proudb, u) : kA == 'v' ? curve(level, u) : kA == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? -len / 2 + i * stA : -pw / 2",
+                        "y": "hz ? -ph / 2 : -len / 2 + i * stA",
+                        "w": "hz ? stA : pw",
+                        "h": "hz ? ph : stA",
+                        "fill": "kA == 'l' or kA == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "rect",
+                            "x": "hz ? hA : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA",
+                            "w": "hz ? hC - (hA) : pw",
+                            "h": "hz ? ph : hC - (hA)",
+                            "fill": "kC == 'l' ? (hz ? 'bg' : 'lit') : kC == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                          },
+                          {
+                            "type": "rect",
+                            "show": "not (vertical and (kC == 'l' or kC == 'm'))",
+                            "repeat": {
+                              "as": "i",
+                              "from": 0,
+                              "to": "nC - 1",
+                              "step": 1
+                            },
+                            "let": {
+                              "u": "(i + 0.5) / nC",
+                              "bv": "kC == 'p' ? curve(proud, u) : kC == 'q' ? curve(proudb, u) : kC == 'v' ? curve(level, u) : kC == 'l' ? curve(lit, u) : curve(litb, u)"
+                            },
+                            "x": "hz ? hA + i * stC : -pw / 2",
+                            "y": "hz ? -ph / 2 : hA + i * stC",
+                            "w": "hz ? stC : pw",
+                            "h": "hz ? ph : stC",
+                            "fill": "kC == 'l' or kC == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                            "opacity": "abs(bv)"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "rect",
+                        "x": "hz ? hC : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC",
+                        "w": "hz ? len / 2 - (hC) : pw",
+                        "h": "hz ? ph : len / 2 - (hC)",
+                        "fill": "kB == 'l' ? (hz ? 'bg' : 'lit') : kB == 'm' ? (hz ? 'bg' : 'lit-b') : 'panel-2'"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "not (vertical and (kB == 'l' or kB == 'm'))",
+                        "repeat": {
+                          "as": "i",
+                          "from": 0,
+                          "to": "nB - 1",
+                          "step": 1
+                        },
+                        "let": {
+                          "u": "(i + 0.5) / nB",
+                          "bv": "kB == 'p' ? curve(proud, u) : kB == 'q' ? curve(proudb, u) : kB == 'v' ? curve(level, u) : kB == 'l' ? curve(lit, u) : curve(litb, u)"
+                        },
+                        "x": "hz ? hC + i * stB : -pw / 2",
+                        "y": "hz ? -ph / 2 : hC + i * stB",
+                        "w": "hz ? stB : pw",
+                        "h": "hz ? ph : stB",
+                        "fill": "kB == 'l' or kB == 'm' ? 'lamp-on' : bv >= 0 ? 'fg' : 'bg'",
+                        "opacity": "abs(bv)"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hA : -pw / 2",
+                        "x2": "hz ? hA : pw / 2",
+                        "y1": "hz ? -ph / 2 : hA",
+                        "y2": "hz ? ph / 2 : hA"
+                      },
+                      {
+                        "type": "line",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.7,
+                        "x1": "hz ? hC : -pw / 2",
+                        "x2": "hz ? hC : pw / 2",
+                        "y1": "hz ? -ph / 2 : hC",
+                        "y2": "hz ? ph / 2 : hC"
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wa' ? pls : dn == 'a' or ls == 'wa' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (-len / 2 + hA) / 2 : 0",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wA",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'a' or ls == 'wa' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'a' ? 'glow' : ''",
+                        "opacity": "ls == 'wa' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (-len / 2 + hA) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (-len / 2 + hA) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not aSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? hA : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : hA) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "group",
+                        "show": "three",
+                        "x": 0,
+                        "y": 0,
+                        "layers": [
+                          {
+                            "type": "text",
+                            "show": "ls == 'n'",
+                            "fill": "'fg'",
+                            "size": "fsW * 0.78",
+                            "anchor": "'middle'",
+                            "x": "hz ? (hA + hC) / 2 : 0",
+                            "y": "(hz ? 0 : (hA + hC) / 2) + fsW * 0.78 * 0.36",
+                            "fit": {
+                              "width": "hz ? unit * 0.75 - 6 : pw - 8"
+                            },
+                            "text": "game"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : ls == 'nd' ? 'faint' : ls == 'n' ? 'dim' : 'fg'",
+                        "opacity": "ls == 'wb' ? pls : dn == 'b' or ls == 'wb' or ls == 'nd' or ls == 'n' ? 1 : 0.8",
+                        "size": "fsW",
+                        "anchor": "'middle'",
+                        "x": "hz ? (hC + len / 2) / 2 : 0",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 0.86",
+                        "text": "wB",
+                        "fit": {
+                          "width": "cellW"
+                        }
+                      },
+                      {
+                        "type": "rect",
+                        "show": "showLamp",
+                        "fill": "dn == 'b' or ls == 'wb' ? 'lamp-on' : 'lamp-off'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "filter": "dn == 'b' ? 'glow' : ''",
+                        "opacity": "ls == 'wb' ? pls : 1",
+                        "rx": "2 * radius / 6",
+                        "x": "(hz ? (hC + len / 2) / 2 : 0) - lampL / 2",
+                        "y": "(hz ? 0 : (hC + len / 2) / 2) - (fsW + (showLamp ? 0.3 * fsW + lampL * 0.45 : 0)) / 2 + fsW * 1.3",
+                        "w": "lampL",
+                        "h": "lampL * 0.45"
+                      },
+                      {
+                        "type": "icon",
+                        "show": "not bSet",
+                        "name": "lock",
+                        "opacity": "ls == 'nd' ? 0.4 : 0.6",
+                        "size": "max(9, fsW * 0.7)",
+                        "x": "(hz ? len / 2 : pw / 2) - 3 - max(9, fsW * 0.7)",
+                        "y": "(hz ? ph / 2 : len / 2) - 3 - max(9, fsW * 0.7)"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wa'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? -len / 2 : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : -len / 2) + 3.75",
+                        "w": "(hz ? hA - (-len / 2) : pw) - 7.5",
+                        "h": "(hz ? ph : hA - (-len / 2)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "show": "ls == 'wb'",
+                        "fill": "'none'",
+                        "stroke": "'lamp-on'",
+                        "strokeWidth": 1.5,
+                        "dashes": "'dashed'",
+                        "x": "(hz ? hC : -pw / 2) + 3.75",
+                        "y": "(hz ? -ph / 2 : hC) + 3.75",
+                        "w": "(hz ? len / 2 - (hC) : pw) - 7.5",
+                        "h": "(hz ? ph : len / 2 - (hC)) - 7.5"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 1,
+                        "opacity": 0.85,
+                        "x": "-pw / 2 + 0.5",
+                        "y": "-ph / 2 + 0.5",
+                        "w": "pw - 1",
+                        "h": "ph - 1",
+                        "rx": "5.5 * radius / 6"
+                      },
+                      {
+                        "type": "rect",
+                        "fill": "'none'",
+                        "stroke": "'bg'",
+                        "strokeWidth": 6,
+                        "x": "-pw / 2 - 3",
+                        "y": "-ph / 2 - 3",
+                        "w": "pw + 6",
+                        "h": "ph + 6",
+                        "rx": "9 * radius / 6"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rect",
+            "fill": "'none'",
+            "stroke": "'metal'",
+            "strokeWidth": "bzp + 1",
+            "opacity": "ls == 'nd' ? 0.5 : 1",
+            "x": "bx + (bzp + 1) / 2",
+            "y": "by + (bzp + 1) / 2",
+            "w": "bw - bzp - 1",
+            "h": "bh - bzp - 1",
+            "rx": "7.9 * radius / 6"
+          },
+          {
+            "type": "rect",
+            "fill": "'none'",
+            "stroke": "ls == 'nd' ? 'faint' : 'bg'",
+            "strokeWidth": 1,
+            "dashes": "ls == 'nd' ? 'dashed' : ''",
+            "opacity": "ls == 'nd' ? 0.6 : 1",
+            "x": "bx + 0.5",
+            "y": "by + 0.5",
+            "w": "bw - 1",
+            "h": "bh - 1",
+            "rx": "9.8 * radius / 6"
+          },
+          {
+            "type": "rect",
+            "fill": "'none'",
+            "stroke": "'bg'",
+            "strokeWidth": 1,
+            "opacity": "ls == 'nd' ? 0.45 : 0.9",
+            "x": "bx + bzp + 1.5",
+            "y": "by + bzp + 1.5",
+            "w": "bw - 2 * bzp - 3",
+            "h": "bh - 2 * bzp - 3",
+            "rx": "6 * radius / 6"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "show": "ls != 'nd'",
+            "fill": "ls == 'n' ? 'fg' : 'dim'",
+            "size": "max(fsSt, fsLabel)",
+            "anchor": "'middle'",
+            "x": "iw / 2",
+            "y": "ih - pad - fsSt * 0.12",
+            "fit": {
+              "width": "iw - 2 * pad"
+            },
+            "text": "status"
+          }
+        ],
+        "pressEach": {
+          "each": "slot.positions",
+          "as": "p",
+          "index": "i",
+          "show": "p.settable and i < 2",
+          "x": "hz ? pcx + (i == 0 ? -(hz ? bw : bh) / 2 : hC) : bx",
+          "y": "hz ? by : pcy + (i == 0 ? -(hz ? bw : bh) / 2 : hC)",
+          "w": "hz ? (i == 0 ? hA : (hz ? bw : bh) / 2) - (i == 0 ? -(hz ? bw : bh) / 2 : hC) : bw",
+          "h": "hz ? bh : (i == 0 ? hA : (hz ? bw : bh) / 2) - (i == 0 ? -(hz ? bw : bh) / 2 : hC)",
+          "send": {
+            "set": "p.name"
+          },
+          "until": "slot.value == p.name",
+          "wait": 2,
+          "ring": {
+            "x": "hz ? (i == 0 ? bx : bx + bw) : bx + bw",
+            "y": "hz ? by : (i == 0 ? by : by + bh)"
+          }
+        }
+      }
+    }
+  }
+}

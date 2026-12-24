@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "cell_m": 1.25,
+  "source": {
+    "name": "starcitizen.tools container pages, and CIG's Shipyard post for the 1 SCU cell",
+    "urls": [
+      "https://starcitizen.tools/1/8-SCU_container",
+      "https://starcitizen.tools/32_SCU_cargo_container"
+    ],
+    "note": "Sizes are facts (metres and cells), written by hand by the Hardpoint project. No text or images are copied."
+  },
+  "boxes": [
+    { "scu": 0.125, "metres": { "l": 0.5, "w": 0.5, "h": 0.5 }, "cells": { "l": 1, "w": 1, "h": 1 }, "per_cell": 8 },
+    { "scu": 1, "metres": { "l": 1.25, "w": 1.25, "h": 1.25 }, "cells": { "l": 1, "w": 1, "h": 1 } },
+    { "scu": 2, "metres": { "l": 2.5, "w": 1.25, "h": 1.25 }, "cells": { "l": 2, "w": 1, "h": 1 } },
+    { "scu": 4, "metres": { "l": 2.5, "w": 2.5, "h": 1.25 }, "cells": { "l": 2, "w": 2, "h": 1 } },
+    { "scu": 8, "metres": { "l": 2.5, "w": 2.5, "h": 2.5 }, "cells": { "l": 2, "w": 2, "h": 2 } },
+    { "scu": 16, "metres": { "l": 5, "w": 2.5, "h": 2.5 }, "cells": { "l": 4, "w": 2, "h": 2 } },
+    { "scu": 24, "metres": { "l": 7.5, "w": 2.5, "h": 2.5 }, "cells": { "l": 6, "w": 2, "h": 2 } },
+    { "scu": 32, "metres": { "l": 10, "w": 2.5, "h": 2.5 }, "cells": { "l": 8, "w": 2, "h": 2 } }
+  ]
+}

@@ -14,9 +14,7 @@ use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
-use sc_core::engine::TOGGLES;
-use sc_core::state::VALUES;
-use sc_core::{ControlCore, ControlCoreOptions};
+use sc_core::{ControlCore, ControlCoreOptions, catalog};
 use sc_game::{ReplayGame, ReplayOptions};
 use sc_service::dashboard::build_values;
 use sc_service::json::to_js_value;
@@ -62,21 +60,24 @@ async fn main() -> std::io::Result<()> {
         tokio::time::advance(Duration::from_millis(t - clock)).await;
         clock = t;
         core.ingest(&record["frame"]);
-        let values: Map<String, Value> = VALUES
+        let cat = catalog::current();
+        let values: Map<String, Value> = cat
+            .values()
             .iter()
-            .map(|d| (d.id.to_owned(), to_js_value(&core.value(&d.id))))
+            .map(|d| (d.id.clone(), to_js_value(&core.value(&cat, &d.id))))
             .collect();
-        let toggles: Map<String, Value> = TOGGLES
+        let toggles: Map<String, Value> = cat
+            .toggles()
             .iter()
-            .map(|d| (d.id.to_owned(), to_js_value(&core.view_toggle(d.id))))
+            .map(|d| (d.id.clone(), to_js_value(&core.view_toggle(&d.id))))
             .collect();
         let line = json!({
             "i": i,
             "t": t,
             "values": values,
             "toggles": toggles,
-            "status": to_js_value(&build_status(&core)),
-            "push": to_js_value(&build_values(&core)),
+            "status": to_js_value(&build_status(&core, &cat)),
+            "push": to_js_value(&build_values(&core, &cat)),
         });
         serde_json::to_writer(&mut out, &sorted(line))?;
         out.write_all(b"\n")?;

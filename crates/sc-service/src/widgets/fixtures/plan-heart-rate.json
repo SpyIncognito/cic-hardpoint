@@ -1,0 +1,12 @@
+{ "format": 2,
+  "widget": {
+    "id": "actor.heart_rate", "name": "Heart rate", "group": "Actor",
+    "type": "number", "data": { "value": "actor.heart_rate" },
+    "default": "pulse-strip",
+    "looks": {
+      "readout":     { "use": "readout" },
+      "bar":         { "use": "bar", "options": { "scale": [40, 200] } },
+      "pulse-strip": { "use": "pulse-strip", "size": [4, 3] },
+      "pulse-sweep": { "use": "pulse-sweep", "size": [5, 3], "options": { "trail": 6 } },
+      "*": {}
+    } } }

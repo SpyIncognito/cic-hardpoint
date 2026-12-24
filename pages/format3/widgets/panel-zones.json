@@ -1,0 +1,22 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.zones": {
+   "name": "Zones",
+   "category": "Panels",
+   "tip": "Armistice and the jurisdiction you are in, as the game sends them.",
+   "data": {
+    "armistice": "location.armistice",
+    "jurisdiction": "location.jurisdiction"
+   },
+   "theme": "default",
+   "types": {
+    "chips": {
+     "type": "zones-chips"
+    },
+    "*": {}
+   },
+   "default": "chips"
+  }
+ }
+}

@@ -73,18 +73,25 @@ const fn availability(
 }
 
 /// Every greyable field. Each is `optional` or a sub-message in the proto, with an UNSPECIFIED
-/// zero where it is an enum (plan section 1 table). `greys`: value ids, toggle ids, `mode` (the
-/// master mode widget) and configuration row ids.
+/// zero where it is an enum (plan section 1 table). `greys`: value ids, toggle ids, mode ids, `mode`
+/// (the native master mode widget) and configuration row ids.
 #[rustfmt::skip]
 pub const FIELDS: &[FieldDef] = &[
     present("gear", "vehicle.state.flight.state.gear", &["gear", "ship.gear"]),
+    // Whole optional sub-messages: a ship with shields or power sends them even when all zero.
+    present("shields", "vehicle.state.shields", &["shields", "ship.shields"]),
+    present("power", "vehicle.state.power", &[
+        "power", "power.thrusters", "power.shields", "power.weapons", "power.powerplants",
+        "power.engines", "power.shield_generators", "power.coolers",
+        "power.life_support", "power.gravity_generators", "power.sensors", "power.shield_emitters",
+    ]),
     present("vtol", "vehicle.state.flight.state.vtol", &["vtol"]),
     present("transformation", "vehicle.state.flight.state.transformation", &["transform"]),
     present("g_meter", "vehicle.state.flight.instruments.g_meter", &["ship.g_force", "ship.g_force_max"]),
     // doors is optional; its lock_state is an enum with an UNSPECIFIED zero, so a ship whose
     // doors arrive without a lock state reports no locks.
     present("doors.lock_state", "vehicle.state.doors.lock_state", &["door_locks"]),
-    present("master_mode.mode", "vehicle.state.master_mode.mode", &["ship.master_mode", "mode"]),
+    present("master_mode.mode", "vehicle.state.master_mode.mode", &["ship.master_mode", "master_mode", "mode"]),
     present("annunciators.pwr", "vehicle.state.annunciators.pwr", &["caution.pwr"]),
     present("annunciators.wpn", "vehicle.state.annunciators.wpn", &["caution.wpn"]),
     present("annunciators.thr", "vehicle.state.annunciators.thr", &["caution.thr"]),
@@ -172,39 +179,11 @@ impl Observation {
     }
 }
 
-/// The game build the learned list is for. The telemetry stream has no build number, so the
-/// service uses a fingerprint of the game's own action list (see [`build_of_actions`]).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Build {
-    /// Not asked yet: nothing is learned or used until it is known.
-    Pending,
-    /// `None`: the game listed no actions, so the list is keyed by class name only.
-    Known(Option<String>),
-}
-
-/// `actions-<16 hex>`: FNV-1a 64 of the sorted, distinct action names. It changes when a patch
-/// adds, removes or renames an action; a patch that changes only telemetry keeps it.
-pub fn build_of_actions<'a>(names: impl IntoIterator<Item = &'a str>) -> Option<String> {
-    let set: BTreeSet<&str> = names.into_iter().collect();
-    if set.is_empty() {
-        return None;
-    }
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for name in set {
-        for b in name.bytes().chain([0]) {
-            h ^= u64::from(b);
-            h = h.wrapping_mul(0x0100_0000_01b3);
-        }
-    }
-    Some(format!("actions-{h:016x}"))
-}
-
-/// What a class of ship was seen to report, under one build.
+/// What a class of ship was seen to report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Learned {
     pub class_name: String,
-    pub build: Option<String>,
     pub present: BTreeSet<String>,
     pub absent: BTreeSet<String>,
 }
@@ -272,24 +251,17 @@ impl Tracker {
         removed
     }
 
-    /// The entry for this class under this build: a learned "absent" from another build
-    /// expires, and the entry moves to the end (most recently seen).
-    fn entry(&mut self, class_name: &str, build: &Option<String>) -> &mut Learned {
+    /// The entry for this class, moved to the end (most recently seen).
+    fn entry(&mut self, class_name: &str) -> &mut Learned {
         let at = self.learned.iter().position(|l| l.class_name == class_name);
-        let mut entry = at.map_or_else(
+        let entry = at.map_or_else(
             || Learned {
                 class_name: class_name.to_owned(),
-                build: build.clone(),
                 present: BTreeSet::new(),
                 absent: BTreeSet::new(),
             },
             |i| self.learned.remove(i),
         );
-        if &entry.build != build {
-            entry.build.clone_from(build);
-            entry.absent.clear();
-            self.dirty = true;
-        }
         if at.is_none() {
             self.dirty = true;
         }
@@ -301,7 +273,7 @@ impl Tracker {
     }
 
     /// Take one look at the state, at `now_ms`.
-    pub fn observe(&mut self, now_ms: i64, obs: &Observation, build: &Build) {
+    pub fn observe(&mut self, now_ms: i64, obs: &Observation) {
         let Some(class_name) = obs.class_name.as_deref() else {
             // Out of the ship, or the report is stale: the clock stops, the ship is kept.
             self.session.last_at = None;
@@ -325,12 +297,9 @@ impl Tracker {
                 s.arrived.insert(id);
             }
         }
-        let Build::Known(build) = build else {
-            return;
-        };
         let arrived: Vec<&'static str> = s.arrived.iter().copied().collect();
         let timed_out = s.fresh_ms >= ABSENT_AFTER_MS;
-        let entry = self.entry(class_name, build);
+        let entry = self.entry(class_name);
         let mut changed = false;
         for f in FIELDS {
             if arrived.contains(&f.id) {
@@ -352,18 +321,12 @@ impl Tracker {
     /// Each greyed id with its state and reason, while in a ship. A field that arrived in this
     /// ship is never greyed by absence; one that has not is greyed once 10 s have passed or the
     /// ship is known not to report it.
-    pub fn support(&self, build: &Build) -> Vec<(&'static str, SupportEntry)> {
+    pub fn support(&self) -> Vec<(&'static str, SupportEntry)> {
         let Some(class_name) = self.ship() else {
             return vec![];
         };
         let s = &self.session;
-        let learned = match build {
-            Build::Known(b) => self
-                .learned
-                .iter()
-                .find(|l| l.class_name == class_name && &l.build == b),
-            Build::Pending => None,
-        };
+        let learned = self.learned.iter().find(|l| l.class_name == class_name);
         let mut out = Vec::new();
         for f in FIELDS {
             let now = s.now.iter().find(|(id, _)| *id == f.id).map(|(_, v)| *v);
@@ -466,7 +429,8 @@ fn field_set(v: Option<&Value>, at: &str, skipped: &mut Vec<String>) -> BTreeSet
     out
 }
 
-/// Read ship-support.json: only known fields, plain class names and builds, at most
+/// Read ship-support.json: only known fields and plain class names (a `build` key that older
+/// files wrote is passed over), at most
 /// [`MAX_SHIPS`] ships (the most recent).
 pub fn read_support(input: Option<&Value>) -> (Vec<Learned>, Vec<String>) {
     let mut skipped = Vec::new();
@@ -491,21 +455,12 @@ pub fn read_support(input: Option<&Value>) -> (Vec<Learned>, Vec<String>) {
             skipped.push(format!("{at}: no readable class name"));
             continue;
         };
-        let build = match o.get("build") {
-            None | Some(Value::Null) => None,
-            Some(Value::String(b)) if plain(b, 80) => Some(b.clone()),
-            Some(_) => {
-                skipped.push(format!("{at}: bad build"));
-                continue;
-            }
-        };
         let present = field_set(o.get("present"), &at, &mut skipped);
         let mut absent = field_set(o.get("absent"), &at, &mut skipped);
         absent.retain(|f| !present.contains(f));
         out.retain(|l| l.class_name != class_name);
         out.push(Learned {
             class_name: class_name.to_owned(),
-            build,
             present,
             absent,
         });

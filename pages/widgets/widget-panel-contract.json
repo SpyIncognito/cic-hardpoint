@@ -1,0 +1,170 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "panel.contract",
+    "name": "Tracked contract",
+    "group": "Panels",
+    "tip": "The contract you track in game: its title, giver, current objective, objectives done and the time left. The game sends only the current objective and no reward.",
+    "type": "panel:contract",
+    "data": {
+      "title": "contract.title",
+      "giver": "contract.giver",
+      "objective": "contract.objective",
+      "progress": "contract.progress",
+      "ends_in": "contract.ends_in"
+    },
+    "default": "card",
+    "looks": {
+      "card": {
+        "name": "Card",
+        "fits": [
+          "panel:contract"
+        ],
+        "size": [
+          5,
+          3
+        ],
+        "min": [
+          4,
+          3
+        ],
+        "tip": "The title large, the giver under it, the current objective with its box, and the time left and objectives done at the foot.",
+        "state": "has ? '' : 'nd'",
+        "let": {
+          "title": "slot.title.text",
+          "has": "known(title) and title != ''",
+          "giver": "slot.giver.text",
+          "hasGiver": "has and known(giver) and giver != ''",
+          "objective": "slot.objective.text",
+          "hasObjective": "has and known(objective) and objective != ''",
+          "done": "slot.progress.text",
+          "ends": "slot.ends_in.text",
+          "hasEnds": "has and known(ends) and ends != ''",
+          "hasDone": "has and known(done) and done != ''",
+          "top": "pad + fsLabel + 8",
+          "titleY": "top + 6 + big * 0.85",
+          "giverY": "titleY + fsSmall + 5",
+          "objY": "(hasGiver ? giverY : titleY) + fsValue + 6",
+          "box": "fsValue * 0.6",
+          "footY": "H - pad - 2",
+          "big": "fsValue * 1.25"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Contract", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "text",
+            "role": "has ? 'value' : 'label'",
+            "size": "big",
+            "x": "pad",
+            "y": "titleY",
+            "text": "has ? upper(title) : 'NO CONTRACT'",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "text",
+            "show": "hasGiver",
+            "role": "'label'",
+            "size": "fsSmall",
+            "x": "pad",
+            "y": "giverY",
+            "text": "giver",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "rect",
+            "show": "hasObjective",
+            "x": "pad",
+            "y": "objY - box",
+            "w": "box",
+            "h": "box",
+            "fill": "'none'",
+            "stroke": "'dim'",
+            "strokeWidth": 1.5
+          },
+          {
+            "type": "text",
+            "show": "hasObjective",
+            "role": "'value'",
+            "size": "fsValue",
+            "x": "pad + box + 7",
+            "y": "objY",
+            "text": "upper(objective)",
+            "fit": {
+              "width": "W - 2 * pad - box - 7"
+            }
+          },
+          {
+            "type": "line",
+            "show": "hasEnds or hasDone",
+            "stroke": "'line'",
+            "strokeWidth": 1,
+            "dashes": "'rule'",
+            "x1": "pad",
+            "y1": "footY - fsSmall - 6",
+            "x2": "W - pad",
+            "y2": "footY - fsSmall - 6"
+          },
+          {
+            "type": "row",
+            "show": "hasEnds or hasDone",
+            "x": "pad",
+            "y": "footY",
+            "width": "W - 2 * pad",
+            "gap": 6,
+            "items": [
+              {
+                "type": "text",
+                "show": "hasEnds",
+                "role": "'label'",
+                "size": "fsLabel",
+                "text": "'ENDS IN'"
+              },
+              {
+                "type": "text",
+                "show": "hasEnds",
+                "role": "'value'",
+                "size": "fsSmall",
+                "text": "ends"
+              },
+              {
+                "type": "text",
+                "show": "hasDone",
+                "align": "end",
+                "role": "'value'",
+                "tone": "'warn'",
+                "size": "fsSmall",
+                "text": "done"
+              },
+              {
+                "type": "text",
+                "show": "hasDone",
+                "align": "end",
+                "role": "'label'",
+                "size": "fsLabel",
+                "text": "'DONE'"
+              }
+            ]
+          }
+        ]
+      },
+      "*": {}
+    }
+  }
+}

@@ -17,19 +17,23 @@ use axum::extract::{ConnectInfo, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use futures_util::{SinkExt, StreamExt};
+use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::net::TcpListener;
 use tokio::sync::{broadcast, mpsc, watch};
 use tokio::task::JoinHandle;
 
-use sc_core::engine::{OnOff, SequenceError, TargetMode, parse_sequence};
-use sc_core::{ControlCore, ListenerGuard};
-use sc_game::Subscription;
+use sc_core::engine::{
+    ActionResult, MASTER_MODE, OnOff, SequenceError, TargetMode, parse_sequence,
+};
+use sc_core::{ControlCore, ListenerGuard, catalog};
+use sc_game::{GameAction, Subscription};
 
 use crate::bus_fleet;
 use crate::busfile::{self, BusFile};
 use crate::fleet::FleetHub;
 use crate::json::{is_integer, to_js_value, to_text};
+use crate::ports_sent::PortsSent;
 use crate::token::Token;
 
 pub const BUS_VERSION: u32 = 1;
@@ -61,6 +65,7 @@ struct Shared {
     follow: Mutex<Follow>,
     closing: watch::Receiver<bool>,
     fleet: Option<Arc<FleetHub>>,
+    ports_sent: Option<Arc<PortsSent>>,
 }
 
 impl Shared {
@@ -104,14 +109,16 @@ pub struct BusServer {
 impl BusServer {
     /// Bind on 127.0.0.1 (any free port), then advertise it in `bus_file`.
     pub async fn start(core: Arc<ControlCore>, bus_file: PathBuf) -> io::Result<Self> {
-        Self::start_with(core, bus_file, None).await
+        Self::start_with(core, bus_file, None, None).await
     }
 
-    /// As [`Self::start`], with the fleet that `fleet.status` readers see.
+    /// As [`Self::start`], with the fleet that `fleet.status` readers see, and where an accepted
+    /// port lock press is kept for the dashboard pages.
     pub async fn start_with(
         core: Arc<ControlCore>,
         bus_file: PathBuf,
         fleet: Option<Arc<FleetHub>>,
+        ports_sent: Option<Arc<PortsSent>>,
     ) -> io::Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
         let port = listener.local_addr()?.port();
@@ -138,6 +145,7 @@ impl BusServer {
             follow: Mutex::default(),
             closing: closing.clone(),
             fleet,
+            ports_sent,
         });
         let app = Router::new()
             .fallback(upgrade)
@@ -327,7 +335,18 @@ async fn connection(socket: WebSocket, shared: Arc<Shared>) {
     let core = &shared.core;
     let welcome = {
         let state = core.state().lock().unwrap_or_else(PoisonError::into_inner);
-        json!({ "type": "welcome", "sections": to_js_value(&state.snapshot()), "link": core.link_status(), "running": core.running() })
+        let cat = catalog::current();
+        json!({
+            "type": "welcome",
+            "sections": to_js_value(&state.snapshot()),
+            "link": core.link_status(),
+            "running": core.running(),
+            // The key older plugins read the holds by; the same list as holdActions.
+            "confirmGroup": cat.hold_actions(),
+            "reviewedActions": cat.reviewed_actions(),
+            // Hold is a key on the action only; a sequence never holds.
+            "holdActions": cat.hold_actions(),
+        })
     };
     let mut alive = sink
         .send(Message::Text(to_text(&welcome).into()))
@@ -377,7 +396,7 @@ fn call(shared: &Arc<Shared>, message: &Message, results: &mpsc::UnboundedSender
     let shared = Arc::clone(shared);
     let results = results.clone();
     tokio::spawn(async move {
-        let answer = match dispatch(&shared.core, message.get("call")).await {
+        let answer = match dispatch(&shared, message.get("call")).await {
             Ok(result) => json!({ "type": "result", "id": id, "result": result }),
             Err(error) => json!({ "type": "result", "id": id, "error": error }),
         };
@@ -419,17 +438,53 @@ fn sequence_shape(value: Option<&Value>) -> Result<&Value, String> {
     Ok(seq)
 }
 
-async fn dispatch(core: &ControlCore, raw: Option<&Value>) -> Result<Value, String> {
+/// A game action as the bus lists it: the game's fields, and whether a press holds by default.
+#[derive(Serialize)]
+struct BusAction {
+    #[serde(flatten)]
+    action: GameAction,
+    #[serde(rename = "needsHold")]
+    needs_hold: bool,
+}
+
+async fn offered_with_holds(core: &ControlCore) -> Value {
+    let offered = core.offered_actions().await;
+    let cat = catalog::current();
+    let actions: Vec<BusAction> = offered
+        .into_iter()
+        .map(|action| BusAction {
+            needs_hold: cat.default_hold(&action.name),
+            action,
+        })
+        .collect();
+    to_js_value(&actions)
+}
+
+async fn dispatch(shared: &Shared, raw: Option<&Value>) -> Result<Value, String> {
+    let core = &shared.core;
     let Some(call) = raw.filter(|c| c.is_object()) else {
         return Err("call must be an object".to_owned());
     };
     let store = core.sequences();
     let io = |e: io::Error| e.to_string();
     let op = call.get("op");
+    let out_of_seat = || {
+        let state = core.state().lock().unwrap_or_else(PoisonError::into_inner);
+        state.out_of_seat()
+    };
     Ok(match op.and_then(Value::as_str) {
         Some("press") => {
             let confirmed = call.get("confirmed") == Some(&Value::Bool(true));
-            to_js_value(&core.press(string(call, "action")?, confirmed).await)
+            let action = string(call, "action")?;
+            if catalog::current().action_in_seat(action) && out_of_seat() {
+                return Ok(to_js_value(&ActionResult::not_in_seat()));
+            }
+            // A bus client times its own hold: `confirmed` says it held.
+            let result = core.press(action, confirmed).await;
+            if let Some(ports_sent) = &shared.ports_sent {
+                ports_sent.record(action, &result);
+            }
+            to_js_value(&result)
         }
         Some("set") => {
             let to = match call.get("to").and_then(Value::as_str) {
@@ -437,7 +492,14 @@ async fn dispatch(core: &ControlCore, raw: Option<&Value>) -> Result<Value, Stri
                 Some("off") => OnOff::Off,
                 _ => return Err("to must be on or off".to_owned()),
             };
-            to_js_value(&core.set(string(call, "toggle")?, to).await)
+            let held = call.get("confirmed") == Some(&Value::Bool(true));
+            let toggle = string(call, "toggle")?;
+            let cat = catalog::current();
+            let entering = cat.entering(toggle, to.as_str());
+            if entering.is_some_and(|a| cat.action_in_seat(&a)) && out_of_seat() {
+                return Ok(to_js_value(&ActionResult::not_in_seat()));
+            }
+            to_js_value(&core.set_held(toggle, to, held).await)
         }
         Some("setMode") => {
             let to = match call.get("to").and_then(Value::as_str) {
@@ -445,11 +507,21 @@ async fn dispatch(core: &ControlCore, raw: Option<&Value>) -> Result<Value, Stri
                 Some("SCM") => TargetMode::Scm,
                 _ => return Err("to must be NAV or SCM".to_owned()),
             };
+            let setting = MASTER_MODE.set(to.into());
+            if setting.is_some_and(|a| catalog::current().action_in_seat(a)) && out_of_seat() {
+                return Ok(to_js_value(&ActionResult::not_in_seat()));
+            }
             to_js_value(&core.set_mode(to).await)
         }
-        Some("runSequence") => to_js_value(&core.run_sequence(string(call, "id")?).await),
+        Some("runSequence") => {
+            let id = string(call, "id")?;
+            if store.get(id).is_some_and(|s| s.in_seat()) && out_of_seat() {
+                return Ok(to_js_value(&ActionResult::not_in_seat()));
+            }
+            to_js_value(&core.run_sequence(id).await)
+        }
         Some("abort") => Value::Bool(core.abort()),
-        Some("actions") => to_js_value(&core.actions().await),
+        Some("actions") => offered_with_holds(core).await,
         Some("sequences.list") => to_js_value(&store.list()),
         Some("sequences.save") => match parse_sequence(sequence_shape(call.get("sequence"))?) {
             Ok(seq) => to_js_value(&store.save(&seq).map_err(io)?),

@@ -1,0 +1,31 @@
+{
+ "format": 3,
+ "widgets": {
+  "seq.thrusters_then_scm": {
+   "name": "Thrusters on, then SCM",
+   "category": "Sequences",
+   "theme": "default",
+   "tip": "Thrusters on, a 2 second pause, then master mode SCM.",
+   "types": {
+    "push-button-3-sequence": {
+     "states": {
+      "pressed": {
+       "steps": [
+        "v_power_set_thrusters_on",
+        {
+         "pause": 2
+        },
+        {
+         "set": "master_mode.scm"
+        }
+       ]
+      }
+     },
+     "text": {
+      "1": "SCM READY"
+     }
+    }
+   }
+  }
+ }
+}

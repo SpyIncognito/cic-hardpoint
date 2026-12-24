@@ -1,0 +1,129 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "on-key": {
+        "name": "On key",
+        "tip": "A key that sets the switch on: its name, and what the press does (\"Turn on\").",
+        "fits": [
+          "switch"
+        ],
+        "needs": {
+          "settable": 2
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "word": "phrase"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "label": "title",
+            "words": [
+              "word"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "on"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Sets it on"
+          }
+        ],
+        "options": {
+          "phrase": {
+            "kind": "text",
+            "default": "Turn on",
+            "label": "What it does"
+          }
+        }
+      },
+      "off-key": {
+        "name": "Off key",
+        "tip": "A key that sets the switch off: its name, and what the press does (\"Turn off\").",
+        "fits": [
+          "switch"
+        ],
+        "needs": {
+          "settable": 2
+        },
+        "size": [
+          3,
+          3
+        ],
+        "let": {
+          "title": "box.title",
+          "word": "phrase"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "key",
+            "press": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "label": "title",
+            "words": [
+              "word"
+            ],
+            "meaning": "'off'"
+          }
+        ],
+        "press": [
+          {
+            "id": "send",
+            "x": 0,
+            "y": 0,
+            "w": "W",
+            "h": "H",
+            "send": {
+              "set": "off"
+            },
+            "steps": {
+              "pressed": 150,
+              "sent": 600,
+              "refused": 2200
+            },
+            "tip": "Sets it off"
+          }
+        ],
+        "options": {
+          "phrase": {
+            "kind": "text",
+            "default": "Turn off",
+            "label": "What it does"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1230 @@
+{
+ "format": 3,
+ "drawings": {
+  "station-x": {
+   "state": "known(slot.total.fraction) ? '' : 'nd'",
+   "let": {
+    "t": "known(slot.total.fraction) ? clamp(slot.total.fraction, 0, 1) : missing",
+    "tTone": "known(t) ? (t >= 0.5 ? 'ok' : t >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+    "nf": "count(slot.faces.items)",
+    "kh": "max(28, H * 0.16)",
+    "ky": "H - pad - kh",
+    "gapK": "6",
+    "kw": "(W - 2 * pad - 2 * gapK) / 3",
+    "k0": "pad",
+    "k1": "pad + kw + gapK",
+    "k2": "pad + 2 * (kw + gapK)",
+    "top": "pad + fsLabel + 6",
+    "room": "ky - top - 8",
+    "r": "max(16, min((W - 2 * pad) / 2.2, room / 1.9))",
+    "cx": "W / 2",
+    "cy": "top + r * 1.05",
+    "sw": "r * 0.12",
+    "bw": "min(r * 0.22, r * 1.1 / max(1, nf))",
+    "by": "cy - r * 0.15",
+    "bh": "r * 0.6",
+    "span": "nf * bw + max(0, nf - 1) * 4",
+    "decoyI": "find(slot.countermeasures.items, 'type', 'COUNTERMEASURE_TYPE_DECOY')",
+    "noiseI": "find(slot.countermeasures.items, 'type', 'COUNTERMEASURE_TYPE_NOISE')",
+    "decoy": "known(decoyI) ? at(slot.countermeasures.items, decoyI, 'amount') : missing",
+    "noise": "known(noiseI) ? at(slot.countermeasures.items, noiseI, 'amount') : missing"
+   },
+   "layers": [
+    {
+     "type": "arc",
+     "cx": "cx",
+     "cy": "cy",
+     "r": "r",
+     "from": -225,
+     "to": 45,
+     "fill": "'none'",
+     "stroke": "'bar-off'",
+     "strokeWidth": "sw",
+     "ends": "'theme'"
+    },
+    {
+     "type": "arc",
+     "show": "known(t) and t > 0.002",
+     "role": "'value'",
+     "tone": "tTone",
+     "cx": "cx",
+     "cy": "cy",
+     "r": "r",
+     "from": -225,
+     "to": "-225 + 270 * t",
+     "strokeWidth": "sw",
+     "ends": "'theme'"
+    },
+    {
+     "type": "group",
+     "repeat": {
+      "each": "slot.faces.items",
+      "as": "fc",
+      "index": "i"
+     },
+     "let": {
+      "f": "known(fc.value) ? clamp(fc.value, 0, 1) : 0",
+      "bx": "cx - span / 2 + i * (bw + 4)"
+     },
+     "layers": [
+      {
+       "type": "rect",
+       "x": "bx",
+       "y": "by",
+       "w": "bw",
+       "h": "bh",
+       "fill": "'bar-off'"
+      },
+      {
+       "type": "rect",
+       "show": "f > 0",
+       "x": "bx",
+       "y": "by + bh * (1 - f)",
+       "w": "bw",
+       "h": "bh * f",
+       "fill": "f >= 0.5 ? 'bar' : f >= 0.25 ? 'warn' : 'bad'"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "anchor": "'middle'",
+     "x": "k0 + kw / 2",
+     "y": "ky - 4",
+     "text": "known(decoy) ? round(decoy) : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "anchor": "'middle'",
+     "x": "k1 + kw / 2",
+     "y": "ky - 4",
+     "text": "known(noise) ? round(noise) : '--'"
+    },
+    {
+     "type": "rect",
+     "x": "k0",
+     "y": "ky",
+     "w": "kw",
+     "h": "kh",
+     "rx": "radius",
+     "fill": "control.gimbals.lit ? 'lit' : 'panel-2'",
+     "stroke": "control.gimbals.step == 'refused' ? 'bad' : control.gimbals.can ? 'line' : 'faint'",
+     "dashes": "control.gimbals.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsLabel",
+     "anchor": "'middle'",
+     "x": "k0 + kw / 2",
+     "y": "ky + kh / 2 + fsLabel * 0.36",
+     "text": "text.3",
+     "fill": "control.gimbals.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "kw - 6"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "k1",
+     "y": "ky",
+     "w": "kw",
+     "h": "kh",
+     "rx": "radius",
+     "fill": "control.stagger.lit ? 'lit' : 'panel-2'",
+     "stroke": "control.stagger.step == 'refused' ? 'bad' : control.stagger.can ? 'line' : 'faint'",
+     "dashes": "control.stagger.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsLabel",
+     "anchor": "'middle'",
+     "x": "k1 + kw / 2",
+     "y": "ky + kh / 2 + fsLabel * 0.36",
+     "text": "text.4",
+     "fill": "control.stagger.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "kw - 6"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "k2",
+     "y": "ky",
+     "w": "kw",
+     "h": "kh",
+     "rx": "radius",
+     "fill": "control.power.lit ? 'lit' : 'panel-2'",
+     "stroke": "control.power.step == 'refused' ? 'bad' : control.power.can ? 'line' : 'faint'",
+     "dashes": "control.power.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsLabel",
+     "anchor": "'middle'",
+     "x": "k2 + kw / 2",
+     "y": "ky + kh / 2 + fsLabel * 0.36",
+     "text": "text.5",
+     "fill": "control.power.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "kw - 6"
+     }
+    }
+   ],
+   "press": [
+    {
+     "id": "gimbals",
+     "control": "gimbals",
+     "state": "next",
+     "x": "k0",
+     "y": "ky",
+     "w": "kw",
+     "h": "kh",
+     "show": "control.gimbals.can"
+    },
+    {
+     "id": "stagger",
+     "control": "stagger",
+     "state": "next",
+     "x": "k1",
+     "y": "ky",
+     "w": "kw",
+     "h": "kh",
+     "show": "control.stagger.can"
+    },
+    {
+     "id": "power",
+     "control": "power",
+     "state": "next",
+     "x": "k2",
+     "y": "ky",
+     "w": "kw",
+     "h": "kh",
+     "show": "control.power.can"
+    }
+   ]
+  },
+  "mfd-x": {
+   "let": {
+    "bw": "max(18, W * 0.07)",
+    "bh": "max(18, (H - 2 * pad) / 7)",
+    "sx": "pad + bw + 6",
+    "sy": "pad",
+    "sw": "W - 2 * (pad + bw + 6)",
+    "sh": "H - 2 * pad",
+    "top": "2 * fsLabel + 10",
+    "rowStep": "(sh - top - 6) / 5",
+    "rowH": "(sh - top - 6) / 10"
+   },
+   "layers": [
+    {
+     "type": "rect",
+     "x": "sx",
+     "y": "sy",
+     "w": "sw",
+     "h": "sh",
+     "rx": "radius",
+     "fill": "'panel'",
+     "stroke": "'line'"
+    },
+    {
+     "type": "text",
+     "role": "'title'",
+     "size": "fsLabel",
+     "anchor": "'middle'",
+     "x": "sx + sw / 2",
+     "y": "sy + fsLabel + 6",
+     "text": "text.1"
+    },
+    {
+     "type": "rect",
+     "x": "pad",
+     "y": "sy + top + 0 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.l1.lit ? 'lit' : control.l1.can ? 'panel-2' : 'panel'",
+     "stroke": "control.l1.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.l1.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'start'",
+     "x": "sx + 6",
+     "y": "sy + top + 0 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.2",
+     "fill": "control.l1.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "pad",
+     "y": "sy + top + 1 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.l2.lit ? 'lit' : control.l2.can ? 'panel-2' : 'panel'",
+     "stroke": "control.l2.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.l2.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'start'",
+     "x": "sx + 6",
+     "y": "sy + top + 1 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.3",
+     "fill": "control.l2.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "pad",
+     "y": "sy + top + 2 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.l3.lit ? 'lit' : control.l3.can ? 'panel-2' : 'panel'",
+     "stroke": "control.l3.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.l3.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'start'",
+     "x": "sx + 6",
+     "y": "sy + top + 2 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.4",
+     "fill": "control.l3.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "pad",
+     "y": "sy + top + 3 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.l4.lit ? 'lit' : control.l4.can ? 'panel-2' : 'panel'",
+     "stroke": "control.l4.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.l4.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'start'",
+     "x": "sx + 6",
+     "y": "sy + top + 3 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.5",
+     "fill": "control.l4.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "pad",
+     "y": "sy + top + 4 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.l5.lit ? 'lit' : control.l5.can ? 'panel-2' : 'panel'",
+     "stroke": "control.l5.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.l5.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'start'",
+     "x": "sx + 6",
+     "y": "sy + top + 4 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.6",
+     "fill": "control.l5.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "W - pad - bw",
+     "y": "sy + top + 0 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.r1.lit ? 'lit' : control.r1.can ? 'panel-2' : 'panel'",
+     "stroke": "control.r1.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.r1.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'end'",
+     "x": "sx + sw - 6",
+     "y": "sy + top + 0 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.7",
+     "fill": "control.r1.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "W - pad - bw",
+     "y": "sy + top + 1 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.r2.lit ? 'lit' : control.r2.can ? 'panel-2' : 'panel'",
+     "stroke": "control.r2.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.r2.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'end'",
+     "x": "sx + sw - 6",
+     "y": "sy + top + 1 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.8",
+     "fill": "control.r2.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "W - pad - bw",
+     "y": "sy + top + 2 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.r3.lit ? 'lit' : control.r3.can ? 'panel-2' : 'panel'",
+     "stroke": "control.r3.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.r3.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'end'",
+     "x": "sx + sw - 6",
+     "y": "sy + top + 2 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.9",
+     "fill": "control.r3.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "W - pad - bw",
+     "y": "sy + top + 3 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.r4.lit ? 'lit' : control.r4.can ? 'panel-2' : 'panel'",
+     "stroke": "control.r4.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.r4.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'end'",
+     "x": "sx + sw - 6",
+     "y": "sy + top + 3 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.10",
+     "fill": "control.r4.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "rect",
+     "x": "W - pad - bw",
+     "y": "sy + top + 4 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "rx": "radius",
+     "fill": "control.r5.lit ? 'lit' : control.r5.can ? 'panel-2' : 'panel'",
+     "stroke": "control.r5.step == 'refused' ? 'bad' : 'line'",
+     "dashes": "control.r5.can ? '' : 'dashed'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "anchor": "'end'",
+     "x": "sx + sw - 6",
+     "y": "sy + top + 4 * rowStep + bh / 2 + fsSmall * 0.36",
+     "text": "text.11",
+     "fill": "control.r5.lit ? 'lamp-on' : 'fg'",
+     "fit": {
+      "width": "sw * 0.3"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 0 * rowH + fsSmall",
+     "show": "known(slot.s_l1.label)",
+     "text": "slot.s_l1.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 0 * rowH + fsSmall",
+     "show": "known(slot.s_l1.label)",
+     "tone": "slot.s_l1.on ? 'ok' : ''",
+     "text": "known(slot.s_l1.on) ? (slot.s_l1.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 1 * rowH + fsSmall",
+     "show": "known(slot.s_l2.label)",
+     "text": "slot.s_l2.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 1 * rowH + fsSmall",
+     "show": "known(slot.s_l2.label)",
+     "tone": "slot.s_l2.on ? 'ok' : ''",
+     "text": "known(slot.s_l2.on) ? (slot.s_l2.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 2 * rowH + fsSmall",
+     "show": "known(slot.s_l3.label)",
+     "text": "slot.s_l3.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 2 * rowH + fsSmall",
+     "show": "known(slot.s_l3.label)",
+     "tone": "slot.s_l3.on ? 'ok' : ''",
+     "text": "known(slot.s_l3.on) ? (slot.s_l3.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 3 * rowH + fsSmall",
+     "show": "known(slot.s_l4.label)",
+     "text": "slot.s_l4.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 3 * rowH + fsSmall",
+     "show": "known(slot.s_l4.label)",
+     "tone": "slot.s_l4.on ? 'ok' : ''",
+     "text": "known(slot.s_l4.on) ? (slot.s_l4.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 4 * rowH + fsSmall",
+     "show": "known(slot.s_l5.label)",
+     "text": "slot.s_l5.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 4 * rowH + fsSmall",
+     "show": "known(slot.s_l5.label)",
+     "tone": "slot.s_l5.on ? 'ok' : ''",
+     "text": "known(slot.s_l5.on) ? (slot.s_l5.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 5 * rowH + fsSmall",
+     "show": "known(slot.s_r1.label)",
+     "text": "slot.s_r1.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 5 * rowH + fsSmall",
+     "show": "known(slot.s_r1.label)",
+     "tone": "slot.s_r1.on ? 'ok' : ''",
+     "text": "known(slot.s_r1.on) ? (slot.s_r1.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 6 * rowH + fsSmall",
+     "show": "known(slot.s_r2.label)",
+     "text": "slot.s_r2.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 6 * rowH + fsSmall",
+     "show": "known(slot.s_r2.label)",
+     "tone": "slot.s_r2.on ? 'ok' : ''",
+     "text": "known(slot.s_r2.on) ? (slot.s_r2.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 7 * rowH + fsSmall",
+     "show": "known(slot.s_r3.label)",
+     "text": "slot.s_r3.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 7 * rowH + fsSmall",
+     "show": "known(slot.s_r3.label)",
+     "tone": "slot.s_r3.on ? 'ok' : ''",
+     "text": "known(slot.s_r3.on) ? (slot.s_r3.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 8 * rowH + fsSmall",
+     "show": "known(slot.s_r4.label)",
+     "text": "slot.s_r4.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 8 * rowH + fsSmall",
+     "show": "known(slot.s_r4.label)",
+     "tone": "slot.s_r4.on ? 'ok' : ''",
+     "text": "known(slot.s_r4.on) ? (slot.s_r4.on ? 'ON' : 'OFF') : '--'"
+    },
+    {
+     "type": "text",
+     "role": "'label'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.36",
+     "y": "sy + top + 9 * rowH + fsSmall",
+     "show": "known(slot.s_r5.label)",
+     "text": "slot.s_r5.short",
+     "fit": {
+      "width": "sw * 0.25"
+     }
+    },
+    {
+     "type": "text",
+     "role": "'value'",
+     "size": "fsSmall",
+     "x": "sx + sw * 0.62",
+     "y": "sy + top + 9 * rowH + fsSmall",
+     "show": "known(slot.s_r5.label)",
+     "tone": "slot.s_r5.on ? 'ok' : ''",
+     "text": "known(slot.s_r5.on) ? (slot.s_r5.on ? 'ON' : 'OFF') : '--'"
+    }
+   ],
+   "press": [
+    {
+     "id": "l1",
+     "control": "l1",
+     "state": "next",
+     "x": "pad",
+     "y": "sy + top + 0 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.l1.can"
+    },
+    {
+     "id": "l2",
+     "control": "l2",
+     "state": "next",
+     "x": "pad",
+     "y": "sy + top + 1 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.l2.can"
+    },
+    {
+     "id": "l3",
+     "control": "l3",
+     "state": "next",
+     "x": "pad",
+     "y": "sy + top + 2 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.l3.can"
+    },
+    {
+     "id": "l4",
+     "control": "l4",
+     "state": "next",
+     "x": "pad",
+     "y": "sy + top + 3 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.l4.can"
+    },
+    {
+     "id": "l5",
+     "control": "l5",
+     "state": "next",
+     "x": "pad",
+     "y": "sy + top + 4 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.l5.can"
+    },
+    {
+     "id": "r1",
+     "control": "r1",
+     "state": "next",
+     "x": "W - pad - bw",
+     "y": "sy + top + 0 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.r1.can"
+    },
+    {
+     "id": "r2",
+     "control": "r2",
+     "state": "next",
+     "x": "W - pad - bw",
+     "y": "sy + top + 1 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.r2.can"
+    },
+    {
+     "id": "r3",
+     "control": "r3",
+     "state": "next",
+     "x": "W - pad - bw",
+     "y": "sy + top + 2 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.r3.can"
+    },
+    {
+     "id": "r4",
+     "control": "r4",
+     "state": "next",
+     "x": "W - pad - bw",
+     "y": "sy + top + 3 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.r4.can"
+    },
+    {
+     "id": "r5",
+     "control": "r5",
+     "state": "next",
+     "x": "W - pad - bw",
+     "y": "sy + top + 4 * rowStep",
+     "w": "bw",
+     "h": "bh",
+     "show": "control.r5.can"
+    }
+   ]
+  }
+ },
+ "types": {
+  "x-shield-station": {
+   "kind": "basic",
+   "name": "Shield station (player)",
+   "tip": "Shield ring and faces with decoy and noise counts, gimbal and staggered fire keys, and a latching shields power key.",
+   "fits": [
+    "panel"
+   ],
+   "size": [
+    6,
+    7
+   ],
+   "min": [
+    5,
+    6
+   ],
+   "drawing": {
+    "use": "station-x"
+   },
+   "slots": {
+    "total": "number",
+    "faces": "list",
+    "countermeasures": "list?",
+    "power": "switch"
+   },
+   "controls": {
+    "gimbals": {
+     "states": {
+      "rest": {
+       "action": null
+      },
+      "fire": {
+       "action": true
+      }
+     }
+    },
+    "stagger": {
+     "states": {
+      "rest": {
+       "action": null
+      },
+      "fire": {
+       "action": true
+      }
+     }
+    },
+    "power": {
+     "slot": "power",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    }
+   },
+   "textBoxes": [
+    {
+     "id": 1,
+     "role": "title",
+     "font": "theme",
+     "placement_center": [
+      "pad",
+      "pad + fsLabel"
+     ],
+     "align": "left",
+     "size": "fsLabel",
+     "fit": "W - 2 * pad",
+     "show": "label",
+     "editable": {
+      "text": true,
+      "size": [
+       8,
+       16
+      ],
+      "move": 12
+     }
+    },
+    {
+     "id": 2,
+     "role": "value",
+     "font": "x-stencil",
+     "placement_center": [
+      "cx",
+      "cy - r * 0.35"
+     ],
+     "size": "max(fsBig, r * 0.26)",
+     "show": "slot.total.text",
+     "tone": "tTone",
+     "editable": {
+      "size": [
+       14,
+       60
+      ],
+      "move": 20
+     }
+    },
+    {
+     "id": 3,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "editable": {
+      "text": true
+     },
+     "show": "control.gimbals.label"
+    },
+    {
+     "id": 4,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "editable": {
+      "text": true
+     },
+     "show": "control.stagger.label"
+    },
+    {
+     "id": 5,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.power.short",
+     "editable": {
+      "text": true
+     }
+    }
+   ]
+  },
+  "x-mfd": {
+   "kind": "basic",
+   "name": "MFD, five a side (player)",
+   "tip": "A screen ringed by ten buttons. Each button sets its own setting and lights while the game reports it on; the screen lists every setting with ON or OFF.",
+   "fits": [
+    "panel"
+   ],
+   "size": [
+    10,
+    8
+   ],
+   "min": [
+    8,
+    6
+   ],
+   "drawing": {
+    "use": "mfd-x"
+   },
+   "slots": {
+    "s_l1": "switch?",
+    "s_l2": "switch?",
+    "s_l3": "switch?",
+    "s_l4": "switch?",
+    "s_l5": "switch?",
+    "s_r1": "switch?",
+    "s_r2": "switch?",
+    "s_r3": "switch?",
+    "s_r4": "switch?",
+    "s_r5": "switch?"
+   },
+   "controls": {
+    "l1": {
+     "slot": "s_l1",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "l2": {
+     "slot": "s_l2",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "l3": {
+     "slot": "s_l3",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "l4": {
+     "slot": "s_l4",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "l5": {
+     "slot": "s_l5",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "r1": {
+     "slot": "s_r1",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "r2": {
+     "slot": "s_r2",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "r3": {
+     "slot": "s_r3",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "r4": {
+     "slot": "s_r4",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    },
+    "r5": {
+     "slot": "s_r5",
+     "latch": true,
+     "states": {
+      "off": {
+       "is": "off",
+       "action": true
+      },
+      "on": {
+       "is": "on",
+       "action": true
+      }
+     }
+    }
+   },
+   "textBoxes": [
+    {
+     "id": 1,
+     "role": "title",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "label",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 2,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_l1.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 3,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_l2.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 4,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_l3.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 5,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_l4.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 6,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_l5.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 7,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_r1.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 8,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_r2.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 9,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_r3.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 10,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_r4.short",
+     "editable": {
+      "text": true
+     }
+    },
+    {
+     "id": 11,
+     "role": "label",
+     "font": "theme",
+     "placed": "drawing",
+     "show": "slot.s_r5.short",
+     "editable": {
+      "text": true
+     }
+    }
+   ]
+  }
+ }
+}

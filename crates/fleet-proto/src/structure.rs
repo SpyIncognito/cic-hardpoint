@@ -1167,10 +1167,10 @@ pub(crate) mod tests {
     fn the_p2p_default_seats_the_host_and_everyone_sees_everyone() {
         let info = EventInfo {
             id: "p2p-1".to_owned(),
-            name: "Vega's fleet".to_owned(),
+            name: "Lark's fleet".to_owned(),
             state: EventState::Open,
         };
-        let mut e = EventStructure::p2p_default(info, "host", "Vega");
+        let mut e = EventStructure::p2p_default(info, "host", "Lark");
         assert_eq!(e.admiral.as_deref(), Some("host"));
         assert_eq!(
             e.seat_of("host").map(|(u, r)| (u.id.as_str(), r)),

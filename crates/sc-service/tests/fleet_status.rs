@@ -58,9 +58,11 @@ impl Rig {
         let service = Service::start(ServiceOptions {
             port: 0,
             settings_dir: Some(dir.path().to_owned()),
+            shipped_dir: None,
             bus_file: dir.path().join("bus.json"),
             game: Some(Arc::clone(&game) as Arc<dyn GameApi>),
             engine: EngineOptions::default(),
+            game_address: None,
             fleet_connector: None,
             // Peer-to-peer hosting listens on the relay's bind.
             relay: sc_service::relay::RelayOptions {
@@ -149,6 +151,7 @@ fn card(n: u8, life: Life, health: Option<f64>) -> Card {
         state: Some(life),
         fields: Fields(fields),
         source: None,
+        extra: Default::default(),
     }
 }
 
@@ -420,6 +423,8 @@ async fn a_reader_of_a_peer_to_peer_session_sees_the_session_and_its_own_groups(
                 role: None,
                 unit: None,
                 key: None,
+                crew: None,
+                extras: false,
             })
             .collect::<Vec<_>>()
     };
@@ -449,10 +454,10 @@ async fn a_reader_of_a_peer_to_peer_session_sees_the_session_and_its_own_groups(
     }
     hub.set_link(LinkInfo {
         state: LinkState::Online,
-        server: Some("Vega".to_owned()),
+        server: Some("Lark".to_owned()),
         event: Some(EventRef {
             id: "p2p-7".to_owned(),
-            name: "Vega's fleet".to_owned(),
+            name: "Lark's fleet".to_owned(),
             group: None,
         }),
         ..LinkInfo::default()
@@ -464,12 +469,12 @@ async fn a_reader_of_a_peer_to_peer_session_sees_the_session_and_its_own_groups(
 
     assert_eq!(
         status["event"],
-        json!({ "id": "p2p-7", "name": "Vega's fleet" })
+        json!({ "id": "p2p-7", "name": "Lark's fleet" })
     );
     assert_eq!(status["placed"], true);
     let fleet = scope(&status, "fleet");
     assert_eq!(
-        fleet["name"], "Vega's fleet",
+        fleet["name"], "Lark's fleet",
         "the whole session is the scope"
     );
     assert_eq!(fleet["kind"], "Fleet");
@@ -514,7 +519,7 @@ async fn a_hosts_own_reader_sees_its_session_as_the_whole_fleet() {
     let mut ws = rig.reader(json!(["fleet.status"])).await;
     status_until(&mut ws, |_| true).await;
     let (fleet_host, client) = (rig.service.fleet_host(), rig.service.fleet_client());
-    host::start_hosting(fleet_host, client, 0, "Vega")
+    host::start_hosting(fleet_host, client, 0, "Lark")
         .await
         .unwrap();
     let status = tokio::time::timeout(
@@ -524,11 +529,11 @@ async fn a_hosts_own_reader_sees_its_session_as_the_whole_fleet() {
     .await
     .expect("the host's own Hardpoint joined");
     let session = status["event"].clone();
-    assert_eq!(session["name"], "Vega's fleet");
+    assert_eq!(session["name"], "Lark's fleet");
     assert!(session["id"].as_str().unwrap().starts_with("p2p-"));
     assert_eq!(status["placed"], true);
     let fleet = scope(&status, "fleet");
-    assert_eq!(fleet["name"], "Vega's fleet");
+    assert_eq!(fleet["name"], "Lark's fleet");
     assert_eq!(fleet["kind"], "Fleet");
     assert!(
         status["scopes"]

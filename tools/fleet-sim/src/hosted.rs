@@ -152,7 +152,7 @@ pub struct Joined {
 /// What to do with a message while attaching.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Step {
-    Send(Message),
+    Send(Box<Message>),
     Wait,
     Joined(Joined),
     Refused(Refusal),
@@ -206,9 +206,9 @@ impl Attach {
                 match picked {
                     Some(e) => {
                         self.chosen = Some(e.id.clone());
-                        Step::Send(Message::Choose {
+                        Step::Send(Box::new(Message::Choose {
                             event: e.id.clone(),
-                        })
+                        }))
                     }
                     // The relay sends the list again when one opens.
                     None => Step::Wait,
@@ -754,7 +754,7 @@ impl HostedClient {
             }
             match step {
                 Step::Send(m) => {
-                    if let Message::Choose { event } = &m {
+                    if let Message::Choose { event } = &*m {
                         tracing::info!("{}: choosing event {event}", self.label);
                     }
                     write_message(writer, &m)
@@ -917,7 +917,7 @@ mod tests {
             event: event.to_owned(),
             name: String::new(),
             member: Some("u-1".to_owned()),
-            handle: "Vega".to_owned(),
+            handle: "Lark".to_owned(),
             unit: Some("ship-1".to_owned()),
             grants: vec![],
             card_every_ms: every,
@@ -952,9 +952,9 @@ mod tests {
         assert!(a.spent_token(), "any answer but a refusal spends the token");
         assert_eq!(
             a.on(events(&["a", "b"])),
-            Step::Send(Message::Choose {
+            Step::Send(Box::new(Message::Choose {
                 event: "b".to_owned()
-            })
+            }))
         );
         assert_eq!(a.on(events(&["a", "b", "c"])), Step::Wait);
         let Step::Joined(j) = a.on(joined("b", Some(50))) else {
@@ -968,9 +968,9 @@ mod tests {
         let (mut first, _) = Attach::new(None, None, Some("zzz".to_owned()));
         assert_eq!(
             first.on(events(&["a", "b"])),
-            Step::Send(Message::Choose {
+            Step::Send(Box::new(Message::Choose {
                 event: "a".to_owned()
-            })
+            }))
         );
         assert!(!first.spent_token(), "no token was sent");
     }

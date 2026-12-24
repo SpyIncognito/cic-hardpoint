@@ -10,7 +10,8 @@ Hardpoint on the same PC, never to a fleet server or other players, and holds no
 
 - Windows 10 or later.
 - Stream Deck 7.1 or later, from Elgato.
-- Hardpoint running on the same PC (the game PC, not a companion).
+- Hardpoint running on the same PC, holding the fleet: the game PC, or a PC that connects to the
+  game directly. Not a companion: a companion holds no fleet of its own.
 
 ## Download
 

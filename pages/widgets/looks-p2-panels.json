@@ -1,0 +1,559 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "boost-meter": {
+        "name": "Boost meter",
+        "tip": "Boost reserves as a bar with the state word; the output mark shows only while boost is engaged.",
+        "size": [
+          6,
+          3
+        ],
+        "state": "known(res) ? (tone == 'warn' or tone == 'bad' ? tone : '') : 'nd'",
+        "let": {
+          "res": "known((slot.reserves.fraction)) ? clamp((slot.reserves.fraction), 0, 1) : missing",
+          "crit": "known((slot.critical.on)) and (slot.critical.on)",
+          "on": "known((slot.engaged.on)) and (slot.engaged.on)",
+          "out": "on and known((slot.output.fraction)) ? clamp((slot.output.fraction), 0, 1) : missing",
+          "pct": "res * 100",
+          "tone": "known(res) ? (crit or pct < 15 ? 'bad' : pct < 30 ? 'warn' : 'ok') : 'unknown'",
+          "word": "known(res) ? (crit ? 'CRITICAL' : on ? 'ENGAGED' : round(pct) == 0 ? 'EMPTY' : pct < 15 ? 'LOW' : 'READY') : '--'",
+          "pctText": "known(res) ? round(pct) + '%' : '--'",
+          "ff": "known(res) ? res : 0",
+          "top": "pad + fsLabel + 6",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+          "size": "bottom - top >= fsBig + 10 + cell * 0.75 ? fsBig : fsValue",
+          "room": "bottom - top - 4",
+          "bh": "clamp(room - size - 10, 10, cell)",
+          "slack": "max(0, room - size - 10 - bh) / 2",
+          "wordTop": "top + 2 + slack",
+          "by": "top + 2 + slack + size + 10",
+          "withIcon": "bh >= 30 and W >= 240",
+          "bx": "pad + (withIcon ? 34 : 0)",
+          "bw": "W - pad - bx",
+          "segs": "max(5, round(bw / 12))",
+          "segStep": "bw / segs",
+          "lit": "round(ff * segs)",
+          "headTone": "tone == 'ok' ? '' : tone",
+          "onFill": "tone == 'warn' or tone == 'bad' ? tone : 'bar'",
+          "offFill": "tone == 'unknown' ? 'none' : 'bar-off'",
+          "offStroke": "tone == 'unknown' ? 'faint' : 'none'"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Boost", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "headTone",
+            "size": "fsLabel",
+            "anchor": "'end'",
+            "x": "W - pad - 2",
+            "y": "pad - 2 + fsLabel",
+            "line": 1.15,
+            "text": "pctText"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "headTone",
+            "size": "size",
+            "x": "pad",
+            "y": "round(wordTop) + size",
+            "line": 1,
+            "text": "word"
+          },
+          {
+            "type": "icon",
+            "show": "withIcon",
+            "name": "boost",
+            "tone": "headTone",
+            "x": "pad",
+            "y": "by + bh / 2 - 12",
+            "size": 24
+          },
+          {
+            "type": "rect",
+            "show": "bars == 'plain'",
+            "x": "bx",
+            "y": "by",
+            "w": "bw",
+            "h": "bh",
+            "fill": "offFill",
+            "stroke": "offStroke",
+            "dashes": "'dashed'"
+          },
+          {
+            "type": "rect",
+            "show": "bars == 'plain' and ff > 0",
+            "x": "bx",
+            "y": "by",
+            "w": "bw * ff",
+            "h": "bh",
+            "fill": "onFill"
+          },
+          {
+            "type": "rect",
+            "show": "bars == 'segmented'",
+            "repeat": {
+              "as": "j",
+              "from": 0,
+              "to": "segs - 1",
+              "step": 1
+            },
+            "x": "bx + j * segStep + 1",
+            "y": "by",
+            "w": "segStep - 2",
+            "h": "bh",
+            "fill": "j < lit ? onFill : offFill",
+            "stroke": "j < lit ? 'none' : offStroke",
+            "dashes": "'dashed'"
+          },
+          {
+            "type": "line",
+            "show": "known(out)",
+            "stroke": "'accent'",
+            "strokeWidth": 3,
+            "x1": "bx + bw * out",
+            "x2": "bx + bw * out",
+            "y1": "by - 5",
+            "y2": "by + bh + 5"
+          }
+        ],
+        "fits": [
+          "panel:boost"
+        ]
+      },
+      "fuel-bars": {
+        "name": "Bars",
+        "tip": "Hydrogen and quantum fuel as two upright bars on a 0 to 100 scale, each with its percentage.",
+        "size": [
+          4,
+          6
+        ],
+        "tables": {
+          "names": {
+            "0": "H2 FUEL",
+            "1": "QT FUEL"
+          },
+          "short": {
+            "0": "H2",
+            "1": "QT"
+          }
+        },
+        "state": "not known(h2) and not known(qt) ? 'nd' : ''",
+        "let": {
+          "h2": "slot.hydrogen.fraction",
+          "qt": "slot.quantum.fraction",
+          "top": "pad + fsLabel + 8",
+          "colW": "(W - 2 * pad) / 2",
+          "narrow": "colW < textw('QT FUEL', fsLabel) + 10",
+          "valY": "top + fsValue",
+          "lblY": "valY + fsLabel + 4",
+          "barTop": "lblY + 8",
+          "barBot": "H - pad - fsSmall * 0.5 - (state == 'nd' ? fsLabel * 1.1 + 6 : 0)",
+          "barH": "max(12, barBot - barTop)",
+          "bw": "clamp(colW * 0.34, 12, 44)",
+          "segs": 20,
+          "segH": "(barH - 4) / segs"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 1,
+              "step": 1
+            },
+            "let": {
+              "f": "i == 0 ? h2 : qt",
+              "cx": "pad + colW * i + colW / 2",
+              "bx": "cx - bw / 2",
+              "tone": "known(f) ? (f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad') : 'unknown'",
+              "on": "tone == 'ok' ? 'bar' : tone",
+              "lit": "known(f) ? round(clamp(f, 0, 1) * segs) : 0",
+              "left": "i == 0"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "tone": "tone == 'ok' or tone == 'unknown' ? '' : tone",
+                "anchor": "'middle'",
+                "x": "cx",
+                "y": "valY",
+                "size": "fsValue",
+                "text": "known(f) ? round(f * 100) + '%' : '--'",
+                "fit": {
+                  "width": "colW - 4"
+                }
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "anchor": "'middle'",
+                "x": "cx",
+                "y": "lblY",
+                "size": "fsLabel",
+                "text": "narrow ? pick(short, i, '') : pick(names, i, '')",
+                "fit": {
+                  "width": "colW - 4"
+                }
+              },
+              {
+                "type": "rect",
+                "x": "bx",
+                "y": "barTop",
+                "w": "bw",
+                "h": "barH",
+                "fill": "known(f) ? 'bar-off' : 'none'",
+                "stroke": "known(f) ? 'none' : 'faint'",
+                "dashes": "known(f) ? '' : 'dashed'"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'plain' and known(f)",
+                "x": "bx + 2",
+                "y": "barTop + 2 + (barH - 4) * (1 - clamp(f, 0, 1))",
+                "w": "bw - 4",
+                "h": "(barH - 4) * clamp(f, 0, 1)",
+                "fill": "on"
+              },
+              {
+                "type": "rect",
+                "show": "bars == 'segmented' and j < lit",
+                "repeat": {
+                  "as": "j",
+                  "from": 0,
+                  "to": 19,
+                  "step": 1
+                },
+                "x": "bx + 2",
+                "y": "barTop + 2 + (segs - 1 - j) * segH + 1",
+                "w": "bw - 4",
+                "h": "max(1, segH - 2)",
+                "fill": "on"
+              },
+              {
+                "type": "line",
+                "repeat": {
+                  "as": "k",
+                  "from": 0,
+                  "to": 4,
+                  "step": 1
+                },
+                "x1": "left ? bx - 4 : bx + bw",
+                "x2": "left ? bx : bx + bw + 4",
+                "y1": "barTop + barH - barH * k / 4",
+                "y2": "barTop + barH - barH * k / 4",
+                "stroke": "'faint'",
+                "strokeWidth": 1
+              },
+              {
+                "type": "text",
+                "role": "'mark'",
+                "show": "barH >= 60",
+                "repeat": {
+                  "as": "k",
+                  "from": 0,
+                  "to": 4,
+                  "step": 1
+                },
+                "anchor": "left ? 'end' : 'start'",
+                "x": "left ? bx - 6 : bx + bw + 6",
+                "y": "barTop + barH - barH * k / 4 + fsSmall * 0.3",
+                "size": "fsSmall * 0.75",
+                "text": "k * 25"
+              }
+            ]
+          }
+        ],
+        "fits": [
+          "panel:fuel"
+        ]
+      },
+      "fuel-low-warn": {
+        "name": "Bars with a low warning",
+        "tip": "Hydrogen and quantum fuel as bars. Each turns to warn below the level you set in the widget's options.",
+        "size": [
+          5,
+          2
+        ],
+        "options": {
+          "warnBelow": {
+            "number": 25,
+            "min": 5,
+            "max": 60,
+            "step": 5,
+            "label": "Warn below %"
+          }
+        },
+        "tables": {
+          "names": {
+            "0": "H2",
+            "1": "QT"
+          }
+        },
+        "state": "not known((slot.hydrogen.fraction)) and not known((slot.quantum.fraction)) ? 'nd' : low ? 'warn' : ''",
+        "let": {
+          "low": "(known((slot.hydrogen.fraction)) and (slot.hydrogen.fraction) * 100 < warnBelow) or (known((slot.quantum.fraction)) and (slot.quantum.fraction) * 100 < warnBelow)",
+          "top": "pad + fsLabel + 6",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel * 1.1 + 5 : 0)",
+          "rowH": "(bottom - top) / 2",
+          "nameW": "textw('H2', fsLabel) + 8",
+          "valW": "textw('100%', fsSmall) + 6",
+          "barX": "pad + nameW",
+          "barW": "W - 2 * pad - nameW - valW",
+          "barH": "clamp(rowH * 0.45, 6, 16)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Fuel", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "as": "i",
+              "from": 0,
+              "to": 1,
+              "step": 1
+            },
+            "let": {
+              "f": "i == 0 ? (slot.hydrogen.fraction) : (slot.quantum.fraction)",
+              "y": "top + i * rowH + (rowH - barH) / 2",
+              "warn": "known(f) and f * 100 < warnBelow"
+            },
+            "layers": [
+              {
+                "type": "text",
+                "role": "'label'",
+                "x": "pad",
+                "y": "y + barH / 2 + fsLabel * 0.36",
+                "size": "fsLabel",
+                "text": "pick(names, i, '')"
+              },
+              {
+                "type": "rect",
+                "x": "barX",
+                "y": "y",
+                "w": "barW",
+                "h": "barH",
+                "fill": "known(f) ? 'bar-off' : 'none'",
+                "stroke": "known(f) ? 'none' : 'faint'",
+                "dashes": "known(f) ? '' : 'dashed'"
+              },
+              {
+                "type": "rect",
+                "show": "known(f)",
+                "x": "barX",
+                "y": "y",
+                "w": "barW * clamp(f, 0, 1)",
+                "h": "barH",
+                "fill": "warn ? 'warn' : 'bar'"
+              },
+              {
+                "type": "line",
+                "x1": "barX + barW * warnBelow / 100",
+                "y1": "y - 2",
+                "x2": "barX + barW * warnBelow / 100",
+                "y2": "y + barH + 2",
+                "stroke": "'warn'",
+                "strokeWidth": 1,
+                "opacity": 0.7
+              },
+              {
+                "type": "text",
+                "role": "'value'",
+                "tone": "warn ? 'warn' : ''",
+                "anchor": "'end'",
+                "x": "W - pad",
+                "y": "y + barH / 2 + fsSmall * 0.36",
+                "size": "fsSmall",
+                "text": "known(f) ? round(f * 100) + '%' : '--'"
+              }
+            ]
+          }
+        ],
+        "fits": [
+          "panel:fuel"
+        ]
+      },
+      "quantum-card": {
+        "name": "Card",
+        "tip": "The destination as a flight plan's next waypoint, with the distance and time to arrive, and quantum fuel along the foot.",
+        "size": [
+          5,
+          2
+        ],
+        "state": "not has and not known(f) ? 'nd' : ''",
+        "let": {
+          "dest": "slot.destination.text",
+          "st": "slot.state.text",
+          "dist": "slot.distance.text",
+          "eta": "slot.eta.value",
+          "f": "slot.fuel.fraction",
+          "has": "known(dest) and dest != ''",
+          "sm": "textStep == 48",
+          "t": "known(eta) ? round(max(0, eta)) : 0",
+          "hh": "floor(t / 3600)",
+          "clock": "(hh > 0 ? hh + ':' : '') + pad(floor(mod(t, 3600) / 60), 2) + ':' + pad(mod(t, 60), 2)",
+          "haveDist": "known(dist) and dist != ''",
+          "sub": "has ? (haveDist ? dist : '') + (haveDist and known(eta) ? ' · ' : '') + (known(eta) ? 'ETA ' + clock : '') : (known(st) ? st : '')",
+          "icTone": "not has ? 'unknown' : st == 'ALIGNING' ? 'warn' : 'ok'",
+          "ftone": "known(f) ? (known(slot.fuel.tone) and slot.fuel.tone != '' ? slot.fuel.tone : 'ok') : 'unknown'",
+          "top": "pad + fsLabel + 8",
+          "footH": "sm ? 12 : 16",
+          "footY": "H - pad - footH / 2 - 3 - (state == 'nd' ? fsLabel * 1.1 + 6 : 0)",
+          "icS": "clamp(footY - footH - top - 6, 0, 40)",
+          "withIcon": "not sm and icS >= 24",
+          "tx": "pad + (withIcon ? icS + 10 : 0)",
+          "footLbl": "sm ? 'QT' : 'QT FUEL'",
+          "lblW": "textw(footLbl, fsLabel) + 8",
+          "pctW": "textw('100%', fsSmall) + 11",
+          "barX": "pad + lblW",
+          "barW": "max(10, W - 2 * pad - lblW - pctW)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "text": "Quantum", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "size": "fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "icon",
+            "name": "quantum",
+            "show": "withIcon",
+            "tone": "icTone",
+            "x": "pad",
+            "y": "top",
+            "size": "icS"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "show": "has",
+            "x": "tx",
+            "y": "top + fsValue * 0.9",
+            "size": "fsValue",
+            "text": "upper(dest)",
+            "fit": {
+              "width": "W - pad - tx"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "show": "not has",
+            "fill": "'faint'",
+            "x": "tx",
+            "y": "top + fsValue * 0.9",
+            "size": "fsValue",
+            "text": "'NO TARGET'",
+            "fit": {
+              "width": "W - pad - tx"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "show": "sub != ''",
+            "x": "tx",
+            "y": "top + fsValue * 0.9 + fsSmall + 4",
+            "size": "fsSmall",
+            "text": "sub",
+            "fit": {
+              "width": "W - pad - tx"
+            }
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "x": "pad",
+            "y": "footY + fsLabel * 0.36",
+            "size": "fsLabel",
+            "text": "footLbl"
+          },
+          {
+            "type": "rect",
+            "x": "barX",
+            "y": "footY - footH / 2",
+            "w": "barW",
+            "h": "footH",
+            "fill": "known(f) ? 'bar-off' : 'none'",
+            "stroke": "known(f) ? 'none' : 'faint'",
+            "dashes": "known(f) ? '' : 'dashed'"
+          },
+          {
+            "type": "rect",
+            "show": "known(f)",
+            "x": "barX + 2",
+            "y": "footY - footH / 2 + 2",
+            "w": "(barW - 4) * clamp(f, 0, 1)",
+            "h": "footH - 4",
+            "fill": "ftone == 'ok' ? 'bar' : ftone"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "ftone == 'ok' or ftone == 'unknown' ? '' : ftone",
+            "anchor": "'end'",
+            "x": "W - pad - 3",
+            "y": "footY + fsSmall * 0.36",
+            "size": "fsSmall",
+            "text": "known(f) ? round(f * 100) + '%' : '--'"
+          }
+        ],
+        "fits": [
+          "panel:quantum"
+        ]
+      }
+    }
+  }
+}

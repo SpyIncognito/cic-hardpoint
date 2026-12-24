@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "rsi",
+  "name": "RSI",
+  "base": "rsi",
+  "bars": "segmented",
+  "leadingZeros": true,
+  "faces": {
+    "condensed": ["Barlow Semi Condensed", "Bahnschrift SemiCondensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", "sans-serif"],
+    "mono": ["Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "monospace"],
+    "sans": ["system-ui", "Segoe UI", "DejaVu Sans", "sans-serif"],
+    "ui": ["Segoe UI", "system-ui", "DejaVu Sans", "sans-serif"]
+  },
+  "fonts": {
+    "text": "condensed",
+    "ui": "ui",
+    "title": "condensed",
+    "label": "condensed",
+    "value": "condensed",
+    "mono": "mono"
+  },
+  "sizes": {
+    "48": {"label": 11, "small": 12, "value": 15, "big": 22},
+    "64": {"label": 11, "small": 13, "value": 18, "big": 28},
+    "72": {"label": 12, "small": 14, "value": 20, "big": 32}
+  },
+  "colors": {
+    "bg": "#0c1318",
+    "panel": "#18232b",
+    "panel-2": "#202d36",
+    "line": "#364955",
+    "fg": "#eef3f5",
+    "dim": "#8fa1ab",
+    "faint": "#5e727e",
+    "value": "#ffffff",
+    "accent": "#f5c518",
+    "select": "#ff8a1e",
+    "select-fg": "#170b02",
+    "title-bg": "#e8edf0",
+    "title-fg": "#0b1217",
+    "bar": "#e8edf0",
+    "ok": "#55d494",
+    "warn": "#ffb020",
+    "bad": "#ff4d40",
+    "off": "#6b7c86",
+    "lamp-off-bg": "#0e161b",
+    "lamp-off-fg": "#9aabb4",
+    "lamp-nominal-bg": "#17232b",
+    "lamp-nominal-fg": "#b8c8d0",
+    "lamp-on-bg": "#0b4f49",
+    "lamp-on-fg": "#45f0d4",
+    "lamp-minor-bg": "#5c3e05",
+    "lamp-minor-fg": "#ffc94a",
+    "lamp-major-bg": "#621510",
+    "lamp-major-fg": "#ff7466",
+    "input-bg": "#081014",
+    "input-fg": "#eef3f5",
+    "input-border": "#4f6573",
+    "input-placeholder": "#8fa1ab",
+    "input-focus": "#f5c518"
+  }
+}

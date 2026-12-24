@@ -1,0 +1,19 @@
+{
+ "format": 3,
+ "widgets": {
+  "actor.gravity": {
+   "name": "Local gravity",
+   "category": "Actor",
+   "tip": "The gravity where you stand, in g, as the game reports it. Not the ship's gravity compensation.",
+   "data": "actor.gravity",
+   "theme": "default",
+   "types": {
+    "readout": {},
+    "bar": {},
+    "gravity-key": {},
+    "*": {}
+   },
+   "default": "gravity-key"
+  }
+ }
+}

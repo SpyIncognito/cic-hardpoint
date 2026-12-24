@@ -6,8 +6,13 @@
 #   3. the private list (names and hostnames), kept outside the repo so it is never published:
 #      the first argument, else $HARDPOINT_IDENTITY_DENY. Without one, this check is skipped
 #      and the script says so.
-# Usage: tools/check-identity.sh [private-list]
+# --tree checks the tracked files only, not the history: for a branch whose history is rewritten
+# before it is published.
+# Usage: tools/check-identity.sh [--tree] [private-list]
 set -euo pipefail
+
+tree_only=0
+if [[ "${1:-}" == --tree ]]; then tree_only=1; shift; fi
 
 cd "$(git rev-parse --show-toplevel)"
 ALLOWED_EMAIL='spy.incognito.games@gmail.com'
@@ -28,13 +33,20 @@ else
 fi
 
 report() { echo "$1"; found=1; }
+# A high-density image name (icon@2x.png) has the shape of an address; it is not one.
+DENSITY='@[0-9]+x\.(png|jpe?g|webp|svg)$'
 
 # Files: the pattern file itself is excluded, since it holds the patterns.
 if hits=$(git grep -n -I -i -E -f "$patterns" -- . ":!$self"); then
   report "files match the deny list:"; echo "$hits"
 fi
-if hits=$(git grep -n -I -o -E "$EMAIL" -- . | grep -v -F ":$ALLOWED_EMAIL"); then
+if hits=$(git grep -n -I -o -E "$EMAIL" -- . | grep -v -F ":$ALLOWED_EMAIL" | grep -v -E "$DENSITY"); then
   report "files carry another email address:"; echo "$hits"
+fi
+
+if (( tree_only )); then
+  if (( found )); then echo "identity check (tree): FAILED"; exit 1; fi
+  echo "identity check (tree): clean"; exit 0
 fi
 
 # History: identities, then messages.
@@ -47,7 +59,7 @@ messages=$(git log --all --format='@@%h%n%B')
 if hits=$(grep -n -i -E -f "$patterns" <<<"$messages"); then
   report "commit messages match the deny list:"; echo "$hits"
 fi
-if hits=$(grep -n -o -E "$EMAIL" <<<"$messages" | grep -v -F ":$ALLOWED_EMAIL"); then
+if hits=$(grep -n -o -E "$EMAIL" <<<"$messages" | grep -v -F ":$ALLOWED_EMAIL" | grep -v -E "$DENSITY"); then
   report "commit messages carry another email address:"; echo "$hits"
 fi
 

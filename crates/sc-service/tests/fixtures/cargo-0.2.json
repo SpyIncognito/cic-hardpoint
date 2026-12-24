@@ -1,0 +1,851 @@
+{
+  "format": 1,
+  "idPrefix": "1abc5775",
+  "ledger": {
+    "entries": [
+      {
+        "id": "host-1",
+        "letter": "A",
+        "owner": "you",
+        "manual": false,
+        "contract_id": "f7cb7b85",
+        "mission_id": null,
+        "title": "Cargo Hauling Opportunity with Ling Hauling | Levski > NB Int. Spaceport [100 Rep] [BP]",
+        "giver": "Ling Family Hauling",
+        "objective_texts": [
+          "Deliver 0/24 SCU of Distilled Spirits to Stanton System"
+        ],
+        "objectives_completed": null,
+        "objectives_total": 4,
+        "ends_at_ms": null,
+        "first_seen_ms": 1797746431669,
+        "last_seen_ms": 1797746431669,
+        "state": "open",
+        "done_by": null,
+        "largest_box": 8,
+        "items": [
+          {
+            "id": 0,
+            "commodity": "Distilled Spirits",
+            "scu_total": 24,
+            "scu_done": 0,
+            "pickup": {
+              "text": "Levski",
+              "place": "nyx.levski",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "NB Int. Spaceport",
+              "place": "stanton.microtech.nb-int-spaceport",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": "Stanton",
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": false
+          },
+          {
+            "id": 1,
+            "commodity": "Party Favors",
+            "scu_total": 12,
+            "scu_done": null,
+            "pickup": {
+              "text": "Port Tressler",
+              "place": "stanton.port-tressler",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "NB Int. Spaceport",
+              "place": "stanton.microtech.nb-int-spaceport",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          },
+          {
+            "id": 2,
+            "commodity": "Audio-Visual Equipment",
+            "scu_total": 3,
+            "scu_done": null,
+            "pickup": {
+              "text": "Port Tressler",
+              "place": "stanton.port-tressler",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "NB Int. Spaceport",
+              "place": "stanton.microtech.nb-int-spaceport",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          },
+          {
+            "id": 3,
+            "commodity": "Souvenirs",
+            "scu_total": 3,
+            "scu_done": null,
+            "pickup": {
+              "text": "Port Tressler",
+              "place": "stanton.port-tressler",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "NB Int. Spaceport",
+              "place": "stanton.microtech.nb-int-spaceport",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          }
+        ],
+        "next_item": 4
+      },
+      {
+        "id": "1abc5775-2",
+        "letter": "B",
+        "owner": "you",
+        "manual": true,
+        "contract_id": null,
+        "mission_id": null,
+        "title": "Member | Small Haul | from Port Tressler",
+        "giver": null,
+        "objective_texts": [],
+        "objectives_completed": null,
+        "objectives_total": 3,
+        "ends_at_ms": null,
+        "first_seen_ms": 1797746441037,
+        "last_seen_ms": 1797746441037,
+        "state": "open",
+        "done_by": null,
+        "largest_box": 4,
+        "items": [
+          {
+            "id": 0,
+            "commodity": "Tungsten",
+            "scu_total": 5,
+            "scu_done": null,
+            "pickup": {
+              "text": "Port Tressler",
+              "place": "stanton.port-tressler",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "NB Int. Spaceport",
+              "place": "stanton.microtech.nb-int-spaceport",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          },
+          {
+            "id": 1,
+            "commodity": "Tungsten",
+            "scu_total": 6,
+            "scu_done": null,
+            "pickup": {
+              "text": "Port Tressler",
+              "place": "stanton.port-tressler",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "Sakura Sun Goldenrod Workcenter",
+              "place": "stanton.microtech.sakura-sun-goldenrod-workcenter",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          },
+          {
+            "id": 2,
+            "commodity": "Tungsten",
+            "scu_total": 9,
+            "scu_done": null,
+            "pickup": {
+              "text": "Port Tressler",
+              "place": "stanton.port-tressler",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "Greycat Stanton IV Production Complex-A",
+              "place": "stanton.microtech.greycat-stanton-iv-production-complex-a",
+              "source": "page",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          }
+        ],
+        "next_item": 3
+      },
+      {
+        "id": "1abc5775-3",
+        "letter": "C",
+        "owner": "you",
+        "manual": true,
+        "contract_id": null,
+        "mission_id": null,
+        "title": "Copper delivery",
+        "giver": null,
+        "objective_texts": [],
+        "objectives_completed": null,
+        "objectives_total": null,
+        "ends_at_ms": null,
+        "first_seen_ms": 1797746441118,
+        "last_seen_ms": 1797746441118,
+        "state": "open",
+        "done_by": null,
+        "largest_box": null,
+        "items": [
+          {
+            "id": 0,
+            "commodity": "Copper",
+            "scu_total": 10,
+            "scu_done": null,
+            "pickup": {
+              "text": "Lorville",
+              "place": "stanton.lorville",
+              "source": "player",
+              "game_disagrees": null
+            },
+            "destination": {
+              "text": "Levski",
+              "place": "nyx.levski",
+              "source": "player",
+              "game_disagrees": null
+            },
+            "destination_system": null,
+            "objective_n": null,
+            "picked_up": false,
+            "delivered": false,
+            "checks": [],
+            "by_player": true
+          }
+        ],
+        "next_item": 1
+      }
+    ],
+    "tracked": [
+      "host-1",
+      false
+    ],
+    "letters_used": 3,
+    "entries_made": 3
+  },
+  "plans": {
+    "DRAK_Golem_OX": {
+      "ship_class": "DRAK_Golem_OX",
+      "grids": [
+        {
+          "id": "external",
+          "label": "External grid",
+          "cells": {
+            "w": 4,
+            "h": 2,
+            "d": 8
+          },
+          "scu": 64,
+          "max_box_scu": 32,
+          "external": true,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null,
+          "note": "Ratjack cargo grid chart, 4.10.3"
+        }
+      ],
+      "boxes": [
+        {
+          "id": 1,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 0,
+            "y": 6,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 2,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 1,
+            "y": 6,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 3,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 2,
+            "y": 6,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 4,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 3,
+            "y": 6,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 5,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 0,
+            "y": 6,
+            "z": 1
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 6,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 1,
+            "y": 6,
+            "z": 1
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 7,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 2,
+            "y": 6,
+            "z": 1
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 8,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 3,
+            "y": 6,
+            "z": 1
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 9,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 0,
+            "y": 4,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 10,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 1,
+            "y": 4,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 11,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 2,
+            "y": 4,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 12,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "external",
+          "cell": {
+            "x": 3,
+            "y": 4,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        }
+      ],
+      "queue": [],
+      "next_id": 13
+    },
+    "RSI_Galaxy_TEMP_Cargo": {
+      "ship_class": "RSI_Galaxy_TEMP_Cargo",
+      "grids": [
+        {
+          "id": "grid-1",
+          "label": "Grid 1",
+          "cells": {
+            "w": 2,
+            "h": 4,
+            "d": 4
+          },
+          "scu": 32,
+          "max_box_scu": 16,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null
+        },
+        {
+          "id": "grid-2",
+          "label": "Grid 2",
+          "cells": {
+            "w": 2,
+            "h": 4,
+            "d": 4
+          },
+          "scu": 32,
+          "max_box_scu": 16,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null
+        },
+        {
+          "id": "grid-3",
+          "label": "Grid 3",
+          "cells": {
+            "w": 6,
+            "h": 2,
+            "d": 12
+          },
+          "scu": 144,
+          "max_box_scu": 32,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null,
+          "flags": [
+            "API max_scu_box 16 and max_size box 32 SCU disagree"
+          ]
+        },
+        {
+          "id": "grid-4",
+          "label": "Grid 4",
+          "cells": {
+            "w": 4,
+            "h": 4,
+            "d": 16
+          },
+          "scu": 256,
+          "max_box_scu": 32,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null,
+          "flags": [
+            "API max_scu_box 16 and max_size box 32 SCU disagree"
+          ]
+        },
+        {
+          "id": "grid-5",
+          "label": "Grid 5",
+          "cells": {
+            "w": 4,
+            "h": 4,
+            "d": 16
+          },
+          "scu": 256,
+          "max_box_scu": 32,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null,
+          "flags": [
+            "API max_scu_box 16 and max_size box 32 SCU disagree"
+          ]
+        }
+      ],
+      "boxes": [
+        {
+          "id": 1,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "grid-1",
+          "cell": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        },
+        {
+          "id": 2,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "grid-4",
+          "cell": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        }
+      ],
+      "queue": [
+        {
+          "id": 3,
+          "size": 2,
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "recorded_by": "you"
+        }
+      ],
+      "next_id": 4
+    },
+    "RSI_Galaxy": {
+      "ship_class": "RSI_Galaxy",
+      "grids": [
+        {
+          "id": "grid-1",
+          "label": "Grid 1",
+          "cells": {
+            "w": 2,
+            "h": 4,
+            "d": 4
+          },
+          "scu": 32,
+          "max_box_scu": 16,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null
+        },
+        {
+          "id": "grid-2",
+          "label": "Grid 2",
+          "cells": {
+            "w": 2,
+            "h": 4,
+            "d": 4
+          },
+          "scu": 32,
+          "max_box_scu": 16,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null
+        }
+      ],
+      "boxes": [
+        {
+          "id": 1,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "grid-2",
+          "cell": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        }
+      ],
+      "queue": [],
+      "next_id": 2
+    },
+    "DRAK_Cutlass_Black_BIS2950": {
+      "ship_class": "DRAK_Cutlass_Black_BIS2950",
+      "grids": [
+        {
+          "id": "grid-1",
+          "label": "Grid 1",
+          "cells": {
+            "w": 4,
+            "h": 2,
+            "d": 5
+          },
+          "scu": 40,
+          "max_box_scu": 2,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null
+        },
+        {
+          "id": "grid-2",
+          "label": "Grid 2",
+          "cells": {
+            "w": 1,
+            "h": 2,
+            "d": 3
+          },
+          "scu": 6,
+          "max_box_scu": 1,
+          "external": false,
+          "blocked": [],
+          "at": null,
+          "facing": null,
+          "door": null
+        }
+      ],
+      "boxes": [
+        {
+          "id": 1,
+          "size": 2,
+          "extent": {
+            "x": 1,
+            "y": 2,
+            "z": 1
+          },
+          "grid": "grid-1",
+          "cell": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "material": "Distilled Spirits",
+          "letter": "A",
+          "item": {
+            "entry": "host-1",
+            "item": 0
+          },
+          "placed_by": "you"
+        }
+      ],
+      "queue": [],
+      "next_id": 2
+    }
+  },
+  "shipPick": "RSI_Galaxy_TEMP_Cargo",
+  "routed": true,
+  "eventMode": false,
+  "shareDismissed": [],
+  "lastSeated": "DRAK_Golem_OX"
+}

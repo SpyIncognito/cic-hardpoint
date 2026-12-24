@@ -1,0 +1,22 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.boost": {
+   "name": "Boost",
+   "category": "Panels",
+   "tip": "Boost reserves with the state word; the output mark shows while boost is engaged.",
+   "data": {
+    "reserves": "ship.boost_reserves",
+    "critical": "ship.boost_critical",
+    "engaged": "ship.boost_engaged",
+    "output": "ship.boost_output"
+   },
+   "theme": "default",
+   "types": {
+    "boost-meter": {},
+    "*": {}
+   },
+   "default": "boost-meter"
+  }
+ }
+}

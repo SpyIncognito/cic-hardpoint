@@ -1,4 +1,4 @@
-// unit-grid.js, copied from cic-panel crates/cic-relay/tests/js/unit-grid.test.js at 40f58f7 with its require path changed.
+// unit-grid.js, copied from cic-panel crates/cic-relay/tests/js/unit-grid.test.js at 00cd7ea with its require path changed.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const UG = require("../../pages/unit-grid.js");
@@ -73,7 +73,7 @@ test("the checker refuses depth, the cap, kinds in a unit, ids, a child past its
   const box = obj("box", "unit", { w: 24, children: Array.from({ length: 40 }, (_, i) => obj(`c${i}`, "member")) });
   assert.match(p([...many, box]), /more than 100 objects/, "counted across all levels");
   assert.equal(p([...many.slice(1), box]), "");
-  for (const kind of ["header", "unassigned", "timeline"]) assert.match(p([obj("a", "unit", { children: [obj("b", kind)] })]), /stays on the board/, kind);
+  for (const kind of ["header", "unassigned", "timeline", "contracts"]) assert.match(p([obj("a", "unit", { children: [obj("b", kind)] })]), /stays on the board/, kind);
   assert.match(p([obj("a", "rollup", { children: [] })]), /only a unit holds/);
   assert.match(p([obj("a", "unit", { w: 24, children: [obj("b", "unit", { children: [obj("a", "member")] })] })]), /unique/);
   assert.match(p([obj("a", "unit", { w: 10, children: [obj("b", "member", { x: 6, w: 6 })] })]), /outside the grid/, "a unit's grid is as wide as the unit");
@@ -298,7 +298,7 @@ test("default grids take their natural heights; a grid reset or a unit just adde
   assert.equal(outer.h, 7, "the grid it sits in grows to hold it: one row of its own and six of grid");
 
   const added = filled(UG.addTo(v3([obj("T", "timeline", { w: 24 })]), null, obj("u", "unit", { bind: "g", w: 12, h: 1 })));
-  assert.deepEqual(added.objects.map((o) => [o.id, o.y, o.h]), [["T", 0, 3], ["u", 0, 4]], "a unit just added takes its natural height and waits for its spot");
+  assert.deepEqual(added.objects.map((o) => [o.id, o.y, o.h]), [["T", 0, 3], ["u", 3, 4]], "a unit just added takes its natural height, at the first free spot");
   const inside = filled(UG.addTo(v3([obj("W", "unit", { bind: "w", w: 24, h: 3, children: [] })]), "W", obj("u", "unit", { bind: "s1", w: 12, h: 1 })));
   assert.equal(UG.find(inside.objects, "u").object.h, 3);
   assert.equal(inside.objects[0].h, 3, "one waiting for its spot leaves its grid's size alone");
@@ -318,7 +318,7 @@ test("units appended to a grid take the height they are given, the tallest setti
 test("a kind added from the palette starts tall enough for its content at 72 px cells", () => {
   // Measured in a browser with the mock feed: a roll-up needs 2 rows and a ship card 3.
   const rows = Object.fromEntries(Object.entries(UG.KINDS).map(([k, v]) => [k, v.h]));
-  assert.deepEqual(rows, { header: 1, unit: 4, member: 3, ship: 3, rollup: 2, alerts: 3, unassigned: 3, timeline: 3 });
+  assert.deepEqual(rows, { header: 1, unit: 4, member: 3, ship: 3, rollup: 2, alerts: 3, unassigned: 3, timeline: 3, contracts: 5 });
   for (const [k, v] of Object.entries(UG.KINDS)) assert.ok(v.h >= v.minH && v.w >= v.minW, `${k} starts within its minimum`);
 });
 
@@ -396,4 +396,81 @@ test("a unit's least size is its measured header and rows: a fighter's header an
   assert.equal(UG.unitMinRows(20 + 40, false, 48), 2, "at 48 px cells it takes two");
   assert.equal(UG.unitMinRows(21 + 24, true, 72), 2, "a squadron's header and lead, then a strip of its grid");
   assert.equal(UG.unitMinRows(21 + 24 + 7 * 20, false, 72), 3, "an Idris: its ship card and six crew rows");
+});
+
+const fs = require("node:fs");
+const path = require("node:path");
+const fixture = (name) => fs.readFileSync(path.join(__dirname, "../fixtures", name), "utf8").trim();
+
+test("a board within 24 columns is written exactly as before; past them it keeps columns, 25 to 96", () => {
+  const old = '{"schemaVersion":3,"columns":24,"cell":72,"rows":4,"objects":[{"id":"h","kind":"header","x":0,"y":0,"w":24,"h":1},{"id":"u","kind":"unit","x":12,"y":1,"w":12,"h":3,"bind":"w","look":"condensed","align":"left"}]}';
+  assert.equal(JSON.stringify(UG.serializeLayout(JSON.parse(old))), old, "byte for byte");
+  assert.deepEqual(UG.layoutProblems(JSON.parse(old)), []);
+  const wide = UG.serializeLayout(v3([obj("h", "header", { w: 24, h: 1 }), obj("u", "unit", { bind: "w", x: 30, w: 10 })]));
+  assert.equal(wide.columns, 40, "columns follow the rightmost object");
+  assert.deepEqual(UG.layoutProblems(wide), []);
+  const back = UG.serializeLayout(Object.assign({}, wide, { objects: wide.objects.map((o) => (o.id === "u" ? Object.assign({}, o, { x: 12 }) : o)) }));
+  assert.equal(back.columns, 24, "moved back within 24 it is the old format again");
+  assert.equal(UG.serializeLayout(v3([obj("u", "unit", { x: 90, w: 20 })])).columns, 96, "never past 96");
+  assert.equal(UG.serializeLayout(Object.assign(v3([obj("t", "timeline")]), { columns: 60 })).columns, 24, "a saved width with nothing past 24 goes back to 24");
+  const unit = UG.serializeLayout(v3([obj("u", "unit", { bind: "w", w: 40, children: [obj("m", "member", { x: 34, w: 6 })] })])).objects[0];
+  assert.deepEqual([unit.w, unit.children[0].x], [40, 34], "a wide unit's own grid is as wide as it is");
+});
+
+test("the checker takes 24 to 96 columns and holds the board's objects to them", () => {
+  const p = (objects, columns) => UG.layoutProblems(Object.assign(v3(objects), { columns })).join("; ");
+  assert.equal(p([obj("u", "unit", { x: 30, w: 10 })], 40), "");
+  assert.match(p([obj("u", "unit", { x: 30, w: 10 })], 39), /outside the grid/);
+  assert.match(p([obj("u", "unit", { x: 20, w: 6 })], 24), /outside the grid/);
+  for (const bad of [23, 97, 30.5, "40", undefined]) assert.match(p([], bad), /columns are 24 to 96/, String(bad));
+});
+
+test("a wide layout as the relay keeps it reads, checks and writes back unchanged", () => {
+  const text = fixture("layout-wide.json");
+  const l = JSON.parse(text);
+  assert.ok(l.columns > UG.COLUMNS);
+  assert.deepEqual(UG.layoutProblems(l), []);
+  assert.equal(JSON.stringify(UG.serializeLayout(UG.migrateLayout(l))), JSON.stringify(l));
+});
+
+test("adding to the board never widens it; the edit size fills the window; a drag at the edge scrolls and grows", () => {
+  const l = v3([obj("h", "header", { w: 24, h: 1 }), obj("u", "unit", { bind: "w", x: 30, w: 10, y: 1, h: 2 })]);
+  const added = UG.addTo(l, null, obj("t", "timeline", { w: 8, h: 2 }));
+  assert.deepEqual(["x", "y", "place"].map((k) => added.objects.at(-1)[k]), [0, 1, undefined], "the first free spot");
+  assert.equal(UG.boardColumns(added.objects), 40);
+  const narrow = UG.addTo(v3([obj("h", "header", { w: 24, h: 1 })]), null, obj("t", "timeline", { w: 8, h: 2 }));
+  assert.deepEqual([narrow.objects.at(-1).x, narrow.objects.at(-1).y], [0, 1], "within 24 on a 24 board, never past it");
+  assert.deepEqual(UG.freeSpot([obj("a", "rollup", { w: 20, h: 1 })], 4, 1, 24), { x: 20, y: 0 });
+
+  assert.equal(UG.editColumns(l.objects, 1000, 72), 40, "never short of an object");
+  assert.equal(UG.editColumns(l.objects, 3600, 72), 50, "the whole cells in the window");
+  assert.equal(UG.editColumns([], 500, 72), 24, "never under 24");
+  assert.equal(UG.editColumns([], 99999, 72), 96, "never past 96");
+
+  const view = { left: 0, right: 1000 };
+  const idle = UG.dragStep({ pointer: { x: 500 }, view, scroll: { left: 0, width: 1000 }, drawn: 24, node: null, cell: 72 });
+  assert.deepEqual(idle, { drawn: 24, dx: 0 });
+  const edge = UG.dragStep({ pointer: { x: 999 }, view, scroll: { left: 728, width: 1000 }, drawn: 24, node: { x: 20, w: 4 }, cell: 72 });
+  assert.ok(edge.dx > 0 && edge.drawn === 25, JSON.stringify(edge));
+  const past = UG.dragStep({ pointer: { x: 999 }, view, scroll: { left: 0, width: 1000 }, drawn: 30, node: { x: 33, w: 6 }, cell: 72 });
+  assert.equal(past.drawn, 39, "the dragged object stays in the drawn columns");
+  const left = UG.dragStep({ pointer: { x: 2 }, view, scroll: { left: 10, width: 1000 }, drawn: 30, node: null, cell: 72 });
+  assert.equal(left.dx, -10, "back to the start and no further");
+  const limit = UG.dragStep({ pointer: { x: 999 }, view, scroll: { left: 96 * 72 - 1000, width: 1000 }, drawn: 96, node: null, cell: 72 });
+  assert.deepEqual(limit, { drawn: 96, dx: 0 }, "nothing more to scroll into at 96");
+});
+
+test("in use a contracts panel is as tall as its content, up to its saved height, and what is below moves up", () => {
+  const saved = [
+    obj("h", "header", { w: 24, h: 1 }),
+    obj("c", "contracts", { y: 1, w: 24, h: 8 }),
+    obj("r", "rollup", { y: 9, w: 12, h: 6 }),
+    obj("a", "alerts", { x: 12, y: 9, w: 12, h: 6 }),
+  ];
+  const shown = UG.shownHeights(saved, new Map([["c", 3]]));
+  assert.deepEqual(shown.map((o) => [o.id, o.y, o.h]), [["h", 0, 1], ["c", 1, 3], ["r", 4, 6], ["a", 4, 6]]);
+  assert.equal(saved[1].h, 8, "the layout keeps its saved height");
+  assert.equal(saved[2].y, 9);
+  assert.equal(UG.shownHeights(saved, new Map([["c", 20]]))[1].h, 8, "past its saved height it scrolls inside");
+  assert.equal(UG.shownHeights(saved, new Map([["c", 0]]))[1].h, UG.KINDS.contracts.minH);
 });

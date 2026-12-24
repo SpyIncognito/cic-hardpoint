@@ -1,0 +1,337 @@
+{
+  "format": 2,
+  "definitions": {
+    "looks": {
+      "gauge-arc": {
+        "name": "Arc",
+        "tip": "A percentage on a 270 degree arc, with the catalog scale's caution and danger bands outside it and the number in the middle.",
+        "fits": [
+          "number"
+        ],
+        "needs": {
+          "percent": true
+        },
+        "size": [
+          3,
+          3
+        ],
+        "options": {
+          "icon": {
+            "kind": "text",
+            "default": "",
+            "label": "Icon"
+          }
+        },
+        "state": "known(f) ? (t == 'warn' or t == 'bad' ? t : '') : 'nd'",
+        "let": {
+          "f": "known(slot.fraction) ? clamp(slot.fraction, 0, 1) : missing",
+          "t": "known(f) ? (slot.tone == 'warn' or slot.tone == 'bad' ? slot.tone : 'ok') : 'unknown'",
+          "lo0": "at(slot.scale, 0, 'from')",
+          "hi0": "at(slot.scale, 0, 'to')",
+          "lo": "known(lo0) ? lo0 : 0",
+          "hi": "known(hi0) and hi0 > lo ? hi0 : lo + 100",
+          "top": "pad + fsLabel + 4",
+          "foot": "state == 'nd' ? fsLabel + 6 : 0",
+          "r": "max(12, min(W * 0.38, H * 0.34, (W - 2 * pad) / 2.4, (H - top - pad - foot) / 2.05))",
+          "cx": "W / 2",
+          "cy": "top + r * 1.2 + max(0, H - top - pad - foot - r * 2.05) / 2",
+          "sw": "r * 0.15",
+          "withIcon": "icon != '' and r * 0.48 >= 22",
+          "isz": "r * 0.48 >= 48 ? 48 : 24",
+          "fsV": "max(fsValue, r * (withIcon ? 0.42 : 0.5))",
+          "ang": "-225 + 270 * (known(f) ? f : 0)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "arc",
+            "repeat": {
+              "each": "slot.scale",
+              "as": "b"
+            },
+            "show": "b.tone != ''",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r * 1.15",
+            "from": "-225 + 270 * clamp((b.from - lo) / (hi - lo), 0, 1)",
+            "to": "-225 + 270 * clamp((min(b.to, hi) - lo) / (hi - lo), 0, 1)",
+            "fill": "'none'",
+            "stroke": "b.tone",
+            "strokeWidth": "max(2, r * 0.035)"
+          },
+          {
+            "type": "arc",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "from": -225,
+            "to": 45,
+            "fill": "'none'",
+            "stroke": "'bar-off'",
+            "strokeWidth": "sw",
+            "ends": "'theme'"
+          },
+          {
+            "type": "arc",
+            "show": "known(f) and f > 0.002",
+            "role": "'value'",
+            "tone": "t",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "from": -225,
+            "to": "ang",
+            "strokeWidth": "sw",
+            "ends": "'theme'"
+          },
+          {
+            "type": "icon",
+            "show": "withIcon and icon == 'health'",
+            "name": "health",
+            "tone": "t == 'ok' ? 'info' : t",
+            "x": "cx - isz / 2",
+            "y": "cy - r * 0.62",
+            "size": "isz"
+          },
+          {
+            "type": "icon",
+            "show": "withIcon and icon == 'oxygen'",
+            "name": "oxygen",
+            "tone": "t == 'ok' ? 'info' : t",
+            "x": "cx - isz / 2",
+            "y": "cy - r * 0.62",
+            "size": "isz"
+          },
+          {
+            "type": "icon",
+            "show": "withIcon and icon == 'hydration'",
+            "name": "hydration",
+            "tone": "t == 'ok' ? 'info' : t",
+            "x": "cx - isz / 2",
+            "y": "cy - r * 0.62",
+            "size": "isz"
+          },
+          {
+            "type": "icon",
+            "show": "withIcon and icon == 'nutrition'",
+            "name": "nutrition",
+            "tone": "t == 'ok' ? 'info' : t",
+            "x": "cx - isz / 2",
+            "y": "cy - r * 0.62",
+            "size": "isz"
+          },
+          {
+            "type": "icon",
+            "show": "withIcon and icon == 'shields'",
+            "name": "shields",
+            "tone": "t == 'ok' ? 'info' : t",
+            "x": "cx - isz / 2",
+            "y": "cy - r * 0.62",
+            "size": "isz"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "tone": "t == 'ok' ? '' : t",
+            "size": "fsV",
+            "anchor": "'middle'",
+            "x": "cx",
+            "y": "cy + r * (withIcon ? 0.34 : 0.18)",
+            "text": "known(f) ? round(f * 100) : '--'"
+          },
+          {
+            "type": "text",
+            "role": "'label'",
+            "size": "fsLabel",
+            "anchor": "'middle'",
+            "x": "cx",
+            "y": "cy + r * 0.82",
+            "text": "'%'"
+          }
+        ]
+      },
+      "gauge-dial": {
+        "name": "Dial",
+        "tip": "A needle over the value's catalog scale, with its caution and danger bands and the scale's marks.",
+        "fits": [
+          "number"
+        ],
+        "needs": {
+          "scale": true
+        },
+        "size": [
+          3,
+          3
+        ],
+        "state": "known(x) ? (tone == 'warn' or tone == 'bad' ? tone : '') : 'nd'",
+        "let": {
+          "x": "slot.value",
+          "tone": "slot.tone",
+          "text": "slot.scaled",
+          "t": "known(x) ? tone : 'unknown'",
+          "lo": "at(slot.scale, 0, 'from')",
+          "hi": "at(slot.scale, 0, 'to')",
+          "given": "at(slot.scale, 0, 'step')",
+          "tickStep": "known(given) ? given : (hi - lo) / 4",
+          "unit": "at(slot.scale, 0, 'unit')",
+          "top": "pad + fsLabel + 4",
+          "bottom": "H - pad - fsValue - 4",
+          "rl": "max(fsLabel, min((bottom - top - fsLabel) / 1.5, (W / 2 - 2 - fsLabel * 1.8) / 0.866))",
+          "r": "(rl - fsLabel * 1.1 - 4) / 1.12",
+          "cx": "W / 2",
+          "cy": "top + fsLabel * 0.5 + rl",
+          "at0": "-120 + 240 * clamp(((known(x) ? x : lo) - lo) / (hi - lo), 0, 1)",
+          "warnMark": "t == 'warn' or t == 'bad'",
+          "valText": "known(x) ? text : '—'",
+          "labelK": "mono ? 0.6 + 0.16 : 0.5 + 0.07",
+          "unitW": "round(textw(unit, 1) / (mono ? 0.6 : 0.5)) * fsLabel * labelK",
+          "rowW": "(warnMark ? fsValue * 0.8 + 4 : 0) + textw(valText, fsValue) + 4 + unitW",
+          "rowX": "cx - rowW / 2",
+          "rowY": "H - 2 - pad - (state == 'nd' ? fsLabel + 6 : 0)"
+        },
+        "textBoxes": [
+          {"id": "title", "name": "Title", "hint": "The tile's title, over the drawing.", "title": true, "value": "slot.label", "edit": {"text": true}}
+        ],
+        "layers": [
+          {
+            "type": "text",
+            "role": "'title'",
+            "size": "fsLabel",
+            "x": "pad",
+            "y": "pad + fsLabel",
+            "text": "titlePre + (box.title)",
+            "fit": {
+              "width": "W - 2 * pad"
+            }
+          },
+          {
+            "type": "arc",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "from": -210,
+            "to": 30,
+            "fill": "'none'",
+            "stroke": "'faint'",
+            "strokeWidth": 2
+          },
+          {
+            "type": "arc",
+            "repeat": {
+              "each": "slot.scale",
+              "as": "b"
+            },
+            "show": "b.tone != ''",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r",
+            "from": "-210 + 240 * (b.from - lo) / (hi - lo)",
+            "to": "-210 + 240 * (min(b.to, hi) - lo) / (hi - lo)",
+            "fill": "'none'",
+            "stroke": "b.tone",
+            "strokeWidth": "r * 0.07"
+          },
+          {
+            "type": "group",
+            "repeat": {
+              "as": "v",
+              "from": "lo",
+              "to": "hi",
+              "step": "tickStep"
+            },
+            "let": {
+              "a": "-120 + 240 * (v - lo) / (hi - lo)"
+            },
+            "layers": [
+              {
+                "type": "line",
+                "stroke": "'dim'",
+                "strokeWidth": 1.25,
+                "x1": "cx + r * 0.92 * sin(a)",
+                "y1": "cy - r * 0.92 * cos(a)",
+                "x2": "cx + r * 1.08 * sin(a)",
+                "y2": "cy - r * 1.08 * cos(a)"
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "size": "fsLabel",
+                "anchor": "'middle'",
+                "x": "cx + rl * sin(a)",
+                "y": "cy - rl * cos(a) + fsLabel * 0.36",
+                "text": "fmt(v, tickStep < 1 ? 1 : 0)"
+              }
+            ]
+          },
+          {
+            "type": "line",
+            "show": "known(x)",
+            "role": "'value'",
+            "tone": "t",
+            "strokeWidth": "max(3, r * 0.05)",
+            "ends": "'theme'",
+            "x1": "cx",
+            "y1": "cy",
+            "x2": "cx + r * 0.92 * sin(at0)",
+            "y2": "cy - r * 0.92 * cos(at0)"
+          },
+          {
+            "type": "circle",
+            "cx": "cx",
+            "cy": "cy",
+            "r": "r * 0.09",
+            "fill": "'panel-2'",
+            "stroke": "'dim'",
+            "strokeWidth": 2
+          },
+          {
+            "type": "icon",
+            "show": "warnMark",
+            "name": "caution",
+            "tone": "t",
+            "x": "rowX",
+            "y": "rowY + 2 - fsValue * 0.93",
+            "size": "fsValue * 0.8"
+          },
+          {
+            "type": "row",
+            "anchor": "'middle'",
+            "x": "(W - 2) / 2 + (warnMark ? (fsValue * 0.8 + 4) / 2 : 0)",
+            "y": "rowY",
+            "width": "W - 2 * pad",
+            "gap": "mono ? 7.8 : 3",
+            "line": 1,
+            "items": [
+              {
+                "type": "text",
+                "role": "'value'",
+                "tone": "t == 'ok' ? '' : t",
+                "size": "fsValue",
+                "text": "valText"
+              },
+              {
+                "type": "text",
+                "role": "'label'",
+                "size": "fsLabel",
+                "text": "unit"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

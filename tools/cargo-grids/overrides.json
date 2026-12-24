@@ -1,0 +1,163 @@
+{
+  "format": 1,
+  "note": "Written by the Hardpoint project: only what the Star Citizen Wiki API lacks or gets wrong. Largest boxes here were checked against the Ratjack cargo grid chart (4.10.3, internal reference only; no drawings copied), and each ship that leans on it carries the credit. Grids are numbered from 0 in the API's order. Ships the chart leaves unclear (Reclaimer, Hornet F7C MKII, 600i Explorer, Cutter, 135c, 315p) keep the API values.",
+  "ships": {
+    "RSI_Galaxy": {
+      "grids": [{ "index": 0, "label": "Hangar 1" }, { "index": 1, "label": "Hangar 2" }]
+    },
+    "RSI_Galaxy_TEMP_Cargo": {
+      "grids": [
+        { "index": 0, "label": "Hangar 1" },
+        { "index": 1, "label": "Hangar 2" },
+        { "index": 2, "label": "Main elevator" },
+        { "index": 3, "label": "Port" },
+        { "index": 4, "label": "Starboard" }
+      ]
+    },
+    "RSI_Galaxy_TEMP_Medical": {
+      "grids": [{ "index": 0, "label": "Hangar 1" }, { "index": 1, "label": "Hangar 2" }]
+    },
+    "DRAK_Golem_OX": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "id": "external", "label": "External grid", "max_box_scu": 32 }]
+    },
+    "DRAK_Cutlass_Black": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [
+        { "index": 0, "id": "main", "label": "Main hold", "max_box_scu": 16 },
+        { "index": 1, "id": "front", "label": "Front section", "max_box_scu": 2 }
+      ]
+    },
+    "ANVL_Asgard": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "id": "external", "label": "External grid", "max_box_scu": 32 }]
+    },
+    "CRUS_Starlifter_C2": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [
+        { "index": 0, "id": "a", "label": "Grid A", "max_box_scu": 32 },
+        { "index": 1, "id": "b", "label": "Grid B", "max_box_scu": 32 }
+      ]
+    },
+    "CRUS_Starlifter_M2": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [
+        { "index": 0, "id": "a", "label": "Grid A", "max_box_scu": 32 },
+        { "index": 1, "id": "b", "label": "Grid B", "max_box_scu": 32 }
+      ]
+    },
+    "CRUS_Starlifter_A2": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }]
+    },
+    "RSI_Hermes": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }, { "index": 1, "max_box_scu": 32 }]
+    },
+    "RSI_Polaris": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }, { "index": 1, "max_box_scu": 32 }]
+    },
+    "RSI_Perseus": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }]
+    },
+    "CRUS_Spirit_C1": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }, { "index": 1, "max_box_scu": 32 }]
+    },
+    "ARGO_RAFT": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }]
+    },
+    "ANVL_Valkyrie": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 24 }]
+    },
+    "GLSN_Shiv": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }]
+    },
+    "ORIG_400i": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 24 }]
+    },
+    "CNOU_Nomad": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 16 }]
+    },
+    "ESPR_Prowler_Utility": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 16 }, { "index": 1, "max_box_scu": 16 }]
+    },
+    "ORIG_300i": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 4 }]
+    },
+    "ANVL_Paladin": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 2 }]
+    },
+    "DRAK_Ironclad": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [
+        { "index": 0, "max_box_scu": 32 },
+        { "index": 1, "max_box_scu": 32 },
+        { "index": 2, "max_box_scu": 32 },
+        { "index": 3, "max_box_scu": 32 }
+      ],
+      "extra_grids": [
+        { "id": "lift-1", "label": "Lift 1", "cells": { "w": 2, "h": 2, "d": 2 }, "scu": 8, "max_box_scu": 8, "external": false, "note": "Ratjack cargo grid chart, 4.10.3: an 8 SCU grid on each lift, not in ship stats" },
+        { "id": "lift-2", "label": "Lift 2", "cells": { "w": 2, "h": 2, "d": 2 }, "scu": 8, "max_box_scu": 8, "external": false, "note": "Ratjack cargo grid chart, 4.10.3: an 8 SCU grid on each lift, not in ship stats" }
+      ]
+    },
+    "DRAK_Ironclad_Assault": {
+      "credit": "Ratjack cargo grid chart, 4.10.3",
+      "grids": [{ "index": 0, "max_box_scu": 32 }, { "index": 1, "max_box_scu": 32 }],
+      "extra_grids": [
+        { "id": "lift-1", "label": "Lift 1", "cells": { "w": 2, "h": 2, "d": 2 }, "scu": 8, "max_box_scu": 8, "external": false, "note": "Ratjack cargo grid chart, 4.10.3: an 8 SCU grid on each lift, not in ship stats" },
+        { "id": "lift-2", "label": "Lift 2", "cells": { "w": 2, "h": 2, "d": 2 }, "scu": 8, "max_box_scu": 8, "external": false, "note": "Ratjack cargo grid chart, 4.10.3: an 8 SCU grid on each lift, not in ship stats" }
+      ]
+    }
+  },
+  "families_note": "Module slots from the Star Citizen Wiki, Category:Modular (modular ships as of Alpha 5.0.0, https://starcitizen.tools/Category:Modular). Galaxy names and unload order: the owner, 20 Dec 2026 (hangar and main elevator off first, the sides last); which side is port is not checked in game, so the page can swap the two names. Retaliator and Aurora Mk II module grids: proposed from the Ratjack cargo grid chart (4.10.3), not checked in game; the Retaliator front cargo module's shape is not settled, so it has no grid (wiki: forward bay 38 SCU, aft bay 36 SCU, https://starcitizen.tools/Retaliator_Bomber).",
+  "families": {
+    "RSI_Galaxy": {
+      "slots": [{ "id": "module", "options": [
+        { "id": "none", "label": "No module", "class": "RSI_Galaxy" },
+        { "id": "cargo", "label": "Cargo", "class": "RSI_Galaxy_TEMP_Cargo", "unload": { "grid-1": 1, "grid-2": 1, "grid-3": 1, "grid-4": 2, "grid-5": 2 }, "swap": ["grid-4", "grid-5"] },
+        { "id": "medical", "label": "Medical", "class": "RSI_Galaxy_TEMP_Medical" },
+        { "id": "refinery", "label": "Refinery", "planned": true },
+        { "id": "base-building", "label": "Base building", "planned": true }
+      ] }]
+    },
+    "AEGS_Retaliator": {
+      "slots": [
+        { "id": "front", "label": "Front", "options": [
+          { "id": "unladen", "label": "Unladen" },
+          { "id": "cargo", "label": "Cargo", "scu": 38, "unsettled": "shape not settled: no grid to place on yet" },
+          { "id": "ordnance", "label": "Ordnance" },
+          { "id": "dropship", "label": "Dropship", "planned": true },
+          { "id": "personnel", "label": "Personnel", "planned": true }
+        ] },
+        { "id": "rear", "label": "Rear", "options": [
+          { "id": "unladen", "label": "Unladen" },
+          { "id": "cargo", "label": "Cargo", "grids": [
+            { "id": "rear-cargo", "label": "Rear cargo module", "cells": { "w": 3, "h": 2, "d": 6 }, "scu": 36, "max_box_scu": 24, "external": false, "note": "Ratjack cargo grid chart, 4.10.3", "unconfirmed": "Proposed from the chart, not checked in game" }
+          ] },
+          { "id": "ordnance", "label": "Ordnance" },
+          { "id": "dropship", "label": "Dropship", "planned": true },
+          { "id": "personnel", "label": "Personnel", "planned": true }
+        ] }
+      ]
+    },
+    "RSI_Aurora_Mk2": {
+      "slots": [{ "id": "module", "options": [
+        { "id": "combat", "label": "Combat" },
+        { "id": "cargo", "label": "Cargo", "grids": [
+          { "id": "cargo-module", "label": "Cargo module", "cells": { "w": 2, "h": 1, "d": 3 }, "scu": 6, "max_box_scu": 2, "external": false, "note": "Ratjack cargo grid chart, 4.10.3", "unconfirmed": "Proposed from the chart (one grid or two side by side), not checked in game" }
+        ] }
+      ] }]
+    }
+  }
+}

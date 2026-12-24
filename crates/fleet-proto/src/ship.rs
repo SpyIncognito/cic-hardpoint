@@ -157,6 +157,7 @@ pub fn ship_card(
         state: None,
         fields: Fields::default(),
         source: None,
+        extra: Default::default(),
     };
     if let Some(((source, _, role), kind)) = pick {
         if shares_ship(source) && aboard(source) {
@@ -236,10 +237,12 @@ mod tests {
                 ship,
                 character: true,
                 detail: false,
+                location: false,
             },
             state: Some(crate::card::Life::Up),
             fields: Fields(fields),
             source: None,
+            extra: Default::default(),
         }
     }
 
@@ -313,8 +316,8 @@ mod tests {
     #[test]
     fn with_no_eligible_source_a_fresh_pilot_shows_their_own_state() {
         let e = event();
-        let live = ship_card(&e, "red-2", &[(&report("r2", "Vega", true, true), 0)], None).unwrap();
-        let dead = in_state(report("r2", "Vega", true, true), Life::Dead);
+        let live = ship_card(&e, "red-2", &[(&report("r2", "Lark", true, true), 0)], None).unwrap();
+        let dead = in_state(report("r2", "Lark", true, true), Life::Dead);
         let downed_cp = in_state(report("r2c", "Lyra", true, true), Life::Downed);
 
         // Before the stale values: the Pilot's fresh card says what happened to the ship.
@@ -322,14 +325,14 @@ mod tests {
         let card = ship_card(&e, "red-2", &reports, Some((&live, 1_000))).unwrap();
         assert_eq!(source(&card).kind, SourceKind::Pilot);
         assert_eq!(source(&card).member.as_deref(), Some("r2"));
-        assert_eq!(source(&card).label(), "via Vega (Pilot)");
+        assert_eq!(source(&card).label(), "via Lark (Pilot)");
         assert_eq!(card.state, None);
         assert_eq!(card.fields.get("ship.hull").unwrap().text, "hull of r2");
         assert!(card.check().is_ok(), "{:?}", card.check());
 
-        let downed = in_state(report("r2", "Vega", false, false), Life::Downed);
+        let downed = in_state(report("r2", "Lark", false, false), Life::Downed);
         let card = ship_card(&e, "red-2", &[(&downed, 0)], None).unwrap();
-        assert_eq!(source(&card).label(), "via Vega (Pilot)");
+        assert_eq!(source(&card).label(), "via Lark (Pilot)");
         assert!(card.fields.0.is_empty() && !card.sharing.ship);
         assert!(card.check().is_ok());
 
@@ -345,7 +348,7 @@ mod tests {
     #[test]
     fn with_no_live_source_the_card_goes_stale_then_offline() {
         let e = event();
-        let r2 = report("r2", "Vega", true, true);
+        let r2 = report("r2", "Lark", true, true);
         let live = ship_card(&e, "red-2", &[(&r2, 0)], None).unwrap();
         assert_eq!(source(&live).kind, SourceKind::Pilot);
 
@@ -353,7 +356,7 @@ mod tests {
         assert_eq!(source(&stale).kind, SourceKind::Stale);
         assert_eq!(source(&stale).label(), "no report for 4 s");
         assert_eq!(stale.fields, live.fields);
-        assert_eq!(source(&stale).handle.as_deref(), Some("Vega"));
+        assert_eq!(source(&stale).handle.as_deref(), Some("Lark"));
         assert!(stale.check().is_ok());
 
         let still = ship_card(&e, "red-2", &[], Some((&live, 9_000))).unwrap();
@@ -373,7 +376,7 @@ mod tests {
     #[test]
     fn a_crew_that_shares_no_ship_fields_says_so() {
         let e = event();
-        let private = report("r2", "Vega", false, true);
+        let private = report("r2", "Lark", false, true);
         let card = ship_card(&e, "red-2", &[(&private, 0)], None).unwrap();
         assert_eq!(source(&card).label(), "ship status not shared");
         assert!(card.fields.0.is_empty());

@@ -1,0 +1,55 @@
+{
+  "format": 2,
+  "definitions": {
+    "types": {
+      "number": { "slot": "value" },
+      "flag": { "slot": "value" },
+      "text": { "slot": "value" },
+      "state": { "slot": "value" },
+      "switch": { "slot": "state" },
+      "mode": { "slot": "state" },
+      "action": { "slot": "action" },
+      "list": { "slot": "list" },
+      "sequence": { "slot": "sequence" },
+      "panel:body": { "name": "Body", "slots": {
+        "health": "number", "heart_rate": "number", "temperature": "number", "life": "state?" } },
+      "panel:boost": { "name": "Boost", "slots": {
+        "reserves": "number", "critical": "flag?", "engaged": "flag?", "output": "number?" } },
+      "panel:atmosphere": { "name": "Atmosphere", "slots": {
+        "breathable": "flag", "pressure": "number", "outside_temperature": "number?" } },
+      "panel:session": { "name": "Session", "slots": {
+        "link": "flag", "in_ship": "flag", "ship_name": "text", "locomotion": "state", "crew_role": "state?", "seat": "text?" } },
+      "panel:status": { "name": "Status strip", "slots": {
+        "ship_name": "text", "in_ship": "flag", "link": "flag", "sequence": "flag?", "recording": "flag?" } },
+      "panel:quantum": { "name": "Quantum", "slots": {
+        "destination": "text", "state": "state", "distance": "text", "eta": "number", "fuel": "number" } },
+      "panel:contract": { "name": "Contract", "slots": {
+        "title": "text", "giver": "text?", "objective": "text?", "progress": "text?", "ends_in": "text?" } },
+      "panel:configuration": { "name": "Configuration", "slots": {
+        "decoupled": "switch?", "gsafe": "switch?",
+        "cruise": "flag?", "gravity_compensation": "flag?", "speed_limiter": "flag?", "boost_disables_gsafe": "flag?",
+        "advanced_scm": "flag?", "advanced_nav": "flag?", "advanced_labels": "flag?",
+        "gimbals_locked": "flag?", "precision_lines": "flag?", "lag_pips": "flag?", "fading_pips": "flag?",
+        "single_pips": "flag?", "magnified_ui": "flag?", "staggered_fire": "flag?" } },
+      "panel:power": { "name": "Power", "slots": {
+        "powerplants": "flag", "engines": "flag", "thrusters": "switch?", "weapons": "flag", "weapons_switch": "switch?",
+        "coolers": "flag", "life_support": "flag", "gravity_generators": "flag", "sensors": "flag",
+        "shield_generators": "flag", "shields_switch": "switch?", "shield_emitters": "flag" } },
+      "panel:shields": { "name": "Shields", "slots": {
+        "total": "number", "faces": "list", "countermeasures": "list?" } },
+      "panel:fuel": { "name": "Fuel", "slots": {
+        "hydrogen": "number", "quantum": "number" } },
+      "panel:altitude": { "name": "Altitude", "slots": {
+        "altitude": "number", "radar_altitude": "number", "vertical_speed": "number", "in_ship": "flag?" } },
+      "panel:zones": { "name": "Zones", "slots": {
+        "armistice": "flag", "jurisdiction": "text" } },
+      "panel:doors": { "name": "Doors", "slots": {
+        "doors": "state", "locks": "switch?" } },
+      "panel:status-grid": { "name": "Status grid", "slots": {
+        "coupled": "switch?", "esp": "switch?", "gsafe": "switch?", "cruise": "switch?", "speed_limiter": "switch?", "proximity": "switch?",
+        "gravity_compensation": "switch?", "light_amp": "switch?", "advanced_hud": "flag?", "labels": "flag?", "gimbals_locked": "switch?", "staggered_fire": "switch?",
+        "c_pwr": "state?", "c_wpn": "state?", "c_thr": "state?", "c_shld": "state?", "c_cool": "state?", "c_qdrv": "state?",
+        "c_radr": "state?", "c_prox": "state?", "c_hit": "state?", "c_misl": "state?" } }
+    }
+  }
+}

@@ -646,7 +646,7 @@
     },
     {
       "id": "weapons.use_lag_pips",
-      "label": "Lag pips",
+      "label": "Lead or lag pips",
       "short": "LAG PIP",
       "kind": "bool",
       "path": "weapons.settings.use_lag_pips",
@@ -752,7 +752,8 @@
       "kind": "number",
       "path": "actor.vitals.heart_rate",
       "fallback": 0,
-      "unit": "bpm"
+      "unit": "bpm",
+      "integer": true
     },
     {
       "id": "actor.gravity",
@@ -952,7 +953,7 @@
     {
       "id": "proximity",
       "label": "Proximity assist",
-      "short": "PROX",
+      "short": "PROX AST",
       "toggle": "v_ifcs_proximity_assist_toggle",
       "on": "v_ifcs_proximity_assist_on",
       "off": "v_ifcs_proximity_assist_off",
@@ -1360,7 +1361,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -1574,7 +1575,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -2000,7 +2001,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "fresh",
           "text": "OFF",
@@ -2081,7 +2082,7 @@
           "label": "Heart rate",
           "short": "HR",
           "freshness": "fresh",
-          "text": "0.00 bpm",
+          "text": "0 bpm",
           "unit": "bpm"
         },
         "actor.gravity": {
@@ -2227,7 +2228,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -2649,7 +2650,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -2726,7 +2727,7 @@
           "label": "Heart rate",
           "short": "HR",
           "freshness": "fresh",
-          "text": "0.00 bpm",
+          "text": "0 bpm",
           "unit": "bpm"
         },
         "actor.gravity": {
@@ -2872,7 +2873,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -3386,7 +3387,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "fresh",
           "text": "OFF",
@@ -3614,7 +3615,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -4075,7 +4076,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -4296,7 +4297,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -4752,7 +4753,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -4973,7 +4974,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -5433,7 +5434,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -5654,7 +5655,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -6123,7 +6124,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "fresh",
           "text": "OFF",
@@ -6349,7 +6350,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -6763,7 +6764,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -6838,7 +6839,7 @@
           "label": "Heart rate",
           "short": "HR",
           "freshness": "fresh",
-          "text": "0.00 bpm",
+          "text": "0 bpm",
           "unit": "bpm"
         },
         "actor.gravity": {
@@ -6984,7 +6985,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -7448,7 +7449,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -7669,7 +7670,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -8125,7 +8126,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -8346,7 +8347,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -8797,7 +8798,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -9018,7 +9019,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -9469,7 +9470,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -9690,7 +9691,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -10140,7 +10141,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -10361,7 +10362,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -10812,7 +10813,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -11033,7 +11034,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },
@@ -11461,7 +11462,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -11681,7 +11682,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -12094,7 +12095,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -12168,7 +12169,7 @@
           "label": "Heart rate",
           "short": "HR",
           "freshness": "fresh",
-          "text": "0.00 bpm",
+          "text": "0 bpm",
           "unit": "bpm"
         },
         "actor.gravity": {
@@ -12314,7 +12315,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -12734,7 +12735,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -12953,7 +12954,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -13387,7 +13388,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "fresh",
           "text": "OFF",
@@ -13606,7 +13607,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "absent"
         },
         "light_amp": {
@@ -14074,7 +14075,7 @@
         },
         "weapons.use_lag_pips": {
           "id": "weapons.use_lag_pips",
-          "label": "Lag pips",
+          "label": "Lead or lag pips",
           "short": "LAG PIP",
           "freshness": "absent",
           "text": "—"
@@ -14296,7 +14297,7 @@
           "kind": "toggle",
           "id": "proximity",
           "label": "Proximity assist",
-          "short": "PROX",
+          "short": "PROX AST",
           "freshness": "fresh",
           "on": false
         },

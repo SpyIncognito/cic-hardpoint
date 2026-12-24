@@ -1,0 +1,138 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "ship.heading",
+    "name": "Heading",
+    "group": "Ship",
+    "tip": "The ship's heading as the game reports it, 0 to 360 degrees.",
+    "type": "number",
+    "data": {
+      "value": "ship.heading"
+    },
+    "default": "compass",
+    "looks": {
+      "compass": {
+        "use": "compass"
+      },
+      "compass-tape": {
+        "name": "Compass tape",
+        "tip": "Heading on a turning drum: marks every 5 degrees, a label every 30. Only the heading is game data.",
+        "size": [
+          8,
+          2
+        ],
+        "tables": {
+          "names": {
+            "0": "N",
+            "90": "E",
+            "180": "S",
+            "270": "W"
+          }
+        },
+        "state": "known(slot.value) ? '' : 'nd'",
+        "let": {
+          "cx": "W / 2",
+          "tall": "H >= 120",
+          "boxSize": "tall ? fsBig : fsValue",
+          "boxH": "boxSize + 8",
+          "tickTop": "pad + boxH + 4",
+          "labelSize": "tall ? fsValue : fsLabel",
+          "bottom": "H - pad - (state == 'nd' ? fsLabel + 6 : 0)",
+          "labelY": "bottom - 2",
+          "tickBottom": "max(tickTop + 8, labelY - labelSize - 2)",
+          "half": "cx - pad",
+          "R0": "textStep * 180 / (pi * 10)",
+          "R": "half > R0 * sin(89.5) ? half / sin(89.5) : R0",
+          "D": "asin(min(1, half / R))",
+          "fadeBase": "1 - cos(D) == 0 ? 1 : 1 - cos(D)",
+          "boxW": "textw('000°', boxSize) + 16"
+        },
+        "layers": [
+          {
+            "type": "group",
+            "show": "known(slot.value)",
+            "repeat": {
+              "as": "a",
+              "from": "ceil((slot.value - D) / 5) * 5",
+              "to": "slot.value + D",
+              "step": 5
+            },
+            "let": {
+              "d": "a - slot.value",
+              "op": "clamp((cos(d) - cos(D)) / fadeBase, 0, 1)",
+              "hdg": "mod(a, 360)",
+              "x": "cx + R * sin(d)",
+              "word": "mod(hdg, 30) == 0 ? pick(names, hdg, pad(hdg / 10, 2)) : ''",
+              "sq": "max(0.2, round(cos(d) * 10) / 10)",
+              "wHalf": "textw(word, labelSize) * max(0.2, cos(d)) / 2",
+              "hp0": "mod(hdg - 30, 360)",
+              "pHalf": "textw(pick(names, hp0, pad(hp0 / 10, 2)), labelSize) * max(0.2, cos(d - 30)) / 2",
+              "xp": "cx + R * sin(d - 30)",
+              "pShown": "a - 30 >= ceil((slot.value - D) / 5) * 5 and (cos(d - 30) - cos(D)) / fadeBase > 0.02 and xp - pHalf >= pad and xp + pHalf <= W - pad"
+            },
+            "layers": [
+              {
+                "type": "line",
+                "role": "'tick'",
+                "show": "op > 0.02",
+                "opacity": "op",
+                "x1": "x",
+                "x2": "x",
+                "y1": "tickTop",
+                "y2": "mod(hdg, 10) == 0 ? tickBottom : tickTop + (tickBottom - tickTop) * 0.5"
+              },
+              {
+                "type": "text",
+                "show": "op > 0.02 and x - wHalf >= pad and x + wHalf <= W - pad and (not pShown or x - wHalf >= xp + pHalf + 6)",
+                "role": "pick(names, hdg, '') != '' ? 'value' : 'label'",
+                "opacity": "op",
+                "size": "pick(names, hdg, '') != '' ? fsValue : fsLabel",
+                "anchor": "'middle'",
+                "x": "x",
+                "y": "labelY",
+                "scaleX": "sq",
+                "text": "word"
+              }
+            ]
+          },
+          {
+            "type": "line",
+            "stroke": "'accent'",
+            "strokeWidth": 2,
+            "x1": "cx",
+            "x2": "cx",
+            "y1": "tickTop - 2",
+            "y2": "tickBottom + 2"
+          },
+          {
+            "type": "path",
+            "fill": "'accent'",
+            "d": "M-6 0h12l-6 7z",
+            "x": "cx",
+            "y": "tickTop - 2"
+          },
+          {
+            "type": "rect",
+            "fill": "'panel-2'",
+            "stroke": "'fg'",
+            "strokeWidth": 1.5,
+            "x": "cx - boxW / 2",
+            "y": "pad - 2",
+            "w": "boxW",
+            "h": "boxH"
+          },
+          {
+            "type": "text",
+            "role": "'value'",
+            "size": "boxSize",
+            "anchor": "'middle'",
+            "x": "cx",
+            "y": "pad - 2 + boxH * 0.5 + boxSize * 0.36",
+            "text": "(known(slot.value) ? pad(mod(round(slot.value), 360), 3) : '---') + '°'"
+          }
+        ]
+      },
+      "*": {}
+    }
+  }
+}

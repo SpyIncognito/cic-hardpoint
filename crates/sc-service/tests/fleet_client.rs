@@ -56,9 +56,11 @@ impl Player {
         let service = Service::start(ServiceOptions {
             port: 0,
             settings_dir: Some(dir.path().to_owned()),
+            shipped_dir: None,
             bus_file: dir.path().join("bus.json"),
             game: Some(game as Arc<dyn GameApi>),
             engine: EngineOptions::default(),
+            game_address: None,
             fleet_connector: None,
             relay: sc_service::relay::RelayOptions::default(),
         })
@@ -144,13 +146,13 @@ async fn joins_from_an_invite_sends_only_consented_fields_and_keeps_no_code() {
     client
         .set_consent(Some(&json!(["ship.hull", "char.health"])))
         .unwrap();
-    client.join(&relay.invite("code-1"), "  Vega ").unwrap();
+    client.join(&relay.invite("code-1"), "  Lark ").unwrap();
     let link = player
         .until("online with roles", |l| {
             l.state == LinkState::Online && !l.grants.is_empty()
         })
         .await;
-    assert_eq!(link.handle.as_deref(), Some("Vega"));
+    assert_eq!(link.handle.as_deref(), Some("Lark"));
     assert_eq!(link.event.as_ref().map(|e| e.name.as_str()), Some("Op One"));
     assert!(
         link.grants
@@ -191,7 +193,7 @@ async fn joins_from_an_invite_sends_only_consented_fields_and_keeps_no_code() {
     // Kept: address, key and handle; never the code.
     let saved = player.file("fleets.json");
     assert!(saved.contains(&relay.key().to_string()), "{saved}");
-    assert!(saved.contains("\"Vega\"") && saved.contains("Op One"));
+    assert!(saved.contains("\"Lark\"") && saved.contains("Op One"));
     assert!(!saved.contains("code-1"), "{saved}");
     player.service.close().await;
 }
@@ -204,7 +206,7 @@ async fn a_server_with_another_key_is_refused_and_not_kept() {
     let invite = relay
         .invite("code-1")
         .replace(&relay.key().to_string(), &other.to_string());
-    player.service.fleet_client().join(&invite, "Vega").unwrap();
+    player.service.fleet_client().join(&invite, "Lark").unwrap();
     let link = player
         .until("refused", |l| l.state == LinkState::Refused)
         .await;
@@ -232,7 +234,7 @@ async fn a_server_that_does_not_bind_to_tls_is_refused() {
     player
         .service
         .fleet_client()
-        .join(&relay.invite("code-1"), "Vega")
+        .join(&relay.invite("code-1"), "Lark")
         .unwrap();
     let link = player
         .until("refused", |l| l.state == LinkState::Refused)
@@ -281,7 +283,7 @@ async fn a_handshake_relayed_across_two_tls_sessions_is_refused() {
         &format!(":{}?", relay.addr.port()),
         &format!(":{}?", mitm.port()),
     );
-    player.service.fleet_client().join(&invite, "Vega").unwrap();
+    player.service.fleet_client().join(&invite, "Lark").unwrap();
     let link = player
         .until("refused", |l| l.state == LinkState::Refused)
         .await;
@@ -300,11 +302,11 @@ async fn a_bad_join_code_is_refused_and_bad_invites_are_answered_at_once() {
     let player = Player::start().await;
     let client = player.service.fleet_client();
     assert_eq!(
-        client.join("cic://nowhere?code=x", "Vega"),
+        client.join("cic://nowhere?code=x", "Lark"),
         Err("the invite has no valid port (1 to 65535)".to_owned())
     );
-    assert!(client.join(&relay.invite("code-1"), "<Vega>").is_err());
-    client.join(&relay.invite("wrong"), "Vega").unwrap();
+    assert!(client.join(&relay.invite("code-1"), "<Lark>").is_err());
+    client.join(&relay.invite("wrong"), "Lark").unwrap();
     let link = player
         .until("refused", |l| l.state == LinkState::Refused)
         .await;
@@ -320,7 +322,7 @@ async fn a_lost_connection_shows_offline_then_reconnects_and_a_restart_rejoins_b
     player
         .service
         .fleet_client()
-        .join(&relay.invite("code-1"), "Vega")
+        .join(&relay.invite("code-1"), "Lark")
         .unwrap();
     player
         .until("online", |l| l.state == LinkState::Online)
@@ -337,7 +339,7 @@ async fn a_lost_connection_shows_offline_then_reconnects_and_a_restart_rejoins_b
     );
     assert_eq!(
         offline.fleet.as_ref().map(|f| f.handle.as_str()),
-        Some("Vega")
+        Some("Lark")
     );
     player
         .until("online again", |l| l.state == LinkState::Online)
@@ -370,7 +372,7 @@ async fn leaving_tells_the_server_and_forgets_the_fleet() {
     let relay = TestRelay::start(Options::default()).await;
     let player = Player::start().await;
     let client = player.service.fleet_client();
-    client.join(&relay.invite("code-1"), "Vega").unwrap();
+    client.join(&relay.invite("code-1"), "Lark").unwrap();
     player
         .until("online", |l| l.state == LinkState::Online)
         .await;
@@ -486,7 +488,7 @@ const TOKEN_A: &str = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 const TOKEN_B: &str = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA";
 const TOKEN_C: &str = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA";
 
-/// A hosted event: Vega (`u-vega`) is the admiral; fleet "Navy" holds the ship "Bounty" with
+/// A hosted event: Lark (`u-lark`) is the admiral; fleet "Navy" holds the ship "Bounty" with
 /// Rook as its Pilot; Wren is Unassigned.
 fn hosted_event(id: &str, name: &str) -> EventStructure {
     EventStructure {
@@ -495,7 +497,7 @@ fn hosted_event(id: &str, name: &str) -> EventStructure {
             name: name.to_owned(),
             state: EventState::Open,
         },
-        admiral: Some("u-vega".to_owned()),
+        admiral: Some("u-lark".to_owned()),
         units: vec![
             Unit {
                 id: "navy".to_owned(),
@@ -530,12 +532,12 @@ fn hosted(events: Vec<EventStructure>) -> Options {
     Options {
         hosted: Some(Hosted {
             tokens: vec![
-                token(TOKEN_A, "u-vega", None),
-                token(TOKEN_B, "u-vega", Some("op-2")),
-                token(TOKEN_C, "u-vega", None),
+                token(TOKEN_A, "u-lark", None),
+                token(TOKEN_B, "u-lark", Some("op-2")),
+                token(TOKEN_C, "u-lark", None),
             ],
             users: vec![
-                ("u-vega".to_owned(), "Vega".to_owned()),
+                ("u-lark".to_owned(), "Lark".to_owned()),
                 ("u-rook".to_owned(), "Rook".to_owned()),
                 ("u-wren".to_owned(), "Wren".to_owned()),
             ],
@@ -563,6 +565,7 @@ fn hosted(events: Vec<EventStructure>) -> Options {
                     state: None,
                     fields: Fields(ship()),
                     source: None,
+                    extra: Default::default(),
                 },
                 Card {
                     schema: CARD_SCHEMA,
@@ -581,6 +584,7 @@ fn hosted(events: Vec<EventStructure>) -> Options {
                         role: Some(Role::Pilot),
                         age_ms: None,
                     }),
+                    extra: Default::default(),
                 },
             ]
         }),
@@ -624,14 +628,14 @@ async fn connects_with_a_token_chooses_the_event_and_reconnects_by_key_without_i
         .until("online", |l| l.state == LinkState::Online)
         .await;
     assert_eq!(link.event.as_ref().map(|e| e.id.as_str()), Some("op-2"));
-    assert_eq!(link.handle.as_deref(), Some("Vega"), "the account's handle");
+    assert_eq!(link.handle.as_deref(), Some("Lark"), "the account's handle");
     assert!(link.choices.is_none());
     assert_eq!(relay.seen().connects, [(Some(TOKEN_A.to_owned()), None)]);
     assert_eq!(relay.seen().chooses, ["op-2"]);
 
     // "Me" is the user id: the own card in the model carries it, the wire card the key.
     let model = player.service.fleet().model();
-    assert_eq!(model.me.member, "u-vega");
+    assert_eq!(model.me.member, "u-lark");
     for _ in 0..100 {
         if !relay.seen().cards.is_empty() {
             break;
@@ -647,7 +651,7 @@ async fn connects_with_a_token_chooses_the_event_and_reconnects_by_key_without_i
         model
             .members
             .iter()
-            .any(|m| m.me && m.card.member == "u-vega")
+            .any(|m| m.me && m.card.member == "u-lark")
     );
 
     // Kept: host, key, the event; never the token.
@@ -804,7 +808,7 @@ async fn another_event_on_the_same_relay_drops_the_cards_of_the_one_before() {
         .iter()
         .map(|m| m.card.member.as_str())
         .collect();
-    assert_eq!(members, ["u-vega"], "only this player in op-2");
+    assert_eq!(members, ["u-lark"], "only this player in op-2");
     assert_eq!(model.rollup.total, 1);
     assert_eq!(model.rollup.offline, 0);
     assert!(model.unassigned.is_empty());
@@ -947,7 +951,7 @@ async fn a_peer_to_peer_server_never_gets_a_connect_and_a_relay_never_a_join() {
     let invite = relay
         .connect_invite(TOKEN_A, None)
         .replace(&format!("connect={TOKEN_A}"), "code=code-1");
-    player.service.fleet_client().join(&invite, "Vega").unwrap();
+    player.service.fleet_client().join(&invite, "Lark").unwrap();
     let link = player
         .until("refused by the relay", |l| {
             l.state == LinkState::Refused && l.fleet.as_ref().is_some_and(|f| f.key == relay.key())
@@ -1050,7 +1054,7 @@ async fn a_ship_card_from_a_peer_to_peer_host_is_taken_over_its_connection() {
     player
         .service
         .fleet_client()
-        .join(&relay.invite("code-1"), "Vega")
+        .join(&relay.invite("code-1"), "Lark")
         .unwrap();
     player
         .until("online", |l| l.state == LinkState::Online)

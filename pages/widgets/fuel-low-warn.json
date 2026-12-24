@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "fuel-low-warn",
+  "version": "1.0.0",
+  "name": "Fuel with a low warning",
+  "tip": "Hydrogen and quantum fuel as bars. Each turns to warn below the level you set in the widget's options.",
+  "size": { "w": 5, "h": 2 },
+  "options": {
+    "warnBelow": { "number": 25, "min": 5, "max": 60, "step": 5, "label": "Warn below %" }
+  },
+  "binds": {
+    "h2": { "value": "ship.hydrogen_fuel", "as": "fraction" },
+    "qt": { "value": "ship.quantum_fuel", "as": "fraction" }
+  },
+  "tables": {
+    "names": { "0": "H2", "1": "QT" }
+  },
+  "state": "not known(h2) and not known(qt) ? 'nd' : low ? 'warn' : ''",
+  "let": {
+    "low": "(known(h2) and h2 * 100 < warnBelow) or (known(qt) and qt * 100 < warnBelow)",
+    "top": "pad + fsLabel + 6",
+    "bottom": "H - pad - (state == 'nd' ? fsLabel * 1.1 + 5 : 0)",
+    "rowH": "(bottom - top) / 2",
+    "nameW": "textw('H2', fsLabel) + 8",
+    "valW": "textw('100%', fsSmall) + 6",
+    "barX": "pad + nameW",
+    "barW": "W - 2 * pad - nameW - valW",
+    "barH": "clamp(rowH * 0.45, 6, 16)"
+  },
+  "layers": [
+    { "type": "text", "role": "'title'", "x": "pad", "y": "pad + fsLabel", "size": "fsLabel",
+      "text": "titlePre + (label != '' ? label : 'Fuel')", "fit": { "width": "W - 2 * pad" } },
+    {
+      "type": "group", "repeat": { "as": "i", "from": 0, "to": 1, "step": 1 },
+      "let": {
+        "f": "i == 0 ? h2 : qt",
+        "y": "top + i * rowH + (rowH - barH) / 2",
+        "warn": "known(f) and f * 100 < warnBelow"
+      },
+      "layers": [
+        { "type": "text", "role": "'label'", "x": "pad", "y": "y + barH / 2 + fsLabel * 0.36", "size": "fsLabel", "text": "pick(names, i, '')" },
+        { "type": "rect", "x": "barX", "y": "y", "w": "barW", "h": "barH", "fill": "known(f) ? 'bar-off' : 'none'",
+          "stroke": "known(f) ? 'none' : 'faint'", "dashes": "known(f) ? '' : 'dashed'" },
+        { "type": "rect", "show": "known(f)", "x": "barX", "y": "y", "w": "barW * clamp(f, 0, 1)", "h": "barH", "fill": "warn ? 'warn' : 'bar'" },
+        { "type": "line", "x1": "barX + barW * warnBelow / 100", "y1": "y - 2", "x2": "barX + barW * warnBelow / 100", "y2": "y + barH + 2",
+          "stroke": "'warn'", "strokeWidth": 1, "opacity": 0.7 },
+        { "type": "text", "role": "'value'", "tone": "warn ? 'warn' : ''", "anchor": "'end'", "x": "W - pad", "y": "y + barH / 2 + fsSmall * 0.36",
+          "size": "fsSmall", "text": "known(f) ? round(f * 100) + '%' : '--'" }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 //! A small fleet relay for tests and screenshots: TLS with a self-signed certificate, the
 //! identity handshake, `join` with codes (peer to peer) or `connect` with connection tokens and
 //! the event choice (hosted), an event structure, and card relaying between its connections. It
-//! also sends cards for made-up members when asked. Not the CIC relay; just enough of the
-//! protocol to drive the Hardpoint client against a real socket.
+//! also sends cards for made-up members when asked. Hosted, it can take crew lines as the CIC relay
+//! on fleet-proto 0.5.0 does. Not the CIC relay; just enough of the protocol to drive the
+//! Hardpoint client against a real socket.
 
 #![allow(dead_code)]
 
@@ -12,6 +13,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use fleet_proto::crew::{CrewKey, CrewPart};
 use fleet_proto::hello::capability;
 use fleet_proto::identity::{ChallengeIssuer, TlsBinding};
 use fleet_proto::message::MAX_FRAME_BYTES;
@@ -60,6 +62,12 @@ pub struct Options {
     pub ambient: Box<Ambient>,
     /// Offer `connect` instead of `join`, as a CIC relay does.
     pub hosted: Option<Hosted>,
+    /// Hosted: offer `crew`, put checked crew keys in rosters and pass crew lines to the members
+    /// they name; without it a crew line is refused, as by a relay on fleet-proto 0.4.2.
+    pub crew: bool,
+    /// Hosted: offer `contracts` and `ask` and keep the board lines; without it a board line is
+    /// refused, as by the CIC relay on fleet-proto 0.5.0.
+    pub contracts: bool,
 }
 
 impl Default for Options {
@@ -72,6 +80,8 @@ impl Default for Options {
             structure: Box::new(|_| None),
             ambient: Box::new(Vec::new),
             hosted: None,
+            crew: false,
+            contracts: false,
         }
     }
 }
@@ -88,6 +98,18 @@ pub struct Seen {
     pub connects: Vec<(Option<String>, Option<String>)>,
     pub chooses: Vec<String>,
     pub changes: Vec<StructureChange>,
+    /// The capabilities each client's hello offered.
+    pub hellos: Vec<Vec<String>>,
+    /// Lines a fleet-proto 0.4.2 side does not know (`crewKey`, `crew`): the relay refuses
+    /// them with "unexpected message" and closes, as the CIC relay and a v0.1.1 host do.
+    pub unexpected: Vec<String>,
+    /// Hosted with `crew`: the users whose checked crew key arrived, and the crew lines relayed.
+    pub crew_keys: Vec<String>,
+    pub crew_lines: usize,
+    /// Hosted: the type of every line a client sent after `joined`, in order.
+    pub types: Vec<String>,
+    /// Hosted with `contracts`: the board and ask lines received, with the user who sent them.
+    pub board: Vec<(String, Message)>,
 }
 
 struct State {
@@ -103,6 +125,9 @@ struct State {
     spent: Mutex<HashSet<String>>,
     events: Mutex<Vec<EventStructure>>,
     changed: broadcast::Sender<()>,
+    crew_keys: Mutex<HashMap<String, CrewKey>>,
+    crew_lines: broadcast::Sender<(u64, CrewPart)>,
+    inject: broadcast::Sender<(String, Message)>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -172,6 +197,9 @@ impl TestRelay {
                     .unwrap_or_default(),
             ),
             changed: broadcast::channel(16).0,
+            crew_keys: Mutex::default(),
+            crew_lines: broadcast::channel(256).0,
+            inject: broadcast::channel(64).0,
             options,
         });
         let acceptor = tls();
@@ -239,6 +267,11 @@ impl TestRelay {
         lock(&self.state.seen)
     }
 
+    /// Sends `message` to `user`'s connection, as the relay would.
+    pub fn inject(&self, user: &str, message: Message) {
+        let _ = self.state.inject.send((user.to_owned(), message));
+    }
+
     /// Drops every open connection, as a relay restart would.
     pub fn drop_connections(&self) {
         self.state.kill.notify_waiters();
@@ -284,6 +317,7 @@ impl State {
         else {
             return Ok(());
         };
+        lock(&self.seen).hellos.push(hello.capabilities.clone());
         let mut caps = vec![capability::CARDS];
         if self.options.hosted.is_some() {
             caps.extend([capability::STRUCTURE, capability::CONNECT]);
@@ -292,6 +326,16 @@ impl State {
         }
         if self.options.binding {
             caps.push(capability::TLS_BINDING);
+        }
+        if self.options.hosted.is_some() && self.options.crew {
+            caps.push(capability::CREW);
+        }
+        if self.options.hosted.is_some() && self.options.contracts {
+            caps.extend([
+                capability::CONTRACTS,
+                capability::ASK,
+                capability::SHARE_REFUSED,
+            ]);
         }
         let ours = Hello::new("test-relay", &caps);
         let binding = binding.filter(|_| {
@@ -355,8 +399,9 @@ impl State {
         )
         .await?;
         if self.options.hosted.is_some() {
+            let crew = ours.common(&hello).iter().any(|c| c == capability::CREW);
             return self
-                .hosted(&mut reader, &mut writer, &mut line, key, conn)
+                .hosted(&mut reader, &mut writer, &mut line, key, conn, crew)
                 .await;
         }
         let structure = (self.options.structure)(&key);
@@ -432,6 +477,9 @@ impl State {
                         }
                         return Ok(());
                     }
+                    Some(m @ (Message::Crew(_) | Message::CrewKey(_))) => {
+                        return self.unexpected(&mut writer, &m).await;
+                    }
                     Some(_) => {}
                 },
                 r = relayed.recv() => {
@@ -449,6 +497,27 @@ impl State {
     }
 }
 
+/// A line's `type`.
+pub fn kind(m: &Message) -> String {
+    serde_json::from_slice::<serde_json::Value>(&m.encode())
+        .ok()
+        .and_then(|v| v["type"].as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+fn is_board(m: &Message) -> bool {
+    matches!(
+        m,
+        Message::ContractShare(_)
+            | Message::ContractProgress(_)
+            | Message::ContractUnshare { .. }
+            | Message::ContractRemoved { .. }
+            | Message::Ask { .. }
+            | Message::AskReply { .. }
+            | Message::AskAnswer { .. }
+    )
+}
+
 fn refusal(reason: &str, code: RefusalCode) -> Message {
     Message::Refused {
         reason: reason.to_owned(),
@@ -457,6 +526,16 @@ fn refusal(reason: &str, code: RefusalCode) -> Message {
 }
 
 impl State {
+    async fn unexpected<W: AsyncWrite + Unpin>(
+        &self,
+        writer: &mut W,
+        m: &Message,
+    ) -> io::Result<()> {
+        lock(&self.seen).unexpected.push(kind(m));
+        let reason = "unexpected message".to_owned();
+        write(writer, &Message::Refused { reason, code: None }).await
+    }
+
     fn handle_of(&self, user: &str) -> String {
         self.options
             .hosted
@@ -491,7 +570,9 @@ impl State {
                     role: s.top_role(&m),
                     unit: s.seat_of(&m).map(|(u, _)| u.id.clone()),
                     key: bound.iter().find(|(_, u)| **u == m).map(|(k, _)| *k),
+                    crew: lock(&self.crew_keys).get(&m).copied(),
                     member: m,
+                    extras: false,
                 })
                 .collect(),
         }
@@ -506,6 +587,7 @@ impl State {
         line: &mut Vec<u8>,
         key: PublicKey,
         conn: u64,
+        crew: bool,
     ) -> io::Result<()>
     where
         R: tokio::io::AsyncBufRead + Unpin,
@@ -632,11 +714,72 @@ impl State {
         };
         let mut relayed = self.cards.subscribe();
         let mut changed = self.changed.subscribe();
+        let mut crew_lines = self.crew_lines.subscribe();
+        let mut inject = self.inject.subscribe();
+        let board = self.options.contracts;
         let mut ambient = tokio::time::interval(Duration::from_millis(500));
         loop {
-            tokio::select! {
+            let m = tokio::select! {
                 () = self.kill.notified() => return Ok(()),
-                m = read(reader, line) => match m? {
+                r = inject.recv() => {
+                    if let Ok((to, m)) = r && to == user {
+                        write(writer, &m).await?;
+                    }
+                    continue;
+                }
+                m = read(reader, line) => m?,
+                r = crew_lines.recv() => {
+                    if let Ok((from, part)) = r && crew && from != conn
+                        && part.recipients().contains(&user.as_str())
+                    {
+                        write(writer, &Message::Crew(part)).await?;
+                    }
+                    continue;
+                }
+                _ = changed.recv() => {
+                    if let Some(s) = view(self) {
+                        for m in push(&s) {
+                            write(writer, &m).await?;
+                        }
+                    }
+                    continue;
+                }
+                r = relayed.recv() => {
+                    if let Ok((from, card)) = r && from != conn
+                        && view(self).is_some_and(|s| sees(&s, &card))
+                    {
+                        write(writer, &Message::Card { card }).await?;
+                    }
+                    continue;
+                }
+                _ = ambient.tick() => {
+                    let Some(s) = view(self) else { continue };
+                    for card in (self.options.ambient)() {
+                        if sees(&s, &card) {
+                            write(writer, &Message::Card { card }).await?;
+                        }
+                    }
+                    continue;
+                }
+            };
+            if let Some(m) = &m {
+                lock(&self.seen).types.push(kind(m));
+            }
+            {
+                match m {
+                    Some(Message::CrewKey(k)) if crew => {
+                        if k.verify(&key, &event) {
+                            lock(&self.crew_keys).insert(user.clone(), k);
+                            lock(&self.seen).crew_keys.push(user.clone());
+                            let _ = self.changed.send(());
+                        }
+                    }
+                    Some(Message::Crew(part)) if crew => {
+                        if part.from == user {
+                            lock(&self.seen).crew_lines += 1;
+                            let _ = self.crew_lines.send((conn, part));
+                        }
+                    }
                     None => return Ok(()),
                     Some(Message::Card { mut card }) => {
                         lock(&self.seen).cards.push(card.clone());
@@ -661,36 +804,23 @@ impl State {
                                 lock(&self.seen).changes.push(change);
                                 let _ = self.changed.send(());
                             }
-                            Err(reason) => write(writer, &Message::ChangeRefused { reason }).await?,
+                            Err(reason) => {
+                                write(writer, &Message::ChangeRefused { reason }).await?
+                            }
                         }
                     }
                     Some(Message::Bye { reason }) => {
                         lock(&self.seen).byes.push(reason);
                         return Ok(());
                     }
+                    Some(m) if board && is_board(&m) => {
+                        lock(&self.seen).board.push((user.clone(), m));
+                    }
+                    Some(m @ (Message::Crew(_) | Message::CrewKey(_))) => {
+                        return self.unexpected(writer, &m).await;
+                    }
+                    Some(m) if is_board(&m) => return self.unexpected(writer, &m).await,
                     Some(_) => {}
-                },
-                _ = changed.recv() => {
-                    if let Some(s) = view(self) {
-                        for m in push(&s) {
-                            write(writer, &m).await?;
-                        }
-                    }
-                }
-                r = relayed.recv() => {
-                    if let Ok((from, card)) = r && from != conn
-                        && view(self).is_some_and(|s| sees(&s, &card))
-                    {
-                        write(writer, &Message::Card { card }).await?;
-                    }
-                }
-                _ = ambient.tick() => {
-                    let Some(s) = view(self) else { continue };
-                    for card in (self.options.ambient)() {
-                        if sees(&s, &card) {
-                            write(writer, &Message::Card { card }).await?;
-                        }
-                    }
                 }
             }
         }

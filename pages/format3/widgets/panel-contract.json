@@ -1,0 +1,23 @@
+{
+ "format": 3,
+ "widgets": {
+  "panel.contract": {
+   "name": "Tracked contract",
+   "category": "Panels",
+   "tip": "The contract you track in game: its title, giver, current objective, objectives done and the time left. The game sends only the current objective and no reward.",
+   "data": {
+    "title": "contract.title",
+    "giver": "contract.giver",
+    "objective": "contract.objective",
+    "progress": "contract.progress",
+    "ends_in": "contract.ends_in"
+   },
+   "theme": "default",
+   "types": {
+    "card": {},
+    "*": {}
+   },
+   "default": "card"
+  }
+ }
+}

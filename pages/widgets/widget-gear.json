@@ -1,0 +1,30 @@
+{
+  "format": 2,
+  "widget": {
+    "id": "gear", "name": "Landing gear", "group": "Ship",
+    "tip": "The landing gear as the game reports it. Deploy, retract and toggle are its presses.",
+    "type": "switch", "data": { "state": "gear" },
+    "default": "lever",
+    "looks": {
+      "lamp": { "use": "lamp" },
+      "button": { "use": "button" },
+      "light-switch": { "use": "light-switch" },
+      "lever": { "use": "lever" },
+      "gear-tile": { "use": "gear-tile" },
+      "gear-key": { "use": "gear-key" },
+      "push": { "use": "push-round", "type": "action", "press": "latch" },
+      "toggle-button": { "name": "Toggle button", "size": [3, 3],
+                    "tip": "A key that flips the gear: it sets the other position from the state the game reports.",
+                    "let": { "title": "box.title" },
+                    "textBoxes": [
+                      {"id": "title", "name": "Title", "hint": "The words on the key.", "title": true, "value": "slot.label", "edit": {"text": true}}
+                    ],
+                    "layers": [ { "type": "key", "press": "send", "x": 0, "y": 0, "w": "W", "h": "H", "words": ["title"], "meaning": "'off'" } ],
+                    "press": [ { "id": "send", "x": 0, "y": 0, "w": "W", "h": "H", "send": { "toggle": true },
+                                 "steps": { "pressed": 150, "sent": 600, "refused": 2200 }, "tip": "Deploys or retracts the gear" } ] },
+      "deploy-button": { "use": "on-key", "name": "Deploy key", "options": { "phrase": "Deploy" } },
+      "retract-button": { "use": "off-key", "name": "Retract key", "options": { "phrase": "Retract" } },
+      "*": {}
+    }
+  }
+}

@@ -1,0 +1,72 @@
+/* The contract board (tabs/board.js): ask lines in the Cargo tab and the fleet view, and the
+   "Contracts on CIC" list in the fleet view. Colours from the dashboard theme. */
+.hb-btn { font: inherit; font-size: 12px; font-weight: 600; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+.hb-btn.pri { border-color: var(--accent, var(--lamp-on-fg)); color: var(--accent, var(--lamp-on-fg)); }
+.hb-btn[disabled] { opacity: .55; cursor: default; }
+.hb-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 7px 10px; border-radius: 4px; border-left: 3px solid var(--accent, var(--lamp-on-fg)); background: color-mix(in srgb, var(--accent, var(--lamp-on-fg)) 8%, var(--panel)); font-size: 13px; }
+.hb-ask .hb-who { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.hb-ask .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.hb-how { border-left-color: var(--dim); }
+.hb-list { margin: 0 8px 12px; column-span: all; }
+.hb-list h3 { margin: 10px 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.hb-list h3 small { color: var(--fg); margin-left: 6px; }
+.hb-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.hb-row { display: grid; grid-template-columns: 26px minmax(0, 1.6fr) 4.6em 6.4em minmax(0, 1.4fr) 15em; gap: 4px 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; }
+.hb-row.done { opacity: .7; }
+.hb-l { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; background: color-mix(in srgb, var(--accent, var(--lamp-on-fg)) 22%, var(--panel)); color: var(--accent, var(--lamp-on-fg)); font-weight: 700; }
+.hb-t { min-width: 0; display: grid; }
+.hb-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-t small { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-away { font-size: 12px; font-weight: 700; color: var(--warn, #ffb020); overflow-wrap: anywhere; }
+.hb-row.away { border-style: dashed; border-color: var(--warn, #ffb020); }
+.hb-n { white-space: nowrap; font-weight: 700; }
+.hb-s { white-space: nowrap; font-weight: 700; color: var(--dim); }
+.hb-s[data-st="traveling"] { color: var(--accent, var(--lamp-on-fg)); }
+.hb-s[data-st="loading"], .hb-s[data-st="delivering"] { color: var(--warn, #ffb020); }
+.hb-s[data-st="done"] { color: var(--ok, #55d494); }
+.hb-w { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.hb-qt { color: var(--accent, var(--lamp-on-fg)); }
+.hb-off { color: var(--dim); font-style: italic; }
+.hb-a { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.hb-ans { font-size: 12px; font-weight: 700; color: var(--dim); }
+.hb-ans[data-st="share"] { color: var(--accent, var(--lamp-on-fg)); }
+.hb-none { color: var(--dim); padding: 6px 2px; }
+/* The fleet panel (narrow) and a phone: each row as a card. */
+#fleet .hb-row, .hb-narrow .hb-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
+#fleet .hb-w, #fleet .hb-a, .hb-narrow .hb-w, .hb-narrow .hb-a { grid-column: 2 / -1; justify-content: flex-start; }
+#fleet .hb-s, .hb-narrow .hb-s { grid-column: 3; grid-row: 2; }
+#fleet .hb-n, .hb-narrow .hb-n { grid-column: 3; grid-row: 1; text-align: right; }
+@media (max-width: 760px) {
+  .hb-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .hb-w, .hb-a { grid-column: 2 / -1; justify-content: flex-start; }
+  .hb-s { grid-column: 3; grid-row: 2; }
+  .hb-n { grid-column: 3; grid-row: 1; text-align: right; }
+}
+/* The Cargo tab: the share block and the dialog. */
+#cargo-full .hb-share { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); display: grid; gap: 8px; }
+#cargo-full .hb-share .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#cargo-full .hb-share .note { color: var(--dim); font-size: 12px; font-weight: 500; }
+#cargo-full .hb-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 10px; border-radius: 4px; font-size: 13px; background: var(--panel); border-left: 3px solid var(--dim); }
+#cargo-full .hb-state.changed { border-left-color: var(--warn, #ffb020); background: color-mix(in srgb, var(--warn, #ffb020) 8%, var(--panel)); }
+#cargo-full .hb-state.shared { border-left-color: var(--cg-accent); }
+#cargo-full .hb-state.refused { border-left-color: var(--bad, #ff4d40); }
+#cargo-full .hb-state .hb-who { flex: 1 1 200px; min-width: 0; }
+#cargo-full .hb-badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--cg-accent); color: var(--cg-accent); white-space: nowrap; margin-left: 6px; }
+#cargo-full .hb-badge.changed { border-color: var(--warn, #ffb020); color: var(--warn, #ffb020); }
+#cargo-full .hb-badge.removed { border-color: var(--dim); color: var(--dim); }
+#cargo-full .hb-dialog { position: fixed; inset: 0; z-index: 20; display: grid; place-items: start center; padding: 40px 12px; background: color-mix(in srgb, var(--bg) 70%, transparent); overflow-y: auto; }
+#cargo-full .hb-dialog .box { width: min(520px, 100%); background: var(--panel); border: 1px solid var(--cg-accent); border-radius: 6px; padding: 14px 16px; font-weight: 500; font-size: 14px; }
+#cargo-full .hb-dialog h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+#cargo-full .hb-dialog p { margin: 0 0 10px; }
+#cargo-full .hb-dialog label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 6px 0; }
+#cargo-full .hb-dialog label input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--cg-accent); flex: none; }
+#cargo-full .hb-dialog label small { display: block; color: var(--dim); font-size: 13px; }
+#cargo-full .hb-dialog .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+#cargo-full .hb-loaded { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+#cargo-full .hb-loaded .st { color: var(--dim); }
+#cargo-full .hb-loaded .on { color: var(--cg-accent); font-weight: 700; }
+#cargo-full .btn2.pri { border-color: var(--cg-accent); color: var(--cg-accent); }
+#cargo-full .btn2[disabled] { opacity: .55; cursor: default; }
+#cargo-full .hb-dialog[hidden] { display: none; }
+#fleet-full .fbmode > .hb-list { flex: none; max-height: 40vh; overflow-y: auto; margin-top: 8px; }
+@media (max-width: 760px) { #fleet-full .fbody.fbmode { overflow-y: auto; } #fleet-full .fbmode > .hb-list { max-height: none; } }

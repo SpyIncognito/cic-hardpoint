@@ -1,9 +1,11 @@
 [workspace]
 resolver = "2"
-members = ["crates/fleet-proto", "crates/sc-game", "crates/sc-core", "crates/sc-service", "crates/sc-app", "tools/fleet-sim"]
+members = ["crates/fleet-proto", "crates/sc-game", "crates/sc-core", "crates/sc-capture", "crates/sc-service", "crates/sc-app", "crates/sc-cargo", "tools/fleet-sim", "tools/cargo-grids"]
+# The public fleet-proto 0.4.2, a fixture for fleet-proto's tests only.
+exclude = ["crates/fleet-proto/tests/fixtures/fleet-proto-042"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.4.2"
 edition = "2024"
 license = "Apache-2.0"
 authors = ["Spy Incognito <spy.incognito.games@gmail.com>"]

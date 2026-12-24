@@ -1,0 +1,125 @@
+{
+ "format": 3,
+ "widgets": {
+  "caution.pwr": {
+   "name": "Caution PWR",
+   "category": "Ship",
+   "tip": "The PWR caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.pwr",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.wpn": {
+   "name": "Caution WPN",
+   "category": "Ship",
+   "tip": "The WPN caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.wpn",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.thr": {
+   "name": "Caution THR",
+   "category": "Ship",
+   "tip": "The THR caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.thr",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.shld": {
+   "name": "Caution SHLD",
+   "category": "Ship",
+   "tip": "The SHLD caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.shld",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.cool": {
+   "name": "Caution COOL",
+   "category": "Ship",
+   "tip": "The COOL caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.cool",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.qdrv": {
+   "name": "Caution QDRV",
+   "category": "Ship",
+   "tip": "The QDRV caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.qdrv",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.radr": {
+   "name": "Caution RADR",
+   "category": "Ship",
+   "tip": "The RADR caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.radr",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.prox": {
+   "name": "Caution PROX",
+   "category": "Ship",
+   "tip": "The PROX caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.prox",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.hit": {
+   "name": "Caution HIT",
+   "category": "Ship",
+   "tip": "The HIT caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.hit",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  },
+  "caution.misl": {
+   "name": "Caution MISL",
+   "category": "Ship",
+   "tip": "The MISL caution light as the game reports it: off, amber or red, steady or flashing.",
+   "data": "caution.misl",
+   "theme": "default",
+   "types": {
+    "lamp": {},
+    "readout": {}
+   },
+   "default": "lamp"
+  }
+ }
+}

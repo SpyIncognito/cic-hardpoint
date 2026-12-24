@@ -32,7 +32,7 @@ Either way:
                              separated by ':'); read at start, never built in
   --seed <n>                 spreads recording offsets and picks the scripted members
                              (or FLEET_SIM_SEED; default 1)
-  --handle-prefix <text>     handles are '<prefix> Vega', '<prefix> Rook', ...
+  --handle-prefix <text>     handles are '<prefix> Lark', '<prefix> Rook', ...
                              (or FLEET_SIM_HANDLE_PREFIX; default Demo)
   --data <dir>               each member's key and files (or FLEET_SIM_DATA; default fleet-sim-data)
   --cycle-secs <n>           the scripted downed, dead and respawn cycle (default 180)
