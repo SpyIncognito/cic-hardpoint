@@ -6,7 +6,7 @@ The main changes in each public release of Hardpoint, newest first. For details 
 
 This is the first public release since 0.1.1, built for Star Citizen 5.0 LIVE.
 
-`hardpoint.exe` is built from the commit tagged `v0.4.2` (the app shows it under **Edit**, **Settings**, **All tabs**, **This build**). The commit and the exe's checksum are on the release page. Later commits that change only the docs do not change the exe.
+`hardpoint.exe` is built from the commit tagged `v0.4.2`, `7ae2fe0` (the app shows it under **Edit**, **Settings**, **All tabs**, **This build**). Its SHA-256 is `66e29e41e3160217808a3fcab0c1e4118e99ed323ccaf4804abb551c9ff0e064`; the hashes of the zip and the Stream Deck plugin are in `SHA256SUMS` on the release page. Later commits that change only the docs do not change the exe.
 
 ### Added
 
